@@ -6,7 +6,7 @@ using UnityEngine;
 using UnityEngine.SocialPlatforms;
 using UnityEngine.AI;
 
-public class Generator : MonoBehaviour
+public partial class Generator : MonoBehaviour
 {
     //[SerializeField] private GameObject m_wall;
 
@@ -125,11 +125,14 @@ public class Generator : MonoBehaviour
 
         Initialise();
         InitialiseEmptyObjects();
+        if (generationSettings.generation.levelStyle == Data.LevelStyle.Caves)
+            return GenerateCaves(parameters);
         return Generate();
     }
 
     private void ClearChildren()
     {
+        CurrentCaveLayout = null;
         // Generated corridors are destroyed with the generator's children, so
         // discard their cached references before the next generation pass.
         if (emptyObject != null) DestroyImmediate(emptyObject);
