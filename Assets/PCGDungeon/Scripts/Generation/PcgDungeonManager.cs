@@ -87,7 +87,7 @@ public class PcgDungeonManager : MonoBehaviour
         {
             manualControl = !manualControl;
             qaStepTimer = 0f;
-            Debug.Log(manualControl ? "Manual control (WASD, Space attack, E interact)" : "QA policy control");
+            Debug.Log(manualControl ? "Manual control (WASD, Space attack, E interact, hold Q block)" : "QA policy control");
         }
 
         DriveQaPlayer();
@@ -138,10 +138,12 @@ public class PcgDungeonManager : MonoBehaviour
         float moveY = move.z;
         bool attack = manualAttackQueued || keyboard.spaceKey.isPressed;
         bool interact = manualInteractQueued;
+        // Hold Q to keep the shield up.
+        int ability = keyboard.qKey.isPressed ? QaAction.BlockAbility : 0;
 
         manualAttackQueued = false;
         manualInteractQueued = false;
-        return new QaAction(moveX, moveY, attack, interact, 0);
+        return new QaAction(moveX, moveY, attack, interact, ability);
     }
 
     [ContextMenu("Start Episode")]

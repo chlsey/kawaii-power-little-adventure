@@ -38,8 +38,8 @@ public sealed class PlayerHud : MonoBehaviour
         string text = player == null ? "HUD: no QaPlayerController in the scene (press R)" : Describe();
         int lines = text.Split('\n').Length;
 
-        GUI.Box(new Rect(10, 10, 520, 14 + lines * 26), GUIContent.none);
-        GUI.Label(new Rect(20, 16, 500, lines * 26), text, style);
+        GUI.Box(new Rect(10, 10, 580, 14 + lines * 26), GUIContent.none);
+        GUI.Label(new Rect(20, 16, 560, lines * 26), text, style);
     }
 
     private string Describe()
@@ -48,7 +48,8 @@ public sealed class PlayerHud : MonoBehaviour
 
         string status = player.IsDead ? "   DEAD - press R"
             : player.Metrics.Completed ? "   LEVEL CLEARED - press R"
-            : player.EpisodeActive ? "" : "   (no QA episode - press R)";
+            : !player.EpisodeActive ? "   (no QA episode - press R)"
+            : player.IsBlocking ? "   BLOCKING" : "";
         text.AppendLine($"HP {player.Health:0.#} / {player.MaxHealth:0.#}{status}");
 
         PlayerEquipment equipment = player.Equipment;
@@ -59,7 +60,7 @@ public sealed class PlayerHud : MonoBehaviour
 
         ShieldDefinition shield = equipment.Shield;
         text.AppendLine(shield != null
-            ? $"Shield: {shield.DisplayName} (-{shield.DamageReduction * 100f:0}% damage)"
+            ? $"Shield: {shield.DisplayName} (-{shield.DamageReduction * 100f:0}% dmg, Q block {equipment.ShieldDurability:0.#}/{shield.BlockCapacity:0.#})"
             : "Shield: none");
 
         string powerups = string.Join(", ", equipment.DescribeActivePowerups());
