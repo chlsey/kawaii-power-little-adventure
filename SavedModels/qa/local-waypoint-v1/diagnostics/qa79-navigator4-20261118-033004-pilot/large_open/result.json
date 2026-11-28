@@ -1,0 +1,34 @@
+{
+  "cases": 6,
+  "exits": 6,
+  "exits_within_60_seconds": 5,
+  "discoveries": 6,
+  "discoveries_within_60_seconds": 5,
+  "successful_seconds_mean": 45.70000139872233,
+  "capped_seconds_mean": 45.70000139872233,
+  "actions": 2742,
+  "no_waypoint_actions": 0,
+  "no_waypoint_percent": 0.0,
+  "assignments": 109,
+  "arrivals": 92,
+  "assignments_per_100_guided_actions": 3.975200583515682,
+  "interruptions": 11,
+  "interruption_percent": 10.091743119266056,
+  "low_movement_actions": 0,
+  "guided_low_movement_actions": 0,
+  "stuck_windows": 1,
+  "cases_with_stuck_windows": 1,
+  "recovery_attempts": 0,
+  "planning_mean_ms": 0.06295733041575492,
+  "planning_p95_ms": 0.050189999999999964,
+  "max_queries": 5,
+  "max_expansions": 0,
+  "final_status": {
+    "exit": 6
+  },
+  "unguided_status": {},
+  "guided_status": {
+    "exploring": 2451,
+    "exit": 291
+  }
+}

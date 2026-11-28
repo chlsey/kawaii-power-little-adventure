@@ -1,0 +1,22 @@
+{
+  "status": "complete",
+  "initial_route_available": 7,
+  "episodes": 7,
+  "exits_reached": 4,
+  "success_rate": 0.5714285714285714,
+  "timeouts": 3,
+  "successful_seconds_mean": 26.250000953674316,
+  "all_attempt_seconds_mean": 40.71428625924246,
+  "failures_by_final_phase": {
+    "spawn_room": 2,
+    "corridor": 1
+  },
+  "failures_entering_exit_room": 0,
+  "waypoint_arrivals": 252,
+  "assignments": 188,
+  "replans": 77,
+  "actions": 2850,
+  "low_movement_actions": 317,
+  "no_waypoint_actions": 2,
+  "away_or_perpendicular_actions": 1024
+}

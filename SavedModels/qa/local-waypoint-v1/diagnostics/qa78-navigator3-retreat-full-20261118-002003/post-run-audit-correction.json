@@ -1,0 +1,43 @@
+{
+  "reason": "Only two spawn components differ by 2.384185791015625e-7 world units; same map cells and other layout fields",
+  "spawn_tolerance": 1e-06,
+  "exact_layout_records": 298,
+  "roundoff": [
+    {
+      "seed": 540087,
+      "field": "spawn",
+      "before": {
+        "x": 3.374999523162842,
+        "y": 0.009999999776482582,
+        "z": -2.68999981880188
+      },
+      "after": {
+        "x": 3.374999523162842,
+        "y": 0.009999999776482582,
+        "z": -2.690000057220459
+      },
+      "max_delta": 2.384185791015625e-07
+    },
+    {
+      "seed": 540090,
+      "field": "spawn",
+      "before": {
+        "x": 2.440000295639038,
+        "y": 0.009999999776482582,
+        "z": 2.374999761581421
+      },
+      "after": {
+        "x": 2.440000057220459,
+        "y": 0.009999999776482582,
+        "z": 2.374999761581421
+      },
+      "max_delta": 2.384185791015625e-07
+    }
+  ],
+  "original_checker_sha256": "2169aa972707c5f0b0834ab7d6edaba5ad01297429474372524e10678e39b401",
+  "corrected_checker_sha256": "dc625108725e911b71a0f04d5b8e97f0ce1fdd748148fd5059ada9381bc36ca7",
+  "no_gameplay_or_harness_changes": true,
+  "no_episodes_repeated": true,
+  "in_memory_postcheck_performed": false,
+  "weights_note": "Final in-memory tensor/counter equality was not reached; checkpoint bytes including stored counters are unchanged and all run code used prediction only"
+}

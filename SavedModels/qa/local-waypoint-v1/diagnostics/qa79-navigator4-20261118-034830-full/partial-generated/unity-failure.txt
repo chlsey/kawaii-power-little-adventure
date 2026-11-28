@@ -1,0 +1,6 @@
+RL environment failed: Index was outside the bounds of the array.
+UnityEngine.Debug:LogError (object,UnityEngine.Object)
+Kcccr.UnityReinforcementLearning.RlTrainingHost:FailRequest (Kcccr.UnityReinforcementLearning.RlTrainingHost/BridgeRequest,System.Exception) (at C:/Users/chenk/Documents/GitHub/kevin-ai-repo-csc495/source-code/unity-reinforcement-learning/Runtime/RlTrainingHost.cs:312)
+Kcccr.UnityReinforcementLearning.RlTrainingHost:CompleteActionIfReady () (at C:/Users/chenk/Documents/GitHub/kevin-ai-repo-csc495/source-code/unity-reinforcement-learning/Runtime/RlTrainingHost.cs:303)
+Kcccr.UnityReinforcementLearning.RlTrainingHost:Update () (at C:/Users/chenk/Documents/GitHub/kevin-ai-repo-csc495/source-code/unity-reinforcement-learning/Runtime/RlTrainingHost.cs:81)
+

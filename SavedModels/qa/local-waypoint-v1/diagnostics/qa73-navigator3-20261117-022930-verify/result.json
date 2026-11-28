@@ -1,0 +1,75 @@
+{
+  "status": "complete",
+  "frozen": true,
+  "evaluation": {
+    "episodes": 4,
+    "exits_reached": 0,
+    "success_rate": 0.0,
+    "timeouts": 4,
+    "successful_seconds_mean": null,
+    "all_attempt_seconds_mean": 60.0,
+    "failures_by_final_phase": {
+      "corridor": 3,
+      "exit_room": 1
+    },
+    "failures_entering_exit_room": 1,
+    "waypoint_arrivals": 180,
+    "assignments": 149,
+    "replans": 10,
+    "actions": 2400,
+    "low_movement_actions": 1225,
+    "no_waypoint_actions": 1097,
+    "away_or_perpendicular_actions": 272,
+    "exit_discoveries": 2,
+    "completion_after_discovery": 0.0,
+    "assignments_per_100_guided_actions": 11.435149654643132,
+    "interrupted_waypoints": 16,
+    "interruption_percent": 10.738255033557047,
+    "no_waypoint_percent": 45.708333333333336,
+    "normal_arrivals": 180,
+    "stuck_windows": 25,
+    "recovery_attempts": 12,
+    "planning_mean_ms": 0.7176259166666668,
+    "planning_p95_ms": 3.6331399999999983,
+    "max_expansions": 256,
+    "max_queries": 64,
+    "final_status": {
+      "planning": 1,
+      "exploring": 3
+    }
+  },
+  "all_layouts_matched": true,
+  "baseline": {
+    "episodes": 4,
+    "exits_reached": 0,
+    "success_rate": 0.0,
+    "timeouts": 4,
+    "successful_seconds_mean": null,
+    "all_attempt_seconds_mean": 60.0,
+    "failures_by_final_phase": {
+      "corridor": 2,
+      "spawn_room": 2
+    },
+    "failures_entering_exit_room": 0,
+    "waypoint_arrivals": 131,
+    "assignments": 177,
+    "replans": 0,
+    "actions": 2400,
+    "low_movement_actions": 951,
+    "no_waypoint_actions": 1298,
+    "away_or_perpendicular_actions": 464
+  },
+  "gained": [],
+  "lost": [],
+  "failures_cleared_by_direct_steering": [
+    530000
+  ],
+  "failures_also_failed_direct_steering": [
+    530001,
+    530002,
+    530003
+  ],
+  "wall_seconds": 223.29420270002447,
+  "weight_updates": 0,
+  "source_hashes_verified": true
+}

@@ -1,0 +1,2824 @@
+{
+  "scope": "Offline reanalysis of the same 200 frozen QA-76 cases; no new episodes or behavior changes",
+  "distance_definition": "horizontal actor-centre distance to nearest physical wall face, using action-start position; actor world radius 0.18 not subtracted",
+  "bins": "lower bounds inclusive; upper bounds exclusive; units are Unity world units",
+  "room_definition": "large_open all actions; medium_wide room centres x<-6.1 or x>6.1 in unrotated fixture, connector excluded from room-only rates",
+  "trigger_definition": "events recorded after previous action, not proof of internal iterator state; category priority documented in this source",
+  "gap_definition": "maximal consecutive actions without HasWaypoint; 0.1 game seconds per action; terminal gaps are right-censored",
+  "input_sha256": {
+    "large_open-evaluation/episodes.jsonl": "41bb4c605088aff8426b8513cf23528312a40dfd5bff2bee5bd8176f62b4f10c",
+    "large_open-evaluation/layouts.jsonl": "180f3e5f78a9ce94ffc2a7cd8b6d57c75e62677b37622508641d36f129d12bf6",
+    "large_open-evaluation/actions.jsonl.gz": "82ca199bba866fbd139439196483d1deda73e0fc020a2e711e61fc176cf0b3d7",
+    "large_open-evaluation/navigation-events.jsonl.gz": "326d6ce75ab1f2daa5502e3ec5aa65ae8cf332b3d32ad15f8d6d2964ae7cbde4",
+    "medium_wide-evaluation/episodes.jsonl": "898a05c44653750410837adec8745a5a5b563b24f6cf266c15dca8fa393c3fd3",
+    "medium_wide-evaluation/layouts.jsonl": "f521c9683474ba1b4cb5fd33d831c29f8aa29b15f41522c623c66e0566433768",
+    "medium_wide-evaluation/actions.jsonl.gz": "200416151e4d8fdf554ff28ade5ac3bcf90b8061372f710605e751ce25b63df6",
+    "medium_wide-evaluation/navigation-events.jsonl.gz": "2afbdd31128f90fc627cc557504186f32d99233ba0da9b0eb0eb8d9e505e924f",
+    "source/Assets/Editor/QaCornerNavigationSession.cs": "6f1d37049d2e32f0e236b53de15db23896b32f2252f864246022f6a93a014dfe",
+    "source/Assets/PCGDungeon/Scripts/QA/QaNavigator3.cs": "d09dc0b933c651bc994af9fdde44844a58416de8f599e2f729cea4b4911bbd54"
+  },
+  "suites": {
+    "large_open": {
+      "cases": 100,
+      "actions": 96859,
+      "unguided_actions": 27444,
+      "wall_distance_bands": {
+        "<0.5": {
+          "actions": 75950,
+          "unguided": 24810,
+          "guided": 51140,
+          "unguided_percent": 32.666227781435154,
+          "unguided_by_status": {
+            "planning": 20193,
+            "exploring": 4617
+          }
+        },
+        "0.5-1": {
+          "actions": 1482,
+          "unguided": 137,
+          "guided": 1345,
+          "unguided_percent": 9.244264507422402,
+          "unguided_by_status": {
+            "planning": 137
+          }
+        },
+        "1-2": {
+          "actions": 1644,
+          "unguided": 161,
+          "guided": 1483,
+          "unguided_percent": 9.793187347931873,
+          "unguided_by_status": {
+            "planning": 161
+          }
+        },
+        "2-5": {
+          "actions": 4674,
+          "unguided": 1191,
+          "guided": 3483,
+          "unguided_percent": 25.481386392811295,
+          "unguided_by_status": {
+            "planning": 462,
+            "exploring": 729
+          }
+        },
+        ">=5": {
+          "actions": 13109,
+          "unguided": 1145,
+          "guided": 11964,
+          "unguided_percent": 8.734457243115417,
+          "unguided_by_status": {
+            "planning": 1140,
+            "exploring": 5
+          }
+        }
+      },
+      "room_only_wall_distance_bands": {
+        "<0.5": {
+          "actions": 75950,
+          "unguided": 24810,
+          "guided": 51140,
+          "unguided_percent": 32.666227781435154,
+          "unguided_by_status": {
+            "planning": 20193,
+            "exploring": 4617
+          }
+        },
+        "0.5-1": {
+          "actions": 1482,
+          "unguided": 137,
+          "guided": 1345,
+          "unguided_percent": 9.244264507422402,
+          "unguided_by_status": {
+            "planning": 137
+          }
+        },
+        "1-2": {
+          "actions": 1644,
+          "unguided": 161,
+          "guided": 1483,
+          "unguided_percent": 9.793187347931873,
+          "unguided_by_status": {
+            "planning": 161
+          }
+        },
+        "2-5": {
+          "actions": 4674,
+          "unguided": 1191,
+          "guided": 3483,
+          "unguided_percent": 25.481386392811295,
+          "unguided_by_status": {
+            "planning": 462,
+            "exploring": 729
+          }
+        },
+        ">=5": {
+          "actions": 13109,
+          "unguided": 1145,
+          "guided": 11964,
+          "unguided_percent": 8.734457243115417,
+          "unguided_by_status": {
+            "planning": 1140,
+            "exploring": 5
+          }
+        }
+      },
+      "room_only_near_far": {
+        "away_wall_>=2": {
+          "actions": 17783,
+          "unguided": 2336,
+          "guided": 15447,
+          "unguided_percent": 13.136141258505313,
+          "unguided_by_status": {
+            "planning": 1602,
+            "exploring": 734
+          }
+        },
+        "near_wall_<2": {
+          "actions": 79076,
+          "unguided": 25108,
+          "guided": 53968,
+          "unguided_percent": 31.751732510496232,
+          "unguided_by_status": {
+            "planning": 20491,
+            "exploring": 4617
+          }
+        }
+      },
+      "spatial_groups": {
+        "interior": {
+          "actions": 17783,
+          "unguided": 2336,
+          "guided": 15447,
+          "unguided_percent": 13.136141258505313,
+          "unguided_by_status": {
+            "planning": 1602,
+            "exploring": 734
+          }
+        },
+        "wall_side": {
+          "actions": 72792,
+          "unguided": 23353,
+          "guided": 49439,
+          "unguided_percent": 32.08182217826135,
+          "unguided_by_status": {
+            "planning": 18736,
+            "exploring": 4617
+          }
+        },
+        "corner": {
+          "actions": 6284,
+          "unguided": 1755,
+          "guided": 4529,
+          "unguided_percent": 27.928071292170593,
+          "unguided_by_status": {
+            "planning": 1755
+          }
+        }
+      },
+      "zones": {
+        "open_room": {
+          "actions": 96859,
+          "unguided": 27444,
+          "guided": 69415,
+          "unguided_percent": 28.333969997625413,
+          "unguided_by_status": {
+            "planning": 22093,
+            "exploring": 5351
+          }
+        }
+      },
+      "gaps": 10520,
+      "gap_median_actions": 2.0,
+      "gap_p95_actions": 2.0,
+      "longest_gap_actions": 640,
+      "terminal_gaps": 23,
+      "long_gaps_20_or_more": 19,
+      "long_gap_actions": 5630,
+      "gap_length_histogram": {
+        "1": 1309,
+        "4": 57,
+        "2": 8729,
+        "7": 43,
+        "3": 97,
+        "9": 93,
+        "10": 46,
+        "184": 1,
+        "6": 27,
+        "8": 51,
+        "5": 37,
+        "13": 3,
+        "17": 1,
+        "547": 1,
+        "11": 1,
+        "197": 1,
+        "14": 2,
+        "12": 2,
+        "480": 1,
+        "469": 1,
+        "19": 2,
+        "18": 1,
+        "105": 1,
+        "281": 1,
+        "74": 1,
+        "204": 1,
+        "506": 1,
+        "341": 1,
+        "169": 1,
+        "160": 1,
+        "161": 1,
+        "28": 1,
+        "569": 1,
+        "640": 1,
+        "266": 1,
+        "249": 1
+      },
+      "short_gaps_up_to_2_actions": 10038,
+      "short_gap_actions": 18767,
+      "long_gaps_after_sensor_discovery": 19,
+      "long_gaps_starting_within_5_actions_of_discovery": 16,
+      "long_gap_actions_after_sensor_discovery": 5630,
+      "room_only_triggers": {
+        "exit_waypoint_arrived": {
+          "gaps": 1,
+          "actions": 2
+        },
+        "exploration_waypoint_arrived": {
+          "gaps": 10309,
+          "actions": 26711
+        },
+        "initial_planning": {
+          "gaps": 100,
+          "actions": 100
+        },
+        "progress_stalled": {
+          "gaps": 78,
+          "actions": 508
+        },
+        "recovery_waypoint_arrived": {
+          "gaps": 32,
+          "actions": 123
+        }
+      },
+      "triggers": {
+        "exit_waypoint_arrived": {
+          "gaps": 1,
+          "actions": 2,
+          "median_actions": 2,
+          "p95_actions": 2.0,
+          "max_actions": 2,
+          "terminal_gaps": 0,
+          "within_2_of_wall_actions": 0,
+          "statuses": {
+            "planning": 2
+          }
+        },
+        "exploration_waypoint_arrived": {
+          "gaps": 10309,
+          "actions": 26711,
+          "median_actions": 2,
+          "p95_actions": 2.0,
+          "max_actions": 640,
+          "terminal_gaps": 23,
+          "within_2_of_wall_actions": 24477,
+          "statuses": {
+            "planning": 21360,
+            "exploring": 5351
+          }
+        },
+        "initial_planning": {
+          "gaps": 100,
+          "actions": 100,
+          "median_actions": 1.0,
+          "p95_actions": 1.0,
+          "max_actions": 1,
+          "terminal_gaps": 0,
+          "within_2_of_wall_actions": 0,
+          "statuses": {
+            "planning": 100
+          }
+        },
+        "progress_stalled": {
+          "gaps": 78,
+          "actions": 508,
+          "median_actions": 7.5,
+          "p95_actions": 10.0,
+          "max_actions": 18,
+          "terminal_gaps": 0,
+          "within_2_of_wall_actions": 508,
+          "statuses": {
+            "planning": 508
+          }
+        },
+        "recovery_waypoint_arrived": {
+          "gaps": 32,
+          "actions": 123,
+          "median_actions": 4.0,
+          "p95_actions": 8.45,
+          "max_actions": 9,
+          "terminal_gaps": 0,
+          "within_2_of_wall_actions": 123,
+          "statuses": {
+            "planning": 123
+          }
+        }
+      },
+      "paired_cases": 93,
+      "paired_near_minus_far_points_mean": 20.503063455942545,
+      "paired_near_minus_far_points_median": 18.272602574624507,
+      "paired_cases_with_higher_near_rate": 90,
+      "paired_rates": [
+        {
+          "seed": 550000,
+          "near_percent": 28.4941388638413,
+          "far_percent": 13.186813186813186,
+          "difference_points": 15.307325677028114
+        },
+        {
+          "seed": 550002,
+          "near_percent": 57.82828282828283,
+          "far_percent": 7.174887892376682,
+          "difference_points": 50.65339493590615
+        },
+        {
+          "seed": 550004,
+          "near_percent": 28.48297213622291,
+          "far_percent": 7.359307359307359,
+          "difference_points": 21.12366477691555
+        },
+        {
+          "seed": 550005,
+          "near_percent": 20.512820512820515,
+          "far_percent": 7.4766355140186915,
+          "difference_points": 13.036184998801822
+        },
+        {
+          "seed": 550006,
+          "near_percent": 27.37094837935174,
+          "far_percent": 12.534059945504087,
+          "difference_points": 14.836888433847655
+        },
+        {
+          "seed": 550007,
+          "near_percent": 68.57142857142857,
+          "far_percent": 13.043478260869565,
+          "difference_points": 55.52795031055901
+        },
+        {
+          "seed": 550008,
+          "near_percent": 30.39647577092511,
+          "far_percent": 6.779661016949152,
+          "difference_points": 23.61681475397596
+        },
+        {
+          "seed": 550010,
+          "near_percent": 29.45736434108527,
+          "far_percent": 10.256410256410257,
+          "difference_points": 19.20095408467501
+        },
+        {
+          "seed": 550011,
+          "near_percent": 28.520499108734402,
+          "far_percent": 10.256410256410257,
+          "difference_points": 18.264088852324143
+        },
+        {
+          "seed": 550012,
+          "near_percent": 29.101019462465246,
+          "far_percent": 13.223140495867769,
+          "difference_points": 15.877878966597477
+        },
+        {
+          "seed": 550013,
+          "near_percent": 21.933085501858734,
+          "far_percent": 10.504201680672269,
+          "difference_points": 11.428883821186465
+        },
+        {
+          "seed": 550014,
+          "near_percent": 29.334500875656744,
+          "far_percent": 15.517241379310345,
+          "difference_points": 13.817259496346399
+        },
+        {
+          "seed": 550015,
+          "near_percent": 27.61545711592837,
+          "far_percent": 12.949640287769784,
+          "difference_points": 14.665816828158585
+        },
+        {
+          "seed": 550016,
+          "near_percent": 27.12962962962963,
+          "far_percent": 13.333333333333334,
+          "difference_points": 13.796296296296296
+        },
+        {
+          "seed": 550017,
+          "near_percent": 31.180400890868597,
+          "far_percent": 9.25925925925926,
+          "difference_points": 21.921141631609338
+        },
+        {
+          "seed": 550018,
+          "near_percent": 31.11931119311193,
+          "far_percent": 8.737864077669903,
+          "difference_points": 22.38144711544203
+        },
+        {
+          "seed": 550019,
+          "near_percent": 27.2145144076841,
+          "far_percent": 11.787072243346008,
+          "difference_points": 15.42744216433809
+        },
+        {
+          "seed": 550020,
+          "near_percent": 28.236493374108054,
+          "far_percent": 10.1010101010101,
+          "difference_points": 18.135483273097954
+        },
+        {
+          "seed": 550021,
+          "near_percent": 26.117886178861788,
+          "far_percent": 8.796296296296296,
+          "difference_points": 17.32158988256549
+        },
+        {
+          "seed": 550023,
+          "near_percent": 67.05539358600583,
+          "far_percent": 10.040160642570282,
+          "difference_points": 57.01523294343555
+        },
+        {
+          "seed": 550024,
+          "near_percent": 29.814814814814813,
+          "far_percent": 7.246376811594203,
+          "difference_points": 22.56843800322061
+        },
+        {
+          "seed": 550025,
+          "near_percent": 28.111888111888113,
+          "far_percent": 7.575757575757576,
+          "difference_points": 20.536130536130536
+        },
+        {
+          "seed": 550026,
+          "near_percent": 17.37704918032787,
+          "far_percent": 58.324022346368714,
+          "difference_points": -40.94697316604085
+        },
+        {
+          "seed": 550027,
+          "near_percent": 27.217915590008612,
+          "far_percent": 10.256410256410257,
+          "difference_points": 16.961505333598353
+        },
+        {
+          "seed": 550028,
+          "near_percent": 27.231740306582505,
+          "far_percent": 8.333333333333334,
+          "difference_points": 18.898406973249173
+        },
+        {
+          "seed": 550029,
+          "near_percent": 27.305605786618443,
+          "far_percent": 13.829787234042554,
+          "difference_points": 13.47581855257589
+        },
+        {
+          "seed": 550030,
+          "near_percent": 19.760479041916167,
+          "far_percent": 11.466165413533835,
+          "difference_points": 8.294313628382332
+        },
+        {
+          "seed": 550031,
+          "near_percent": 0.0,
+          "far_percent": 11.764705882352942,
+          "difference_points": -11.764705882352942
+        },
+        {
+          "seed": 550032,
+          "near_percent": 27.263374485596707,
+          "far_percent": 6.578947368421052,
+          "difference_points": 20.684427117175655
+        },
+        {
+          "seed": 550033,
+          "near_percent": 27.36185383244207,
+          "far_percent": 14.102564102564102,
+          "difference_points": 13.259289729877967
+        },
+        {
+          "seed": 550034,
+          "near_percent": 29.427083333333332,
+          "far_percent": 5.2631578947368425,
+          "difference_points": 24.16392543859649
+        },
+        {
+          "seed": 550035,
+          "near_percent": 28.67132867132867,
+          "far_percent": 10.714285714285714,
+          "difference_points": 17.957042957042958
+        },
+        {
+          "seed": 550036,
+          "near_percent": 91.58699808795411,
+          "far_percent": 6.779661016949152,
+          "difference_points": 84.80733707100497
+        },
+        {
+          "seed": 550037,
+          "near_percent": 22.18091697645601,
+          "far_percent": 8.396946564885496,
+          "difference_points": 13.783970411570515
+        },
+        {
+          "seed": 550038,
+          "near_percent": 33.622936576889664,
+          "far_percent": 10.204081632653061,
+          "difference_points": 23.418854944236603
+        },
+        {
+          "seed": 550039,
+          "near_percent": 27.740058195926284,
+          "far_percent": 9.467455621301776,
+          "difference_points": 18.272602574624507
+        },
+        {
+          "seed": 550040,
+          "near_percent": 28.7109375,
+          "far_percent": 7.563025210084033,
+          "difference_points": 21.147912289915965
+        },
+        {
+          "seed": 550041,
+          "near_percent": 30.279898218829516,
+          "far_percent": 6.296296296296297,
+          "difference_points": 23.983601922533218
+        },
+        {
+          "seed": 550042,
+          "near_percent": 28.571428571428573,
+          "far_percent": 6.854838709677419,
+          "difference_points": 21.716589861751153
+        },
+        {
+          "seed": 550043,
+          "near_percent": 27.170582226762,
+          "far_percent": 12.217194570135746,
+          "difference_points": 14.953387656626255
+        },
+        {
+          "seed": 550044,
+          "near_percent": 46.126126126126124,
+          "far_percent": 11.11111111111111,
+          "difference_points": 35.01501501501501
+        },
+        {
+          "seed": 550045,
+          "near_percent": 27.002700270027002,
+          "far_percent": 8.98876404494382,
+          "difference_points": 18.01393622508318
+        },
+        {
+          "seed": 550046,
+          "near_percent": 25.0,
+          "far_percent": 6.015037593984962,
+          "difference_points": 18.984962406015036
+        },
+        {
+          "seed": 550047,
+          "near_percent": 27.977839335180054,
+          "far_percent": 13.333333333333334,
+          "difference_points": 14.64450600184672
+        },
+        {
+          "seed": 550048,
+          "near_percent": 32.05456095481671,
+          "far_percent": 18.51851851851852,
+          "difference_points": 13.536042436298189
+        },
+        {
+          "seed": 550050,
+          "near_percent": 27.683049147442325,
+          "far_percent": 8.866995073891626,
+          "difference_points": 18.8160540735507
+        },
+        {
+          "seed": 550051,
+          "near_percent": 84.84375,
+          "far_percent": 8.717948717948717,
+          "difference_points": 76.12580128205128
+        },
+        {
+          "seed": 550052,
+          "near_percent": 27.19298245614035,
+          "far_percent": 6.666666666666667,
+          "difference_points": 20.52631578947368
+        },
+        {
+          "seed": 550053,
+          "near_percent": 27.124773960217,
+          "far_percent": 7.446808510638298,
+          "difference_points": 19.6779654495787
+        },
+        {
+          "seed": 550054,
+          "near_percent": 27.77777777777778,
+          "far_percent": 9.34959349593496,
+          "difference_points": 18.428184281842817
+        },
+        {
+          "seed": 550055,
+          "near_percent": 22.96157450796626,
+          "far_percent": 9.174311926605505,
+          "difference_points": 13.787262581360757
+        },
+        {
+          "seed": 550056,
+          "near_percent": 20.159151193633953,
+          "far_percent": 8.857142857142858,
+          "difference_points": 11.302008336491095
+        },
+        {
+          "seed": 550057,
+          "near_percent": 28.633093525179856,
+          "far_percent": 5.833333333333333,
+          "difference_points": 22.799760191846524
+        },
+        {
+          "seed": 550058,
+          "near_percent": 28.360957642725598,
+          "far_percent": 9.345794392523365,
+          "difference_points": 19.015163250202235
+        },
+        {
+          "seed": 550059,
+          "near_percent": 26.480086114101184,
+          "far_percent": 9.22509225092251,
+          "difference_points": 17.254993863178676
+        },
+        {
+          "seed": 550060,
+          "near_percent": 60.543337645536866,
+          "far_percent": 5.0,
+          "difference_points": 55.543337645536866
+        },
+        {
+          "seed": 550061,
+          "near_percent": 31.524789522918617,
+          "far_percent": 10.687022900763358,
+          "difference_points": 20.837766622155257
+        },
+        {
+          "seed": 550062,
+          "near_percent": 22.085889570552148,
+          "far_percent": 8.173076923076923,
+          "difference_points": 13.912812647475224
+        },
+        {
+          "seed": 550063,
+          "near_percent": 60.75607560756075,
+          "far_percent": 6.741573033707865,
+          "difference_points": 54.01450257385289
+        },
+        {
+          "seed": 550064,
+          "near_percent": 27.82969885773624,
+          "far_percent": 12.236286919831224,
+          "difference_points": 15.593411937905016
+        },
+        {
+          "seed": 550065,
+          "near_percent": 21.568627450980394,
+          "far_percent": 11.659192825112108,
+          "difference_points": 9.909434625868286
+        },
+        {
+          "seed": 550066,
+          "near_percent": 69.26272066458982,
+          "far_percent": 7.172995780590718,
+          "difference_points": 62.089724883999104
+        },
+        {
+          "seed": 550067,
+          "near_percent": 27.86540483701367,
+          "far_percent": 11.244979919678714,
+          "difference_points": 16.620424917334958
+        },
+        {
+          "seed": 550068,
+          "near_percent": 29.396325459317584,
+          "far_percent": 12.280701754385966,
+          "difference_points": 17.115623704931618
+        },
+        {
+          "seed": 550069,
+          "near_percent": 28.6673058485139,
+          "far_percent": 12.101910828025478,
+          "difference_points": 16.565395020488424
+        },
+        {
+          "seed": 550070,
+          "near_percent": 26.430517711171664,
+          "far_percent": 9.803921568627452,
+          "difference_points": 16.626596142544212
+        },
+        {
+          "seed": 550071,
+          "near_percent": 31.304347826086957,
+          "far_percent": 7.936507936507937,
+          "difference_points": 23.36783988957902
+        },
+        {
+          "seed": 550072,
+          "near_percent": 86.4831038798498,
+          "far_percent": 6.666666666666667,
+          "difference_points": 79.81643721318314
+        },
+        {
+          "seed": 550073,
+          "near_percent": 18.867924528301888,
+          "far_percent": 14.488636363636363,
+          "difference_points": 4.379288164665525
+        },
+        {
+          "seed": 550074,
+          "near_percent": 26.99004975124378,
+          "far_percent": 6.666666666666667,
+          "difference_points": 20.323383084577113
+        },
+        {
+          "seed": 550076,
+          "near_percent": 27.920962199312715,
+          "far_percent": 19.444444444444443,
+          "difference_points": 8.476517754868272
+        },
+        {
+          "seed": 550077,
+          "near_percent": 30.328738069989395,
+          "far_percent": 7.392996108949417,
+          "difference_points": 22.93574196103998
+        },
+        {
+          "seed": 550078,
+          "near_percent": 28.185328185328185,
+          "far_percent": 7.462686567164179,
+          "difference_points": 20.722641618164005
+        },
+        {
+          "seed": 550079,
+          "near_percent": 25.97864768683274,
+          "far_percent": 7.368421052631579,
+          "difference_points": 18.61022663420116
+        },
+        {
+          "seed": 550080,
+          "near_percent": 27.189988623435724,
+          "far_percent": 6.211180124223603,
+          "difference_points": 20.97880849921212
+        },
+        {
+          "seed": 550081,
+          "near_percent": 26.99579831932773,
+          "far_percent": 8.064516129032258,
+          "difference_points": 18.93128219029547
+        },
+        {
+          "seed": 550083,
+          "near_percent": 23.371104815864022,
+          "far_percent": 10.526315789473685,
+          "difference_points": 12.844789026390337
+        },
+        {
+          "seed": 550084,
+          "near_percent": 28.04054054054054,
+          "far_percent": 6.521739130434782,
+          "difference_points": 21.51880141010576
+        },
+        {
+          "seed": 550085,
+          "near_percent": 22.07650273224044,
+          "far_percent": 10.526315789473685,
+          "difference_points": 11.550186942766754
+        },
+        {
+          "seed": 550086,
+          "near_percent": 48.89529298751201,
+          "far_percent": 9.433962264150944,
+          "difference_points": 39.461330723361066
+        },
+        {
+          "seed": 550087,
+          "near_percent": 32.5,
+          "far_percent": 6.746031746031746,
+          "difference_points": 25.753968253968253
+        },
+        {
+          "seed": 550088,
+          "near_percent": 27.539779681762546,
+          "far_percent": 4.545454545454546,
+          "difference_points": 22.994325136308
+        },
+        {
+          "seed": 550089,
+          "near_percent": 26.875,
+          "far_percent": 16.25,
+          "difference_points": 10.625
+        },
+        {
+          "seed": 550090,
+          "near_percent": 27.352682497801233,
+          "far_percent": 17.46031746031746,
+          "difference_points": 9.892365037483774
+        },
+        {
+          "seed": 550091,
+          "near_percent": 21.256038647342994,
+          "far_percent": 12.598425196850394,
+          "difference_points": 8.6576134504926
+        },
+        {
+          "seed": 550092,
+          "near_percent": 27.763496143958868,
+          "far_percent": 12.121212121212121,
+          "difference_points": 15.642284022746747
+        },
+        {
+          "seed": 550093,
+          "near_percent": 28.2,
+          "far_percent": 9.5,
+          "difference_points": 18.7
+        },
+        {
+          "seed": 550094,
+          "near_percent": 23.04832713754647,
+          "far_percent": 9.75609756097561,
+          "difference_points": 13.29222957657086
+        },
+        {
+          "seed": 550095,
+          "near_percent": 25.400739827373613,
+          "far_percent": 67.60925449871465,
+          "difference_points": -42.208514671341035
+        },
+        {
+          "seed": 550096,
+          "near_percent": 28.179043743641913,
+          "far_percent": 10.138248847926267,
+          "difference_points": 18.040794895715646
+        },
+        {
+          "seed": 550097,
+          "near_percent": 17.51152073732719,
+          "far_percent": 9.67741935483871,
+          "difference_points": 7.834101382488479
+        },
+        {
+          "seed": 550098,
+          "near_percent": 28.50915431560593,
+          "far_percent": 9.433962264150944,
+          "difference_points": 19.075192051454984
+        },
+        {
+          "seed": 550099,
+          "near_percent": 27.624309392265193,
+          "far_percent": 9.340659340659341,
+          "difference_points": 18.283650051605854
+        }
+      ],
+      "assignment_distance_median": 1.9900566333716891,
+      "assignment_distance_by_wall_band": {
+        ">=5": {
+          "assignments": 1124,
+          "median": 3.9734375827395585,
+          "mean": 4.610664917715439
+        },
+        "<0.5": {
+          "assignments": 9175,
+          "median": 1.9611641276746907,
+          "mean": 2.215303569654506
+        },
+        "1-2": {
+          "assignments": 47,
+          "median": 9.026111401785341,
+          "mean": 6.856235757982754
+        },
+        "2-5": {
+          "assignments": 313,
+          "median": 3.6164192822080166,
+          "mean": 4.3540815573367455
+        },
+        "0.5-1": {
+          "assignments": 28,
+          "median": 6.90321460249792,
+          "mean": 7.07077612599098
+        }
+      },
+      "arrival_distance_to_wall_median": 0.22895851135253906,
+      "common_short_wall_gap": {
+        "seed": 550000,
+        "start": 107,
+        "end": 108,
+        "actions": 2,
+        "wall_distance": 0.214239501953125,
+        "wall_band": "<0.5",
+        "zone": "open_room",
+        "geometry": "wall_side",
+        "trigger": "exploration_waypoint_arrived",
+        "preceding_events": [
+          "waypoint_arrived"
+        ],
+        "statuses": {
+          "planning": 2
+        },
+        "position": {
+          "x": 49.685760498046875,
+          "y": 0.07999993115663528,
+          "z": 41.10137939453125
+        },
+        "completed": false,
+        "first_exit_step": -1,
+        "terminal": false
+      },
+      "longest_gaps": [
+        {
+          "seed": 550072,
+          "start": 334,
+          "end": 973,
+          "actions": 640,
+          "wall_distance": 0.20784988403320312,
+          "wall_band": "<0.5",
+          "zone": "open_room",
+          "geometry": "wall_side",
+          "trigger": "exploration_waypoint_arrived",
+          "preceding_events": [
+            "waypoint_arrived"
+          ],
+          "statuses": {
+            "exploring": 639,
+            "planning": 1
+          },
+          "position": {
+            "x": -2.6890153884887695,
+            "y": 0.07999999076128006,
+            "z": 49.6921501159668
+          },
+          "completed": true,
+          "first_exit_step": 333,
+          "terminal": false
+        },
+        {
+          "seed": 550066,
+          "start": 632,
+          "end": 1200,
+          "actions": 569,
+          "wall_distance": 0.20108261108398437,
+          "wall_band": "<0.5",
+          "zone": "open_room",
+          "geometry": "wall_side",
+          "trigger": "exploration_waypoint_arrived",
+          "preceding_events": [
+            "waypoint_arrived"
+          ],
+          "statuses": {
+            "exploring": 569
+          },
+          "position": {
+            "x": -26.019668579101562,
+            "y": 0.07999993115663528,
+            "z": -49.698917388916016
+          },
+          "completed": false,
+          "first_exit_step": 630,
+          "terminal": true
+        },
+        {
+          "seed": 550007,
+          "start": 512,
+          "end": 1058,
+          "actions": 547,
+          "wall_distance": 0.2036041259765625,
+          "wall_band": "<0.5",
+          "zone": "open_room",
+          "geometry": "wall_side",
+          "trigger": "exploration_waypoint_arrived",
+          "preceding_events": [
+            "waypoint_arrived"
+          ],
+          "statuses": {
+            "exploring": 546,
+            "planning": 1
+          },
+          "position": {
+            "x": -49.69639587402344,
+            "y": 0.07999993115663528,
+            "z": -26.802751541137695
+          },
+          "completed": true,
+          "first_exit_step": 510,
+          "terminal": false
+        },
+        {
+          "seed": 550051,
+          "start": 292,
+          "end": 797,
+          "actions": 506,
+          "wall_distance": 0.31749954223632815,
+          "wall_band": "<0.5",
+          "zone": "open_room",
+          "geometry": "wall_side",
+          "trigger": "exploration_waypoint_arrived",
+          "preceding_events": [
+            "waypoint_arrived"
+          ],
+          "statuses": {
+            "exploring": 505,
+            "planning": 1
+          },
+          "position": {
+            "x": -4.498956203460693,
+            "y": 0.07999999076128006,
+            "z": 49.58250045776367
+          },
+          "completed": true,
+          "first_exit_step": 291,
+          "terminal": false
+        },
+        {
+          "seed": 550026,
+          "start": 721,
+          "end": 1200,
+          "actions": 480,
+          "wall_distance": 3.7506202697753905,
+          "wall_band": "2-5",
+          "zone": "open_room",
+          "geometry": "interior",
+          "trigger": "exploration_waypoint_arrived",
+          "preceding_events": [
+            "waypoint_arrived"
+          ],
+          "statuses": {
+            "exploring": 480
+          },
+          "position": {
+            "x": -13.905645370483398,
+            "y": 0.07999999076128006,
+            "z": -46.14937973022461
+          },
+          "completed": false,
+          "first_exit_step": 718,
+          "terminal": true
+        },
+        {
+          "seed": 550036,
+          "start": 196,
+          "end": 664,
+          "actions": 469,
+          "wall_distance": 0.20682373046875,
+          "wall_band": "<0.5",
+          "zone": "open_room",
+          "geometry": "wall_side",
+          "trigger": "exploration_waypoint_arrived",
+          "preceding_events": [
+            "waypoint_arrived"
+          ],
+          "statuses": {
+            "exploring": 468,
+            "planning": 1
+          },
+          "position": {
+            "x": 7.624557971954346,
+            "y": 0.07999999076128006,
+            "z": -49.69317626953125
+          },
+          "completed": true,
+          "first_exit_step": 195,
+          "terminal": false
+        },
+        {
+          "seed": 550060,
+          "start": 459,
+          "end": 799,
+          "actions": 341,
+          "wall_distance": 0.18105545043945312,
+          "wall_band": "<0.5",
+          "zone": "open_room",
+          "geometry": "wall_side",
+          "trigger": "exploration_waypoint_arrived",
+          "preceding_events": [
+            "waypoint_arrived"
+          ],
+          "statuses": {
+            "exploring": 341
+          },
+          "position": {
+            "x": -26.51683807373047,
+            "y": 0.07999999076128006,
+            "z": 49.71894454956055
+          },
+          "completed": true,
+          "first_exit_step": 457,
+          "terminal": false
+        },
+        {
+          "seed": 550044,
+          "start": 920,
+          "end": 1200,
+          "actions": 281,
+          "wall_distance": 0.20305862426757812,
+          "wall_band": "<0.5",
+          "zone": "open_room",
+          "geometry": "wall_side",
+          "trigger": "exploration_waypoint_arrived",
+          "preceding_events": [
+            "waypoint_arrived"
+          ],
+          "statuses": {
+            "exploring": 281
+          },
+          "position": {
+            "x": -29.580713272094727,
+            "y": 0.07999999076128006,
+            "z": -49.69694137573242
+          },
+          "completed": false,
+          "first_exit_step": 918,
+          "terminal": true
+        },
+        {
+          "seed": 550086,
+          "start": 905,
+          "end": 1170,
+          "actions": 266,
+          "wall_distance": 0.35250320434570315,
+          "wall_band": "<0.5",
+          "zone": "open_room",
+          "geometry": "wall_side",
+          "trigger": "exploration_waypoint_arrived",
+          "preceding_events": [
+            "waypoint_arrived"
+          ],
+          "statuses": {
+            "exploring": 265,
+            "planning": 1
+          },
+          "position": {
+            "x": -22.42832374572754,
+            "y": 0.07999999076128006,
+            "z": 49.5474967956543
+          },
+          "completed": false,
+          "first_exit_step": 902,
+          "terminal": false
+        },
+        {
+          "seed": 550095,
+          "start": 952,
+          "end": 1200,
+          "actions": 249,
+          "wall_distance": 2.5249732971191405,
+          "wall_band": "2-5",
+          "zone": "open_room",
+          "geometry": "interior",
+          "trigger": "exploration_waypoint_arrived",
+          "preceding_events": [
+            "waypoint_arrived"
+          ],
+          "statuses": {
+            "exploring": 249
+          },
+          "position": {
+            "x": 2.3087708950042725,
+            "y": 0.07999999076128006,
+            "z": -47.37502670288086
+          },
+          "completed": false,
+          "first_exit_step": 951,
+          "terminal": true
+        },
+        {
+          "seed": 550049,
+          "start": 997,
+          "end": 1200,
+          "actions": 204,
+          "wall_distance": 0.2351287841796875,
+          "wall_band": "<0.5",
+          "zone": "open_room",
+          "geometry": "wall_side",
+          "trigger": "exploration_waypoint_arrived",
+          "preceding_events": [
+            "waypoint_arrived"
+          ],
+          "statuses": {
+            "exploring": 204
+          },
+          "position": {
+            "x": 49.66487121582031,
+            "y": 0.07999993115663528,
+            "z": -9.393536567687988
+          },
+          "completed": false,
+          "first_exit_step": 996,
+          "terminal": true
+        },
+        {
+          "seed": 550023,
+          "start": 364,
+          "end": 560,
+          "actions": 197,
+          "wall_distance": 0.19951858520507812,
+          "wall_band": "<0.5",
+          "zone": "open_room",
+          "geometry": "wall_side",
+          "trigger": "exploration_waypoint_arrived",
+          "preceding_events": [
+            "waypoint_arrived"
+          ],
+          "statuses": {
+            "exploring": 197
+          },
+          "position": {
+            "x": 49.70048141479492,
+            "y": 0.07999993115663528,
+            "z": -17.9874210357666
+          },
+          "completed": true,
+          "first_exit_step": 362,
+          "terminal": false
+        },
+        {
+          "seed": 550002,
+          "start": 403,
+          "end": 586,
+          "actions": 184,
+          "wall_distance": 0.236334228515625,
+          "wall_band": "<0.5",
+          "zone": "open_room",
+          "geometry": "wall_side",
+          "trigger": "exploration_waypoint_arrived",
+          "preceding_events": [
+            "waypoint_arrived"
+          ],
+          "statuses": {
+            "exploring": 184
+          },
+          "position": {
+            "x": -49.663665771484375,
+            "y": 0.07999993115663528,
+            "z": -23.46293067932129
+          },
+          "completed": true,
+          "first_exit_step": 400,
+          "terminal": false
+        },
+        {
+          "seed": 550063,
+          "start": 671,
+          "end": 839,
+          "actions": 169,
+          "wall_distance": 0.20386734008789062,
+          "wall_band": "<0.5",
+          "zone": "open_room",
+          "geometry": "wall_side",
+          "trigger": "exploration_waypoint_arrived",
+          "preceding_events": [
+            "waypoint_arrived"
+          ],
+          "statuses": {
+            "exploring": 168,
+            "planning": 1
+          },
+          "position": {
+            "x": 7.164007663726807,
+            "y": 0.07999993115663528,
+            "z": -49.69613265991211
+          },
+          "completed": false,
+          "first_exit_step": 667,
+          "terminal": false
+        },
+        {
+          "seed": 550063,
+          "start": 1008,
+          "end": 1168,
+          "actions": 161,
+          "wall_distance": 0.20390548706054687,
+          "wall_band": "<0.5",
+          "zone": "open_room",
+          "geometry": "wall_side",
+          "trigger": "exploration_waypoint_arrived",
+          "preceding_events": [
+            "waypoint_arrived"
+          ],
+          "statuses": {
+            "planning": 161
+          },
+          "position": {
+            "x": 10.079663276672363,
+            "y": 0.07999993115663528,
+            "z": -49.69609451293945
+          },
+          "completed": false,
+          "first_exit_step": 667,
+          "terminal": false
+        },
+        {
+          "seed": 550063,
+          "start": 844,
+          "end": 1003,
+          "actions": 160,
+          "wall_distance": 0.2038787841796875,
+          "wall_band": "<0.5",
+          "zone": "open_room",
+          "geometry": "wall_side",
+          "trigger": "exploration_waypoint_arrived",
+          "preceding_events": [
+            "waypoint_arrived"
+          ],
+          "statuses": {
+            "planning": 160
+          },
+          "position": {
+            "x": 8.623144149780273,
+            "y": 0.07999987155199051,
+            "z": -49.69612121582031
+          },
+          "completed": false,
+          "first_exit_step": 667,
+          "terminal": false
+        },
+        {
+          "seed": 550038,
+          "start": 1096,
+          "end": 1200,
+          "actions": 105,
+          "wall_distance": 0.23656692504882812,
+          "wall_band": "<0.5",
+          "zone": "open_room",
+          "geometry": "wall_side",
+          "trigger": "exploration_waypoint_arrived",
+          "preceding_events": [
+            "waypoint_arrived"
+          ],
+          "statuses": {
+            "exploring": 105
+          },
+          "position": {
+            "x": 49.66343307495117,
+            "y": 0.07999987155199051,
+            "z": 32.313270568847656
+          },
+          "completed": false,
+          "first_exit_step": 1095,
+          "terminal": true
+        },
+        {
+          "seed": 550048,
+          "start": 1127,
+          "end": 1200,
+          "actions": 74,
+          "wall_distance": 0.18141403198242187,
+          "wall_band": "<0.5",
+          "zone": "open_room",
+          "geometry": "wall_side",
+          "trigger": "exploration_waypoint_arrived",
+          "preceding_events": [
+            "waypoint_arrived"
+          ],
+          "statuses": {
+            "exploring": 74
+          },
+          "position": {
+            "x": 18.507320404052734,
+            "y": 0.07999993115663528,
+            "z": 49.71858596801758
+          },
+          "completed": false,
+          "first_exit_step": 1126,
+          "terminal": true
+        },
+        {
+          "seed": 550063,
+          "start": 1173,
+          "end": 1200,
+          "actions": 28,
+          "wall_distance": 0.20389785766601562,
+          "wall_band": "<0.5",
+          "zone": "open_room",
+          "geometry": "wall_side",
+          "trigger": "exploration_waypoint_arrived",
+          "preceding_events": [
+            "waypoint_arrived"
+          ],
+          "statuses": {
+            "planning": 28
+          },
+          "position": {
+            "x": 11.534963607788086,
+            "y": 0.07999993115663528,
+            "z": -49.696102142333984
+          },
+          "completed": false,
+          "first_exit_step": 667,
+          "terminal": true
+        },
+        {
+          "seed": 550037,
+          "start": 763,
+          "end": 781,
+          "actions": 19,
+          "wall_distance": 0.20706787109375,
+          "wall_band": "<0.5",
+          "zone": "open_room",
+          "geometry": "corner",
+          "trigger": "exploration_waypoint_arrived",
+          "preceding_events": [
+            "waypoint_arrived"
+          ],
+          "statuses": {
+            "planning": 19
+          },
+          "position": {
+            "x": 49.69293212890625,
+            "y": 0.07999999076128006,
+            "z": -48.64301300048828
+          },
+          "completed": false,
+          "first_exit_step": -1,
+          "terminal": false
+        }
+      ],
+      "gap_records": "large_open-gaps.jsonl.gz"
+    },
+    "medium_wide": {
+      "cases": 100,
+      "actions": 49660,
+      "unguided_actions": 13354,
+      "wall_distance_bands": {
+        "<0.5": {
+          "actions": 34600,
+          "unguided": 11404,
+          "guided": 23196,
+          "unguided_percent": 32.959537572254334,
+          "unguided_by_status": {
+            "planning": 7677,
+            "exploring": 3048,
+            "blocked": 679
+          }
+        },
+        "0.5-1": {
+          "actions": 6516,
+          "unguided": 1218,
+          "guided": 5298,
+          "unguided_percent": 18.69244935543278,
+          "unguided_by_status": {
+            "planning": 1003,
+            "exploring": 215
+          }
+        },
+        "1-2": {
+          "actions": 3072,
+          "unguided": 244,
+          "guided": 2828,
+          "unguided_percent": 7.942708333333333,
+          "unguided_by_status": {
+            "planning": 240,
+            "exploring": 4
+          }
+        },
+        "2-5": {
+          "actions": 3462,
+          "unguided": 335,
+          "guided": 3127,
+          "unguided_percent": 9.676487579433854,
+          "unguided_by_status": {
+            "planning": 335
+          }
+        },
+        ">=5": {
+          "actions": 2010,
+          "unguided": 153,
+          "guided": 1857,
+          "unguided_percent": 7.611940298507463,
+          "unguided_by_status": {
+            "planning": 153
+          }
+        }
+      },
+      "room_only_wall_distance_bands": {
+        "<0.5": {
+          "actions": 30939,
+          "unguided": 9556,
+          "guided": 21383,
+          "unguided_percent": 30.88658327677042,
+          "unguided_by_status": {
+            "planning": 6380,
+            "exploring": 2497,
+            "blocked": 679
+          }
+        },
+        "0.5-1": {
+          "actions": 2742,
+          "unguided": 453,
+          "guided": 2289,
+          "unguided_percent": 16.52078774617068,
+          "unguided_by_status": {
+            "planning": 429,
+            "exploring": 24
+          }
+        },
+        "1-2": {
+          "actions": 2166,
+          "unguided": 187,
+          "guided": 1979,
+          "unguided_percent": 8.63342566943675,
+          "unguided_by_status": {
+            "planning": 183,
+            "exploring": 4
+          }
+        },
+        "2-5": {
+          "actions": 3285,
+          "unguided": 335,
+          "guided": 2950,
+          "unguided_percent": 10.197869101978691,
+          "unguided_by_status": {
+            "planning": 335
+          }
+        },
+        ">=5": {
+          "actions": 2010,
+          "unguided": 153,
+          "guided": 1857,
+          "unguided_percent": 7.611940298507463,
+          "unguided_by_status": {
+            "planning": 153
+          }
+        }
+      },
+      "room_only_near_far": {
+        "away_wall_>=2": {
+          "actions": 5295,
+          "unguided": 488,
+          "guided": 4807,
+          "unguided_percent": 9.216241737488197,
+          "unguided_by_status": {
+            "planning": 488
+          }
+        },
+        "near_wall_<2": {
+          "actions": 35847,
+          "unguided": 10196,
+          "guided": 25651,
+          "unguided_percent": 28.44310542025832,
+          "unguided_by_status": {
+            "planning": 6992,
+            "exploring": 2525,
+            "blocked": 679
+          }
+        }
+      },
+      "spatial_groups": {
+        "other_room": {
+          "actions": 38400,
+          "unguided": 9489,
+          "guided": 28911,
+          "unguided_percent": 24.7109375,
+          "unguided_by_status": {
+            "planning": 6969,
+            "exploring": 1985,
+            "blocked": 535
+          }
+        },
+        "doorway_vicinity": {
+          "actions": 6936,
+          "unguided": 2017,
+          "guided": 4919,
+          "unguided_percent": 29.080161476355247,
+          "unguided_by_status": {
+            "planning": 1123,
+            "exploring": 750,
+            "blocked": 144
+          }
+        },
+        "connector_middle": {
+          "actions": 4324,
+          "unguided": 1848,
+          "guided": 2476,
+          "unguided_percent": 42.73820536540241,
+          "unguided_by_status": {
+            "planning": 1316,
+            "exploring": 532
+          }
+        }
+      },
+      "zones": {
+        "starting_room": {
+          "actions": 26560,
+          "unguided": 5877,
+          "guided": 20683,
+          "unguided_percent": 22.12725903614458,
+          "unguided_by_status": {
+            "planning": 5198,
+            "blocked": 679
+          }
+        },
+        "connector": {
+          "actions": 8518,
+          "unguided": 2670,
+          "guided": 5848,
+          "unguided_percent": 31.34538624090162,
+          "unguided_by_status": {
+            "planning": 1928,
+            "exploring": 742
+          }
+        },
+        "exit_room": {
+          "actions": 14582,
+          "unguided": 4807,
+          "guided": 9775,
+          "unguided_percent": 32.965299684542586,
+          "unguided_by_status": {
+            "planning": 2282,
+            "exploring": 2525
+          }
+        }
+      },
+      "gaps": 2811,
+      "gap_median_actions": 2,
+      "gap_p95_actions": 9.0,
+      "longest_gap_actions": 535,
+      "terminal_gaps": 3,
+      "long_gaps_20_or_more": 28,
+      "long_gap_actions": 4515,
+      "gap_length_histogram": {
+        "1": 361,
+        "7": 57,
+        "4": 100,
+        "2": 1600,
+        "8": 122,
+        "9": 127,
+        "10": 68,
+        "11": 12,
+        "6": 40,
+        "12": 8,
+        "5": 59,
+        "3": 210,
+        "320": 1,
+        "535": 1,
+        "15": 4,
+        "14": 6,
+        "18": 3,
+        "25": 2,
+        "23": 1,
+        "13": 3,
+        "29": 1,
+        "26": 1,
+        "28": 1,
+        "206": 1,
+        "22": 1,
+        "64": 1,
+        "20": 1,
+        "199": 1,
+        "182": 1,
+        "183": 1,
+        "185": 1,
+        "148": 1,
+        "21": 3,
+        "359": 1,
+        "17": 2,
+        "401": 1,
+        "339": 1,
+        "73": 1,
+        "143": 1,
+        "275": 1,
+        "264": 1,
+        "378": 1,
+        "16": 1
+      },
+      "short_gaps_up_to_2_actions": 1961,
+      "short_gap_actions": 3561,
+      "long_gaps_after_sensor_discovery": 15,
+      "long_gaps_starting_within_5_actions_of_discovery": 9,
+      "long_gap_actions_after_sensor_discovery": 3571,
+      "room_only_triggers": {
+        "exploration_waypoint_arrived": {
+          "gaps": 1724,
+          "actions": 7810
+        },
+        "initial_planning": {
+          "gaps": 100,
+          "actions": 105
+        },
+        "progress_stalled": {
+          "gaps": 249,
+          "actions": 2159
+        },
+        "recovery_waypoint_arrived": {
+          "gaps": 93,
+          "actions": 299
+        },
+        "segment_invalid": {
+          "gaps": 37,
+          "actions": 311
+        }
+      },
+      "triggers": {
+        "exploration_waypoint_arrived": {
+          "gaps": 2260,
+          "actions": 10306,
+          "median_actions": 2.0,
+          "p95_actions": 9.0,
+          "max_actions": 401,
+          "terminal_gaps": 0,
+          "within_2_of_wall_actions": 9932,
+          "statuses": {
+            "planning": 7039,
+            "exploring": 3267
+          }
+        },
+        "initial_planning": {
+          "gaps": 100,
+          "actions": 105,
+          "median_actions": 1.0,
+          "p95_actions": 1.0499999999999972,
+          "max_actions": 2,
+          "terminal_gaps": 0,
+          "within_2_of_wall_actions": 13,
+          "statuses": {
+            "planning": 105
+          }
+        },
+        "progress_stalled": {
+          "gaps": 281,
+          "actions": 2217,
+          "median_actions": 6,
+          "p95_actions": 11.0,
+          "max_actions": 535,
+          "terminal_gaps": 2,
+          "within_2_of_wall_actions": 2217,
+          "statuses": {
+            "planning": 1682,
+            "blocked": 535
+          }
+        },
+        "recovery_waypoint_arrived": {
+          "gaps": 103,
+          "actions": 321,
+          "median_actions": 3,
+          "p95_actions": 7.0,
+          "max_actions": 11,
+          "terminal_gaps": 0,
+          "within_2_of_wall_actions": 319,
+          "statuses": {
+            "planning": 321
+          }
+        },
+        "segment_invalid": {
+          "gaps": 67,
+          "actions": 405,
+          "median_actions": 4,
+          "p95_actions": 9.0,
+          "max_actions": 148,
+          "terminal_gaps": 1,
+          "within_2_of_wall_actions": 385,
+          "statuses": {
+            "planning": 261,
+            "blocked": 144
+          }
+        }
+      },
+      "paired_cases": 80,
+      "paired_near_minus_far_points_mean": 18.949403545885737,
+      "paired_near_minus_far_points_median": 16.953460902433264,
+      "paired_cases_with_higher_near_rate": 78,
+      "paired_rates": [
+        {
+          "seed": 551000,
+          "near_percent": 27.102803738317757,
+          "far_percent": 6.0,
+          "difference_points": 21.102803738317757
+        },
+        {
+          "seed": 551001,
+          "near_percent": 27.92792792792793,
+          "far_percent": 10.416666666666666,
+          "difference_points": 17.51126126126126
+        },
+        {
+          "seed": 551002,
+          "near_percent": 17.28748806112703,
+          "far_percent": 12.5,
+          "difference_points": 4.7874880611270285
+        },
+        {
+          "seed": 551003,
+          "near_percent": 29.62962962962963,
+          "far_percent": 5.882352941176471,
+          "difference_points": 23.74727668845316
+        },
+        {
+          "seed": 551004,
+          "near_percent": 74.15966386554622,
+          "far_percent": 16.867469879518072,
+          "difference_points": 57.29219398602815
+        },
+        {
+          "seed": 551005,
+          "near_percent": 30.555555555555557,
+          "far_percent": 5.555555555555555,
+          "difference_points": 25.0
+        },
+        {
+          "seed": 551006,
+          "near_percent": 24.127906976744185,
+          "far_percent": 5.882352941176471,
+          "difference_points": 18.245554035567714
+        },
+        {
+          "seed": 551007,
+          "near_percent": 32.25806451612903,
+          "far_percent": 11.764705882352942,
+          "difference_points": 20.49335863377609
+        },
+        {
+          "seed": 551008,
+          "near_percent": 23.626373626373628,
+          "far_percent": 7.792207792207792,
+          "difference_points": 15.834165834165836
+        },
+        {
+          "seed": 551010,
+          "near_percent": 31.914893617021278,
+          "far_percent": 10.144927536231885,
+          "difference_points": 21.769966080789395
+        },
+        {
+          "seed": 551011,
+          "near_percent": 25.24850894632207,
+          "far_percent": 9.523809523809524,
+          "difference_points": 15.724699422512545
+        },
+        {
+          "seed": 551012,
+          "near_percent": 26.102941176470587,
+          "far_percent": 0.0,
+          "difference_points": 26.102941176470587
+        },
+        {
+          "seed": 551014,
+          "near_percent": 15.966386554621849,
+          "far_percent": 3.7974683544303796,
+          "difference_points": 12.16891820019147
+        },
+        {
+          "seed": 551015,
+          "near_percent": 27.61904761904762,
+          "far_percent": 4.761904761904762,
+          "difference_points": 22.857142857142858
+        },
+        {
+          "seed": 551016,
+          "near_percent": 29.41176470588235,
+          "far_percent": 5.128205128205129,
+          "difference_points": 24.283559577677224
+        },
+        {
+          "seed": 551018,
+          "near_percent": 24.571428571428573,
+          "far_percent": 5.063291139240507,
+          "difference_points": 19.508137432188065
+        },
+        {
+          "seed": 551019,
+          "near_percent": 51.072124756335285,
+          "far_percent": 0.0,
+          "difference_points": 51.072124756335285
+        },
+        {
+          "seed": 551021,
+          "near_percent": 21.087160262417996,
+          "far_percent": 6.172839506172839,
+          "difference_points": 14.914320756245157
+        },
+        {
+          "seed": 551022,
+          "near_percent": 28.125,
+          "far_percent": 4.444444444444445,
+          "difference_points": 23.680555555555557
+        },
+        {
+          "seed": 551023,
+          "near_percent": 20.32520325203252,
+          "far_percent": 10.344827586206897,
+          "difference_points": 9.980375665825623
+        },
+        {
+          "seed": 551024,
+          "near_percent": 42.47104247104247,
+          "far_percent": 9.090909090909092,
+          "difference_points": 33.38013338013338
+        },
+        {
+          "seed": 551025,
+          "near_percent": 19.18489065606362,
+          "far_percent": 10.0,
+          "difference_points": 9.184890656063619
+        },
+        {
+          "seed": 551026,
+          "near_percent": 21.40077821011673,
+          "far_percent": 8.16326530612245,
+          "difference_points": 13.237512903994281
+        },
+        {
+          "seed": 551027,
+          "near_percent": 22.943722943722943,
+          "far_percent": 9.523809523809524,
+          "difference_points": 13.419913419913419
+        },
+        {
+          "seed": 551028,
+          "near_percent": 26.666666666666668,
+          "far_percent": 8.695652173913043,
+          "difference_points": 17.971014492753625
+        },
+        {
+          "seed": 551029,
+          "near_percent": 30.797101449275363,
+          "far_percent": 23.958333333333332,
+          "difference_points": 6.838768115942031
+        },
+        {
+          "seed": 551030,
+          "near_percent": 8.0,
+          "far_percent": 12.5,
+          "difference_points": -4.5
+        },
+        {
+          "seed": 551031,
+          "near_percent": 19.526627218934912,
+          "far_percent": 14.285714285714286,
+          "difference_points": 5.240912933220626
+        },
+        {
+          "seed": 551032,
+          "near_percent": 38.285714285714285,
+          "far_percent": 4.411764705882353,
+          "difference_points": 33.87394957983193
+        },
+        {
+          "seed": 551033,
+          "near_percent": 20.37037037037037,
+          "far_percent": 12.5,
+          "difference_points": 7.87037037037037
+        },
+        {
+          "seed": 551034,
+          "near_percent": 23.799582463465555,
+          "far_percent": 16.9811320754717,
+          "difference_points": 6.818450387993856
+        },
+        {
+          "seed": 551035,
+          "near_percent": 22.22222222222222,
+          "far_percent": 8.695652173913043,
+          "difference_points": 13.526570048309178
+        },
+        {
+          "seed": 551037,
+          "near_percent": 14.973821989528796,
+          "far_percent": 20.26143790849673,
+          "difference_points": -5.287615918967935
+        },
+        {
+          "seed": 551038,
+          "near_percent": 15.686274509803921,
+          "far_percent": 3.3333333333333335,
+          "difference_points": 12.352941176470587
+        },
+        {
+          "seed": 551039,
+          "near_percent": 27.058823529411764,
+          "far_percent": 2.9411764705882355,
+          "difference_points": 24.11764705882353
+        },
+        {
+          "seed": 551041,
+          "near_percent": 23.91304347826087,
+          "far_percent": 4.918032786885246,
+          "difference_points": 18.995010691375626
+        },
+        {
+          "seed": 551042,
+          "near_percent": 59.87179487179487,
+          "far_percent": 0.0,
+          "difference_points": 59.87179487179487
+        },
+        {
+          "seed": 551043,
+          "near_percent": 20.87912087912088,
+          "far_percent": 8.108108108108109,
+          "difference_points": 12.77101277101277
+        },
+        {
+          "seed": 551045,
+          "near_percent": 23.741007194244606,
+          "far_percent": 7.142857142857143,
+          "difference_points": 16.598150051387464
+        },
+        {
+          "seed": 551047,
+          "near_percent": 20.0,
+          "far_percent": 8.333333333333334,
+          "difference_points": 11.666666666666666
+        },
+        {
+          "seed": 551048,
+          "near_percent": 25.0,
+          "far_percent": 5.797101449275362,
+          "difference_points": 19.202898550724637
+        },
+        {
+          "seed": 551049,
+          "near_percent": 18.039624608967674,
+          "far_percent": 9.523809523809524,
+          "difference_points": 8.51581508515815
+        },
+        {
+          "seed": 551051,
+          "near_percent": 31.77570093457944,
+          "far_percent": 10.975609756097562,
+          "difference_points": 20.80009117848188
+        },
+        {
+          "seed": 551052,
+          "near_percent": 23.728813559322035,
+          "far_percent": 11.363636363636363,
+          "difference_points": 12.365177195685671
+        },
+        {
+          "seed": 551054,
+          "near_percent": 24.06417112299465,
+          "far_percent": 5.405405405405405,
+          "difference_points": 18.658765717589247
+        },
+        {
+          "seed": 551055,
+          "near_percent": 29.22077922077922,
+          "far_percent": 6.521739130434782,
+          "difference_points": 22.69904009034444
+        },
+        {
+          "seed": 551056,
+          "near_percent": 28.089887640449437,
+          "far_percent": 3.4482758620689653,
+          "difference_points": 24.641611778380472
+        },
+        {
+          "seed": 551058,
+          "near_percent": 24.71395881006865,
+          "far_percent": 7.936507936507937,
+          "difference_points": 16.777450873560714
+        },
+        {
+          "seed": 551059,
+          "near_percent": 30.76923076923077,
+          "far_percent": 3.225806451612903,
+          "difference_points": 27.543424317617866
+        },
+        {
+          "seed": 551060,
+          "near_percent": 29.441624365482234,
+          "far_percent": 10.344827586206897,
+          "difference_points": 19.096796779275337
+        },
+        {
+          "seed": 551061,
+          "near_percent": 23.668639053254438,
+          "far_percent": 5.0,
+          "difference_points": 18.668639053254438
+        },
+        {
+          "seed": 551062,
+          "near_percent": 56.43564356435643,
+          "far_percent": 4.918032786885246,
+          "difference_points": 51.517610777471184
+        },
+        {
+          "seed": 551064,
+          "near_percent": 61.02418207681366,
+          "far_percent": 6.944444444444445,
+          "difference_points": 54.079737632369216
+        },
+        {
+          "seed": 551065,
+          "near_percent": 19.677093844601412,
+          "far_percent": 4.054054054054054,
+          "difference_points": 15.623039790547358
+        },
+        {
+          "seed": 551066,
+          "near_percent": 27.710843373493976,
+          "far_percent": 10.666666666666666,
+          "difference_points": 17.044176706827308
+        },
+        {
+          "seed": 551067,
+          "near_percent": 26.229508196721312,
+          "far_percent": 15.584415584415584,
+          "difference_points": 10.645092612305728
+        },
+        {
+          "seed": 551068,
+          "near_percent": 24.705882352941178,
+          "far_percent": 8.108108108108109,
+          "difference_points": 16.59777424483307
+        },
+        {
+          "seed": 551069,
+          "near_percent": 18.6046511627907,
+          "far_percent": 4.123711340206185,
+          "difference_points": 14.480939822584514
+        },
+        {
+          "seed": 551071,
+          "near_percent": 22.837370242214533,
+          "far_percent": 7.6923076923076925,
+          "difference_points": 15.14506254990684
+        },
+        {
+          "seed": 551072,
+          "near_percent": 37.35498839907193,
+          "far_percent": 5.882352941176471,
+          "difference_points": 31.472635457895457
+        },
+        {
+          "seed": 551073,
+          "near_percent": 16.952789699570815,
+          "far_percent": 5.833333333333333,
+          "difference_points": 11.119456366237483
+        },
+        {
+          "seed": 551074,
+          "near_percent": 15.126050420168067,
+          "far_percent": 13.580246913580247,
+          "difference_points": 1.54580350658782
+        },
+        {
+          "seed": 551075,
+          "near_percent": 21.533923303834808,
+          "far_percent": 11.475409836065573,
+          "difference_points": 10.058513467769234
+        },
+        {
+          "seed": 551078,
+          "near_percent": 23.529411764705884,
+          "far_percent": 6.666666666666667,
+          "difference_points": 16.862745098039216
+        },
+        {
+          "seed": 551079,
+          "near_percent": 25.925925925925927,
+          "far_percent": 6.0,
+          "difference_points": 19.925925925925927
+        },
+        {
+          "seed": 551081,
+          "near_percent": 17.03056768558952,
+          "far_percent": 10.909090909090908,
+          "difference_points": 6.121476776498612
+        },
+        {
+          "seed": 551082,
+          "near_percent": 70.57522123893806,
+          "far_percent": 9.411764705882353,
+          "difference_points": 61.1634565330557
+        },
+        {
+          "seed": 551083,
+          "near_percent": 22.77992277992278,
+          "far_percent": 17.647058823529413,
+          "difference_points": 5.1328639563933685
+        },
+        {
+          "seed": 551085,
+          "near_percent": 21.002386634844868,
+          "far_percent": 11.25,
+          "difference_points": 9.752386634844868
+        },
+        {
+          "seed": 551088,
+          "near_percent": 23.711340206185568,
+          "far_percent": 7.920792079207921,
+          "difference_points": 15.790548126977647
+        },
+        {
+          "seed": 551089,
+          "near_percent": 24.305555555555557,
+          "far_percent": 6.521739130434782,
+          "difference_points": 17.783816425120776
+        },
+        {
+          "seed": 551090,
+          "near_percent": 24.390243902439025,
+          "far_percent": 7.142857142857143,
+          "difference_points": 17.247386759581882
+        },
+        {
+          "seed": 551091,
+          "near_percent": 52.069716775599126,
+          "far_percent": 16.129032258064516,
+          "difference_points": 35.940684517534606
+        },
+        {
+          "seed": 551092,
+          "near_percent": 32.20338983050848,
+          "far_percent": 4.25531914893617,
+          "difference_points": 27.948070681572307
+        },
+        {
+          "seed": 551094,
+          "near_percent": 17.788018433179722,
+          "far_percent": 14.0625,
+          "difference_points": 3.7255184331797224
+        },
+        {
+          "seed": 551095,
+          "near_percent": 29.910714285714285,
+          "far_percent": 5.0,
+          "difference_points": 24.910714285714285
+        },
+        {
+          "seed": 551096,
+          "near_percent": 22.93577981651376,
+          "far_percent": 18.333333333333332,
+          "difference_points": 4.6024464831804295
+        },
+        {
+          "seed": 551097,
+          "near_percent": 19.522776572668114,
+          "far_percent": 8.0,
+          "difference_points": 11.522776572668114
+        },
+        {
+          "seed": 551098,
+          "near_percent": 25.43103448275862,
+          "far_percent": 4.444444444444445,
+          "difference_points": 20.986590038314176
+        },
+        {
+          "seed": 551099,
+          "near_percent": 16.359918200409,
+          "far_percent": 12.149532710280374,
+          "difference_points": 4.210385490128624
+        }
+      ],
+      "assignment_distance_median": 2.167076898807342,
+      "assignment_distance_by_wall_band": {
+        "2-5": {
+          "assignments": 214,
+          "median": 3.5983372077629516,
+          "mean": 4.155475417626864
+        },
+        ">=5": {
+          "assignments": 183,
+          "median": 3.3195179399275894,
+          "mean": 4.294879950840183
+        },
+        "<0.5": {
+          "assignments": 2468,
+          "median": 2.0742348720978665,
+          "mean": 3.7359589911586695
+        },
+        "0.5-1": {
+          "assignments": 418,
+          "median": 2.1543342087927586,
+          "mean": 3.2622293181149393
+        },
+        "1-2": {
+          "assignments": 130,
+          "median": 2.3882527961168174,
+          "mean": 4.149201075613952
+        }
+      },
+      "arrival_distance_to_wall_median": 0.2365721350303433,
+      "common_short_wall_gap": null,
+      "longest_gaps": [
+        {
+          "seed": 551009,
+          "start": 666,
+          "end": 1200,
+          "actions": 535,
+          "wall_distance": 0.22712173461914062,
+          "wall_band": "<0.5",
+          "zone": "starting_room",
+          "geometry": "other_room",
+          "trigger": "progress_stalled",
+          "preceding_events": [
+            "progress_stalled",
+            "exploration_blocked"
+          ],
+          "statuses": {
+            "blocked": 535
+          },
+          "position": {
+            "x": 11.67287826538086,
+            "y": 0.07999993115663528,
+            "z": 7.18707275390625
+          },
+          "completed": false,
+          "first_exit_step": -1,
+          "terminal": true
+        },
+        {
+          "seed": 551062,
+          "start": 582,
+          "end": 982,
+          "actions": 401,
+          "wall_distance": 0.23655357360839843,
+          "wall_band": "<0.5",
+          "zone": "exit_room",
+          "geometry": "other_room",
+          "trigger": "exploration_waypoint_arrived",
+          "preceding_events": [
+            "waypoint_arrived"
+          ],
+          "statuses": {
+            "exploring": 400,
+            "planning": 1
+          },
+          "position": {
+            "x": -29.6634464263916,
+            "y": 0.07999993115663528,
+            "z": -4.308887004852295
+          },
+          "completed": true,
+          "first_exit_step": 581,
+          "terminal": false
+        },
+        {
+          "seed": 551091,
+          "start": 643,
+          "end": 1020,
+          "actions": 378,
+          "wall_distance": 0.3400310516357422,
+          "wall_band": "<0.5",
+          "zone": "exit_room",
+          "geometry": "other_room",
+          "trigger": "exploration_waypoint_arrived",
+          "preceding_events": [
+            "waypoint_arrived"
+          ],
+          "statuses": {
+            "exploring": 376,
+            "planning": 2
+          },
+          "position": {
+            "x": -0.8216009140014648,
+            "y": 0.07999999076128006,
+            "z": 29.559968948364258
+          },
+          "completed": true,
+          "first_exit_step": 642,
+          "terminal": false
+        },
+        {
+          "seed": 551042,
+          "start": 461,
+          "end": 819,
+          "actions": 359,
+          "wall_distance": 0.23655357360839843,
+          "wall_band": "<0.5",
+          "zone": "exit_room",
+          "geometry": "other_room",
+          "trigger": "exploration_waypoint_arrived",
+          "preceding_events": [
+            "waypoint_arrived"
+          ],
+          "statuses": {
+            "exploring": 358,
+            "planning": 1
+          },
+          "position": {
+            "x": -29.6634464263916,
+            "y": 0.07999987155199051,
+            "z": 2.479336977005005
+          },
+          "completed": true,
+          "first_exit_step": 459,
+          "terminal": false
+        },
+        {
+          "seed": 551064,
+          "start": 447,
+          "end": 785,
+          "actions": 339,
+          "wall_distance": 0.20870723724365234,
+          "wall_band": "<0.5",
+          "zone": "exit_room",
+          "geometry": "other_room",
+          "trigger": "exploration_waypoint_arrived",
+          "preceding_events": [
+            "waypoint_arrived"
+          ],
+          "statuses": {
+            "exploring": 338,
+            "planning": 1
+          },
+          "position": {
+            "x": 15.923052787780762,
+            "y": 0.07999993115663528,
+            "z": -11.691292762756348
+          },
+          "completed": true,
+          "first_exit_step": 446,
+          "terminal": false
+        },
+        {
+          "seed": 551004,
+          "start": 475,
+          "end": 794,
+          "actions": 320,
+          "wall_distance": 0.20597782135009765,
+          "wall_band": "<0.5",
+          "zone": "exit_room",
+          "geometry": "other_room",
+          "trigger": "exploration_waypoint_arrived",
+          "preceding_events": [
+            "waypoint_arrived"
+          ],
+          "statuses": {
+            "exploring": 319,
+            "planning": 1
+          },
+          "position": {
+            "x": 22.003684997558594,
+            "y": 0.07999987155199051,
+            "z": -11.694022178649902
+          },
+          "completed": true,
+          "first_exit_step": 474,
+          "terminal": false
+        },
+        {
+          "seed": 551082,
+          "start": 264,
+          "end": 538,
+          "actions": 275,
+          "wall_distance": 0.31769996987530613,
+          "wall_band": "<0.5",
+          "zone": "exit_room",
+          "geometry": "doorway_vicinity",
+          "trigger": "exploration_waypoint_arrived",
+          "preceding_events": [
+            "waypoint_arrived"
+          ],
+          "statuses": {
+            "exploring": 274,
+            "planning": 1
+          },
+          "position": {
+            "x": -6.4103593826293945,
+            "y": 0.07999999076128006,
+            "z": 2.8321006298065186
+          },
+          "completed": true,
+          "first_exit_step": 263,
+          "terminal": false
+        },
+        {
+          "seed": 551089,
+          "start": 348,
+          "end": 611,
+          "actions": 264,
+          "wall_distance": 0.2055434226989746,
+          "wall_band": "<0.5",
+          "zone": "connector",
+          "geometry": "connector_middle",
+          "trigger": "exploration_waypoint_arrived",
+          "preceding_events": [
+            "waypoint_arrived"
+          ],
+          "statuses": {
+            "exploring": 263,
+            "planning": 1
+          },
+          "position": {
+            "x": -2.6944565773010254,
+            "y": 0.07999987155199051,
+            "z": -3.843985080718994
+          },
+          "completed": true,
+          "first_exit_step": 347,
+          "terminal": false
+        },
+        {
+          "seed": 551019,
+          "start": 341,
+          "end": 546,
+          "actions": 206,
+          "wall_distance": 0.23708164265514495,
+          "wall_band": "<0.5",
+          "zone": "exit_room",
+          "geometry": "doorway_vicinity",
+          "trigger": "exploration_waypoint_arrived",
+          "preceding_events": [
+            "waypoint_arrived"
+          ],
+          "statuses": {
+            "exploring": 205,
+            "planning": 1
+          },
+          "position": {
+            "x": 2.6634347438812256,
+            "y": 0.07999993115663528,
+            "z": 6.1156392097473145
+          },
+          "completed": true,
+          "first_exit_step": 340,
+          "terminal": false
+        },
+        {
+          "seed": 551027,
+          "start": 266,
+          "end": 464,
+          "actions": 199,
+          "wall_distance": 0.23656859397888183,
+          "wall_band": "<0.5",
+          "zone": "connector",
+          "geometry": "connector_middle",
+          "trigger": "exploration_waypoint_arrived",
+          "preceding_events": [
+            "waypoint_arrived"
+          ],
+          "statuses": {
+            "exploring": 197,
+            "planning": 2
+          },
+          "position": {
+            "x": 2.663431406021118,
+            "y": 0.07999993115663528,
+            "z": -2.1423308849334717
+          },
+          "completed": true,
+          "first_exit_step": 258,
+          "terminal": false
+        },
+        {
+          "seed": 551027,
+          "start": 850,
+          "end": 1034,
+          "actions": 185,
+          "wall_distance": 0.23655738830566406,
+          "wall_band": "<0.5",
+          "zone": "connector",
+          "geometry": "connector_middle",
+          "trigger": "exploration_waypoint_arrived",
+          "preceding_events": [
+            "waypoint_arrived"
+          ],
+          "statuses": {
+            "planning": 185
+          },
+          "position": {
+            "x": 2.663442611694336,
+            "y": 0.07999993115663528,
+            "z": 3.514533758163452
+          },
+          "completed": true,
+          "first_exit_step": 258,
+          "terminal": false
+        },
+        {
+          "seed": 551027,
+          "start": 661,
+          "end": 843,
+          "actions": 183,
+          "wall_distance": 0.23655905723571777,
+          "wall_band": "<0.5",
+          "zone": "connector",
+          "geometry": "connector_middle",
+          "trigger": "exploration_waypoint_arrived",
+          "preceding_events": [
+            "waypoint_arrived"
+          ],
+          "statuses": {
+            "planning": 183
+          },
+          "position": {
+            "x": 2.6634409427642822,
+            "y": 0.07999999076128006,
+            "z": 1.81747567653656
+          },
+          "completed": true,
+          "first_exit_step": 258,
+          "terminal": false
+        },
+        {
+          "seed": 551027,
+          "start": 473,
+          "end": 654,
+          "actions": 182,
+          "wall_distance": 0.23655810356140136,
+          "wall_band": "<0.5",
+          "zone": "connector",
+          "geometry": "connector_middle",
+          "trigger": "exploration_waypoint_arrived",
+          "preceding_events": [
+            "waypoint_arrived"
+          ],
+          "statuses": {
+            "planning": 182
+          },
+          "position": {
+            "x": 2.6634418964385986,
+            "y": 0.07999993115663528,
+            "z": 0.12042021751403809
+          },
+          "completed": true,
+          "first_exit_step": 258,
+          "terminal": false
+        },
+        {
+          "seed": 551029,
+          "start": 1053,
+          "end": 1200,
+          "actions": 148,
+          "wall_distance": 0.26212348937988283,
+          "wall_band": "<0.5",
+          "zone": "starting_room",
+          "geometry": "doorway_vicinity",
+          "trigger": "segment_invalid",
+          "preceding_events": [
+            "segment_invalid"
+          ],
+          "statuses": {
+            "planning": 4,
+            "blocked": 144
+          },
+          "position": {
+            "x": 3.008319854736328,
+            "y": 0.07999999076128006,
+            "z": 6.362123489379883
+          },
+          "completed": false,
+          "first_exit_step": -1,
+          "terminal": true
+        },
+        {
+          "seed": 551080,
+          "start": 84,
+          "end": 226,
+          "actions": 143,
+          "wall_distance": 0.7404738903045655,
+          "wall_band": "0.5-1",
+          "zone": "connector",
+          "geometry": "doorway_vicinity",
+          "trigger": "exploration_waypoint_arrived",
+          "preceding_events": [
+            "waypoint_arrived"
+          ],
+          "statuses": {
+            "exploring": 141,
+            "planning": 2
+          },
+          "position": {
+            "x": 4.019570827484131,
+            "y": 0.07999999076128006,
+            "z": 2.1595261096954346
+          },
+          "completed": true,
+          "first_exit_step": 71,
+          "terminal": false
+        },
+        {
+          "seed": 551072,
+          "start": 462,
+          "end": 534,
+          "actions": 73,
+          "wall_distance": 0.23654594421386718,
+          "wall_band": "<0.5",
+          "zone": "exit_room",
+          "geometry": "other_room",
+          "trigger": "exploration_waypoint_arrived",
+          "preceding_events": [
+            "waypoint_arrived"
+          ],
+          "statuses": {
+            "exploring": 73
+          },
+          "position": {
+            "x": 29.663454055786133,
+            "y": 0.07999993115663528,
+            "z": 8.386844635009766
+          },
+          "completed": true,
+          "first_exit_step": 461,
+          "terminal": false
+        },
+        {
+          "seed": 551024,
+          "start": 253,
+          "end": 316,
+          "actions": 64,
+          "wall_distance": 0.23656120300292968,
+          "wall_band": "<0.5",
+          "zone": "exit_room",
+          "geometry": "other_room",
+          "trigger": "exploration_waypoint_arrived",
+          "preceding_events": [
+            "waypoint_arrived"
+          ],
+          "statuses": {
+            "exploring": 64
+          },
+          "position": {
+            "x": 29.66343879699707,
+            "y": 0.07999993115663528,
+            "z": -2.360631227493286
+          },
+          "completed": true,
+          "first_exit_step": 236,
+          "terminal": false
+        },
+        {
+          "seed": 551017,
+          "start": 914,
+          "end": 942,
+          "actions": 29,
+          "wall_distance": 0.2591699600219727,
+          "wall_band": "<0.5",
+          "zone": "starting_room",
+          "geometry": "other_room",
+          "trigger": "progress_stalled",
+          "preceding_events": [
+            "progress_stalled"
+          ],
+          "statuses": {
+            "planning": 29
+          },
+          "position": {
+            "x": 11.640830039978027,
+            "y": 0.07999993115663528,
+            "z": 7.11239767074585
+          },
+          "completed": false,
+          "first_exit_step": -1,
+          "terminal": false
+        },
+        {
+          "seed": 551017,
+          "start": 1136,
+          "end": 1163,
+          "actions": 28,
+          "wall_distance": 0.25916900634765627,
+          "wall_band": "<0.5",
+          "zone": "starting_room",
+          "geometry": "other_room",
+          "trigger": "progress_stalled",
+          "preceding_events": [
+            "progress_stalled"
+          ],
+          "statuses": {
+            "planning": 28
+          },
+          "position": {
+            "x": 11.640830993652344,
+            "y": 0.07999993115663528,
+            "z": 7.112401008605957
+          },
+          "completed": false,
+          "first_exit_step": -1,
+          "terminal": false
+        },
+        {
+          "seed": 551017,
+          "start": 1024,
+          "end": 1049,
+          "actions": 26,
+          "wall_distance": 0.25916900634765627,
+          "wall_band": "<0.5",
+          "zone": "starting_room",
+          "geometry": "other_room",
+          "trigger": "progress_stalled",
+          "preceding_events": [
+            "progress_stalled"
+          ],
+          "statuses": {
+            "planning": 26
+          },
+          "position": {
+            "x": 11.640830993652344,
+            "y": 0.07999999076128006,
+            "z": 7.112403392791748
+          },
+          "completed": false,
+          "first_exit_step": -1,
+          "terminal": false
+        }
+      ],
+      "gap_records": "medium_wide-gaps.jsonl.gz"
+    }
+  }
+}

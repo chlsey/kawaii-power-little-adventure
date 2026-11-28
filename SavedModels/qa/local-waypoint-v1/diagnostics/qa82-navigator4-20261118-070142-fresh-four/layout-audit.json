@@ -1,0 +1,114 @@
+{
+  "generated": {
+    "distinct_layouts": 98,
+    "distinct_reference_layouts": 125,
+    "reference_episodes": 125,
+    "cases_with_layout_absent_from_qa81": 99,
+    "matching_reference_seeds_in_new_block": [
+      762084
+    ],
+    "elapsed_success_seconds": 25.88000042915344,
+    "session_config_written_utc": "2026-11-18T07:01:43.058+00:00",
+    "unity_finished_utc": "2026-11-18T07:05:10.310+00:00"
+  },
+  "corners": {
+    "distinct_layouts": 100,
+    "distinct_reference_layouts": 100,
+    "reference_episodes": 100,
+    "cases_with_layout_absent_from_qa81": 86,
+    "matching_reference_seeds_in_new_block": [
+      763000,
+      763001,
+      763002,
+      763005,
+      763007,
+      763009,
+      763075,
+      763076,
+      763077,
+      763078,
+      763079,
+      763080,
+      763082,
+      763084
+    ],
+    "elapsed_success_seconds": 4.151000072956085,
+    "clears_by_width": {
+      "0.75": 20,
+      "1": 20,
+      "1.25": 20,
+      "1.5": 20,
+      "2": 20
+    },
+    "clears_by_family": {
+      "L_turn": 25,
+      "S_bend": 25,
+      "U_turn": 25,
+      "wall_adjacent_L": 25
+    },
+    "required_turns": 150,
+    "passed_turns": 150,
+    "session_config_written_utc": "2026-11-18T07:05:24.367+00:00",
+    "unity_finished_utc": "2026-11-18T07:07:41.317+00:00"
+  },
+  "medium_wide": {
+    "distinct_layouts": 100,
+    "distinct_reference_layouts": 100,
+    "reference_episodes": 100,
+    "cases_with_layout_absent_from_qa81": 100,
+    "matching_reference_seeds_in_new_block": [],
+    "elapsed_success_seconds": 28.468000497817993,
+    "session_config_written_utc": "2026-11-18T07:07:44.943+00:00",
+    "unity_finished_utc": "2026-11-18T07:13:56.568+00:00"
+  },
+  "large_open": {
+    "distinct_layouts": 100,
+    "distinct_reference_layouts": 100,
+    "reference_episodes": 100,
+    "cases_with_layout_absent_from_qa81": 100,
+    "matching_reference_seeds_in_new_block": [],
+    "elapsed_success_seconds": 66.37013056371119,
+    "timeouts_never_within_12_units_of_exit_trigger": 21,
+    "timeout_nearest_horizontal_exit_face_distance": {
+      "765008": 14.967719438490903,
+      "765009": 18.40506083001066,
+      "765010": 12.182029724121094,
+      "765011": 20.74870800452003,
+      "765012": 29.052606639597535,
+      "765013": 15.070315454878907,
+      "765023": 18.95642871041884,
+      "765026": 12.140785515596912,
+      "765034": 15.740153444709016,
+      "765036": 22.07345775662798,
+      "765042": 13.04451623359075,
+      "765043": 38.137564803546084,
+      "765047": 1.4438030259827745,
+      "765049": 15.337956689491593,
+      "765051": 26.10900478175938,
+      "765053": 24.804259827632727,
+      "765070": 12.77210336316093,
+      "765072": 3.365219300766018,
+      "765081": 16.654735183084668,
+      "765084": 15.667809626832888,
+      "765085": 19.015130008310713,
+      "765086": 15.760138022973965,
+      "765095": 13.719611201839028
+    },
+    "timeouts_after_discovery": [
+      {
+        "seed": 765047,
+        "first_exit_step": 1160,
+        "remaining_actions": 40,
+        "final_exit_distance": 1.7955899238586426
+      },
+      {
+        "seed": 765072,
+        "first_exit_step": 1178,
+        "remaining_actions": 22,
+        "final_exit_distance": 3.645623207092285
+      }
+    ],
+    "session_config_written_utc": "2026-11-18T07:14:01.579+00:00",
+    "unity_finished_utc": "2026-11-18T07:29:04.775+00:00"
+  }
+}

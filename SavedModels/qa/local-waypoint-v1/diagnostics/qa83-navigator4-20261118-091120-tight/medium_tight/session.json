@@ -1,0 +1,7 @@
+{
+  "suite": "medium_tight",
+  "max_actions": 1200,
+  "layout_reference": false,
+  "navigator4": true,
+  "first_seed": 764000
+}

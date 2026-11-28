@@ -1,0 +1,7 @@
+{
+  "observed_navigation": true,
+  "navigator3": false,
+  "navigator4": true,
+  "expansive_rooms": true,
+  "max_actions": 1800
+}

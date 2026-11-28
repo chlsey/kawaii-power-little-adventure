@@ -1,0 +1,19 @@
+{
+  "status": "complete",
+  "initial_route_available": 100,
+  "episodes": 100,
+  "exits_reached": 100,
+  "success_rate": 1.0,
+  "timeouts": 0,
+  "successful_seconds_mean": 22.10900034189224,
+  "all_attempt_seconds_mean": 22.10900034189224,
+  "failures_by_final_phase": {},
+  "failures_entering_exit_room": 0,
+  "waypoint_arrivals": 3602,
+  "assignments": 1567,
+  "replans": 297,
+  "actions": 22109,
+  "low_movement_actions": 32,
+  "no_waypoint_actions": 0,
+  "away_or_perpendicular_actions": 215
+}

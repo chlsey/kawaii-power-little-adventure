@@ -1,0 +1,7 @@
+{
+  "suite": "large_open",
+  "max_actions": 1200,
+  "layout_reference": false,
+  "navigator4": true,
+  "first_seed": 765000
+}

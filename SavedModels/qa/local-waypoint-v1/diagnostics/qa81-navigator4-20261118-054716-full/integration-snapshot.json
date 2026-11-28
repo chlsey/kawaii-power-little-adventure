@@ -1,0 +1,10 @@
+{
+  "purpose": "Opt-in scene integration and Unity asset metadata, captured during the matched campaign",
+  "source_sha256": {
+    "Assets/PCGDungeon/Scripts/RL/QaSingleRoomRlEnvironment.cs": "ea34a339c05c96dd07bf1373322cd45fb9cf9630d565c8efd86e098a40c754fc",
+    "Assets/Editor/QaNavigator4Verification.cs.meta": "590b23323c8ddba8173ef391b31bfe55a7e328af35bdac70a95d389cf38e199d",
+    "Assets/PCGDungeon/Scripts/QA/QaNavigator4.cs.meta": "76ed0f64e78d07b521d026ab117e144c45252383874bdd89d00e3ec8b370a0be",
+    "Assets/PCGDungeon/Scripts/QA/QaWaypointClearance.cs.meta": "c23ed3358381298142c5321621e90c1e4bfdfa3d89a6e732f2c27ce159d9d2e1",
+    "Assets/PCGDungeon/Scripts/QA/QaWaypointMapSearch.cs.meta": "cd52ce43039d7451f55cc22c81bb26d0c106cef347f0f36c4b36bb88ec13d84b"
+  }
+}

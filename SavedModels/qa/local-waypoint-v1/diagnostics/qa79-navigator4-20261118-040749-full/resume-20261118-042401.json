@@ -1,0 +1,22 @@
+{
+  "generated": {
+    "segment": "generated-continuation-20261118-042401",
+    "from_seed": 530063,
+    "count": 37
+  },
+  "corners": {
+    "segment": "corners-continuation-20261118-042401",
+    "from_seed": 540000,
+    "count": 100
+  },
+  "medium_wide": {
+    "segment": "medium_wide-continuation-20261118-042401",
+    "from_seed": 551000,
+    "count": 100
+  },
+  "large_open": {
+    "segment": "large_open-continuation-20261118-042401",
+    "from_seed": 550000,
+    "count": 100
+  }
+}

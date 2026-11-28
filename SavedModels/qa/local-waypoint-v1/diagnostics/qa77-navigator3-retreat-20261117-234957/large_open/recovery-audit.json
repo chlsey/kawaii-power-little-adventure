@@ -1,0 +1,98 @@
+{
+  "no_waypoint_recoveries": 7,
+  "max_unguided_streak_actions": 626,
+  "recovery_events": {
+    "route_assigned": 250,
+    "waypoint_arrived": 245,
+    "exit_discovered": 4,
+    "escape_assigned": 9,
+    "no_waypoint_recovery": 7,
+    "progress_stalled": 5
+  },
+  "recoveries": [
+    {
+      "seed": 550007,
+      "step": 521,
+      "distance": 2.6286069478287106,
+      "moved_within_5_actions": true,
+      "arrived": true,
+      "waypoint": {
+        "x": -49.69550323486328,
+        "y": 0.07999999076128006,
+        "z": -29.431358337402344
+      }
+    },
+    {
+      "seed": 550026,
+      "step": 290,
+      "distance": 2.6511840828243867,
+      "moved_within_5_actions": true,
+      "arrived": false,
+      "waypoint": {
+        "x": 45.089717864990234,
+        "y": 0.07999993115663528,
+        "z": -49.68138122558594
+      }
+    },
+    {
+      "seed": 550026,
+      "step": 325,
+      "distance": 2.3429692222322345,
+      "moved_within_5_actions": true,
+      "arrived": false,
+      "waypoint": {
+        "x": 47.4095344543457,
+        "y": 0.07999993115663528,
+        "z": -49.681434631347656
+      }
+    },
+    {
+      "seed": 550026,
+      "step": 387,
+      "distance": 2.2563805329702995,
+      "moved_within_5_actions": true,
+      "arrived": false,
+      "waypoint": {
+        "x": 47.4095344543457,
+        "y": 0.07999993115663528,
+        "z": -49.681434631347656
+      }
+    },
+    {
+      "seed": 550026,
+      "step": 669,
+      "distance": 2.798752679126495,
+      "moved_within_5_actions": true,
+      "arrived": true,
+      "waypoint": {
+        "x": -13.31330680847168,
+        "y": 0.07999999076128006,
+        "z": -47.95124816894531
+      }
+    },
+    {
+      "seed": 550066,
+      "step": 641,
+      "distance": 2.583504840939302,
+      "moved_within_5_actions": true,
+      "arrived": true,
+      "waypoint": {
+        "x": -28.603172302246094,
+        "y": 0.07999993115663528,
+        "z": -49.69651412963867
+      }
+    },
+    {
+      "seed": 550072,
+      "step": 343,
+      "distance": 2.39349854143315,
+      "moved_within_5_actions": true,
+      "arrived": true,
+      "waypoint": {
+        "x": -0.29559844732284546,
+        "y": 0.07999999076128006,
+        "z": 49.7119140625
+      }
+    }
+  ]
+}

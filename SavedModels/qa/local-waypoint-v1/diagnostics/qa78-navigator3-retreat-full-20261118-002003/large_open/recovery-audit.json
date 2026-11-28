@@ -1,0 +1,951 @@
+{
+  "no_waypoint_recoveries": 78,
+  "max_unguided_streak_actions": 626,
+  "recovery_events": {
+    "route_assigned": 10525,
+    "waypoint_arrived": 10357,
+    "escape_assigned": 127,
+    "no_waypoint_recovery": 78,
+    "exit_discovered": 68,
+    "progress_stalled": 142,
+    "route_has_no_waypoint": 2
+  },
+  "recoveries": [
+    {
+      "seed": 550000,
+      "step": 995,
+      "distance": 2.5455856323242188,
+      "moved_within_5_actions": true,
+      "arrived": false,
+      "waypoint": {
+        "x": -49.6635856628418,
+        "y": 0.07999993115663528,
+        "z": -46.35210037231445
+      }
+    },
+    {
+      "seed": 550002,
+      "step": 412,
+      "distance": 2.262760162404964,
+      "moved_within_5_actions": true,
+      "arrived": true,
+      "waypoint": {
+        "x": -49.66365051269531,
+        "y": 0.07999993115663528,
+        "z": -21.200170516967773
+      }
+    },
+    {
+      "seed": 550004,
+      "step": 555,
+      "distance": 2.941326141397001,
+      "moved_within_5_actions": true,
+      "arrived": false,
+      "waypoint": {
+        "x": 45.94434356689453,
+        "y": 0.07999993115663528,
+        "z": -49.696990966796875
+      }
+    },
+    {
+      "seed": 550006,
+      "step": 147,
+      "distance": 2.9668197635367455,
+      "moved_within_5_actions": true,
+      "arrived": false,
+      "waypoint": {
+        "x": 45.10347366333008,
+        "y": 0.07999993115663528,
+        "z": -49.67975616455078
+      }
+    },
+    {
+      "seed": 550006,
+      "step": 182,
+      "distance": 2.33839137610212,
+      "moved_within_5_actions": true,
+      "arrived": false,
+      "waypoint": {
+        "x": 47.41234588623047,
+        "y": 0.07999993115663528,
+        "z": -49.679832458496094
+      }
+    },
+    {
+      "seed": 550006,
+      "step": 390,
+      "distance": 2.577918728272013,
+      "moved_within_5_actions": true,
+      "arrived": false,
+      "waypoint": {
+        "x": 46.10893249511719,
+        "y": 0.07999993115663528,
+        "z": -49.67983627319336
+      }
+    },
+    {
+      "seed": 550007,
+      "step": 521,
+      "distance": 2.6286069478287106,
+      "moved_within_5_actions": true,
+      "arrived": true,
+      "waypoint": {
+        "x": -49.69550323486328,
+        "y": 0.07999999076128006,
+        "z": -29.431358337402344
+      }
+    },
+    {
+      "seed": 550011,
+      "step": 1179,
+      "distance": 2.3485847313882866,
+      "moved_within_5_actions": true,
+      "arrived": false,
+      "waypoint": {
+        "x": 49.686885833740234,
+        "y": 0.07999999076128006,
+        "z": -46.07514953613281
+      }
+    },
+    {
+      "seed": 550013,
+      "step": 545,
+      "distance": 2.7243416251341004,
+      "moved_within_5_actions": true,
+      "arrived": false,
+      "waypoint": {
+        "x": 49.67413330078125,
+        "y": 0.07999993115663528,
+        "z": -46.14038848876953
+      }
+    },
+    {
+      "seed": 550015,
+      "step": 534,
+      "distance": 2.0265007020335513,
+      "moved_within_5_actions": true,
+      "arrived": false,
+      "waypoint": {
+        "x": 49.68069076538086,
+        "y": 0.07999993115663528,
+        "z": 46.58405685424805
+      }
+    },
+    {
+      "seed": 550019,
+      "step": 286,
+      "distance": 3.178122618068454,
+      "moved_within_5_actions": true,
+      "arrived": false,
+      "waypoint": {
+        "x": -43.92242431640625,
+        "y": 0.07999999076128006,
+        "z": -49.083274841308594
+      }
+    },
+    {
+      "seed": 550021,
+      "step": 1171,
+      "distance": 2.1747966406506434,
+      "moved_within_5_actions": true,
+      "arrived": false,
+      "waypoint": {
+        "x": 49.688865661621094,
+        "y": 0.07999993115663528,
+        "z": -46.72239685058594
+      }
+    },
+    {
+      "seed": 550023,
+      "step": 373,
+      "distance": 2.263753180384173,
+      "moved_within_5_actions": true,
+      "arrived": true,
+      "waypoint": {
+        "x": 49.699432373046875,
+        "y": 0.07999999076128006,
+        "z": -15.723668098449707
+      }
+    },
+    {
+      "seed": 550026,
+      "step": 290,
+      "distance": 2.6511840828243867,
+      "moved_within_5_actions": true,
+      "arrived": false,
+      "waypoint": {
+        "x": 45.089717864990234,
+        "y": 0.07999993115663528,
+        "z": -49.68138122558594
+      }
+    },
+    {
+      "seed": 550026,
+      "step": 325,
+      "distance": 2.3429692222322345,
+      "moved_within_5_actions": true,
+      "arrived": false,
+      "waypoint": {
+        "x": 47.4095344543457,
+        "y": 0.07999993115663528,
+        "z": -49.681434631347656
+      }
+    },
+    {
+      "seed": 550026,
+      "step": 387,
+      "distance": 2.2563805329702995,
+      "moved_within_5_actions": true,
+      "arrived": false,
+      "waypoint": {
+        "x": 47.4095344543457,
+        "y": 0.07999993115663528,
+        "z": -49.681434631347656
+      }
+    },
+    {
+      "seed": 550026,
+      "step": 669,
+      "distance": 2.798752679126495,
+      "moved_within_5_actions": true,
+      "arrived": true,
+      "waypoint": {
+        "x": -13.31330680847168,
+        "y": 0.07999999076128006,
+        "z": -47.95124816894531
+      }
+    },
+    {
+      "seed": 550027,
+      "step": 1043,
+      "distance": 2.8832773420950146,
+      "moved_within_5_actions": true,
+      "arrived": false,
+      "waypoint": {
+        "x": 49.67735290527344,
+        "y": 0.07999993115663528,
+        "z": -45.98352813720703
+      }
+    },
+    {
+      "seed": 550028,
+      "step": 264,
+      "distance": 2.8284263610839844,
+      "moved_within_5_actions": true,
+      "arrived": false,
+      "waypoint": {
+        "x": 49.66343688964844,
+        "y": 0.07999993115663528,
+        "z": 45.04800796508789
+      }
+    },
+    {
+      "seed": 550028,
+      "step": 1106,
+      "distance": 2.2627410888671875,
+      "moved_within_5_actions": true,
+      "arrived": false,
+      "waypoint": {
+        "x": -49.66367721557617,
+        "y": 0.07999987155199051,
+        "z": -46.05956268310547
+      }
+    },
+    {
+      "seed": 550029,
+      "step": 160,
+      "distance": 2.329681396484375,
+      "moved_within_5_actions": true,
+      "arrived": false,
+      "waypoint": {
+        "x": 45.769554138183594,
+        "y": 0.07999987155199051,
+        "z": -49.6981201171875
+      }
+    },
+    {
+      "seed": 550030,
+      "step": 586,
+      "distance": 2.059905775253964,
+      "moved_within_5_actions": true,
+      "arrived": false,
+      "waypoint": {
+        "x": 49.68050765991211,
+        "y": 0.07999993115663528,
+        "z": -46.3629150390625
+      }
+    },
+    {
+      "seed": 550030,
+      "step": 777,
+      "distance": 2.676752871173076,
+      "moved_within_5_actions": true,
+      "arrived": false,
+      "waypoint": {
+        "x": 49.68050765991211,
+        "y": 0.07999993115663528,
+        "z": -46.3629150390625
+      }
+    },
+    {
+      "seed": 550030,
+      "step": 951,
+      "distance": 2.3880688973765216,
+      "moved_within_5_actions": true,
+      "arrived": false,
+      "waypoint": {
+        "x": 49.68050765991211,
+        "y": 0.07999993115663528,
+        "z": -46.3629150390625
+      }
+    },
+    {
+      "seed": 550032,
+      "step": 311,
+      "distance": 3.11126708984375,
+      "moved_within_5_actions": true,
+      "arrived": false,
+      "waypoint": {
+        "x": -49.66343307495117,
+        "y": 0.07999993115663528,
+        "z": -45.18891906738281
+      }
+    },
+    {
+      "seed": 550032,
+      "step": 712,
+      "distance": 2.021003723176933,
+      "moved_within_5_actions": true,
+      "arrived": false,
+      "waypoint": {
+        "x": 45.755821228027344,
+        "y": 0.07999993115663528,
+        "z": -49.69636154174805
+      }
+    },
+    {
+      "seed": 550035,
+      "step": 80,
+      "distance": 2.798014729017414,
+      "moved_within_5_actions": true,
+      "arrived": false,
+      "waypoint": {
+        "x": -46.403194427490234,
+        "y": 0.07999999076128006,
+        "z": -48.737579345703125
+      }
+    },
+    {
+      "seed": 550036,
+      "step": 205,
+      "distance": 2.519422919669341,
+      "moved_within_5_actions": true,
+      "arrived": true,
+      "waypoint": {
+        "x": 5.10515832901001,
+        "y": 0.07999993115663528,
+        "z": -49.68234634399414
+      }
+    },
+    {
+      "seed": 550036,
+      "step": 689,
+      "distance": 2.1565733924149897,
+      "moved_within_5_actions": true,
+      "arrived": true,
+      "waypoint": {
+        "x": 7.032995223999023,
+        "y": 0.07999999076128006,
+        "z": -49.68671417236328
+      }
+    },
+    {
+      "seed": 550037,
+      "step": 772,
+      "distance": 3.1112251284568004,
+      "moved_within_5_actions": true,
+      "arrived": false,
+      "waypoint": {
+        "x": 49.69297409057617,
+        "y": 0.07999993115663528,
+        "z": -45.53178787231445
+      }
+    },
+    {
+      "seed": 550037,
+      "step": 825,
+      "distance": 2.3669275987232212,
+      "moved_within_5_actions": true,
+      "arrived": false,
+      "waypoint": {
+        "x": 47.356746673583984,
+        "y": 0.07999993115663528,
+        "z": -49.69828414916992
+      }
+    },
+    {
+      "seed": 550038,
+      "step": 1105,
+      "distance": 2.5455780029325457,
+      "moved_within_5_actions": true,
+      "arrived": true,
+      "waypoint": {
+        "x": 49.66343688964844,
+        "y": 0.07999993115663528,
+        "z": 29.76769256591797
+      }
+    },
+    {
+      "seed": 550042,
+      "step": 827,
+      "distance": 2.561054229739169,
+      "moved_within_5_actions": true,
+      "arrived": false,
+      "waypoint": {
+        "x": 49.66891860961914,
+        "y": 0.07999999076128006,
+        "z": 45.906185150146484
+      }
+    },
+    {
+      "seed": 550043,
+      "step": 248,
+      "distance": 2.796099986355291,
+      "moved_within_5_actions": true,
+      "arrived": false,
+      "waypoint": {
+        "x": -45.54917907714844,
+        "y": 0.07999999076128006,
+        "z": -49.41094970703125
+      }
+    },
+    {
+      "seed": 550043,
+      "step": 1095,
+      "distance": 2.8284072876619675,
+      "moved_within_5_actions": true,
+      "arrived": true,
+      "waypoint": {
+        "x": 49.66790771484375,
+        "y": 0.07999993115663528,
+        "z": 44.75625991821289
+      }
+    },
+    {
+      "seed": 550044,
+      "step": 848,
+      "distance": 2.828426361086557,
+      "moved_within_5_actions": true,
+      "arrived": false,
+      "waypoint": {
+        "x": -49.66362380981445,
+        "y": 0.07999993115663528,
+        "z": -44.92427444458008
+      }
+    },
+    {
+      "seed": 550044,
+      "step": 930,
+      "distance": 2.1856939374129802,
+      "moved_within_5_actions": true,
+      "arrived": true,
+      "waypoint": {
+        "x": -31.67479133605957,
+        "y": 0.07999993115663528,
+        "z": -49.69432067871094
+      }
+    },
+    {
+      "seed": 550046,
+      "step": 370,
+      "distance": 3.11126708984375,
+      "moved_within_5_actions": true,
+      "arrived": false,
+      "waypoint": {
+        "x": -49.66343688964844,
+        "y": 0.07999993115663528,
+        "z": -44.64261245727539
+      }
+    },
+    {
+      "seed": 550048,
+      "step": 154,
+      "distance": 2.828426361086557,
+      "moved_within_5_actions": true,
+      "arrived": false,
+      "waypoint": {
+        "x": -49.66343307495117,
+        "y": 0.07999993115663528,
+        "z": -45.48310852050781
+      }
+    },
+    {
+      "seed": 550048,
+      "step": 555,
+      "distance": 2.9924926757836814,
+      "moved_within_5_actions": true,
+      "arrived": false,
+      "waypoint": {
+        "x": 45.201454162597656,
+        "y": 0.07999993115663528,
+        "z": -49.69651412963867
+      }
+    },
+    {
+      "seed": 550048,
+      "step": 1014,
+      "distance": 2.82843017578125,
+      "moved_within_5_actions": true,
+      "arrived": false,
+      "waypoint": {
+        "x": 49.663448333740234,
+        "y": 0.07999993115663528,
+        "z": 45.338253021240234
+      }
+    },
+    {
+      "seed": 550048,
+      "step": 1139,
+      "distance": 2.393368825097858,
+      "moved_within_5_actions": true,
+      "arrived": true,
+      "waypoint": {
+        "x": 20.793010711669922,
+        "y": 0.07999993115663528,
+        "z": 49.71220016479492
+      }
+    },
+    {
+      "seed": 550049,
+      "step": 1006,
+      "distance": 2.54380882364034,
+      "moved_within_5_actions": true,
+      "arrived": true,
+      "waypoint": {
+        "x": 49.662803649902344,
+        "y": 0.07999993115663528,
+        "z": -6.849728584289551
+      }
+    },
+    {
+      "seed": 550050,
+      "step": 755,
+      "distance": 2.545585632327077,
+      "moved_within_5_actions": true,
+      "arrived": false,
+      "waypoint": {
+        "x": -49.66373825073242,
+        "y": 0.07999993115663528,
+        "z": -46.34814453125
+      }
+    },
+    {
+      "seed": 550051,
+      "step": 301,
+      "distance": 2.7845273888869846,
+      "moved_within_5_actions": true,
+      "arrived": true,
+      "waypoint": {
+        "x": -7.281466484069824,
+        "y": 0.07999999076128006,
+        "z": 49.476531982421875
+      }
+    },
+    {
+      "seed": 550052,
+      "step": 441,
+      "distance": 2.82843017578125,
+      "moved_within_5_actions": true,
+      "arrived": false,
+      "waypoint": {
+        "x": -49.663612365722656,
+        "y": 0.07999993115663528,
+        "z": -45.811767578125
+      }
+    },
+    {
+      "seed": 550052,
+      "step": 842,
+      "distance": 2.7043037414981264,
+      "moved_within_5_actions": true,
+      "arrived": false,
+      "waypoint": {
+        "x": 45.229217529296875,
+        "y": 0.07999999076128006,
+        "z": -49.698612213134766
+      }
+    },
+    {
+      "seed": 550056,
+      "step": 321,
+      "distance": 2.262737274182784,
+      "moved_within_5_actions": true,
+      "arrived": false,
+      "waypoint": {
+        "x": 49.671390533447266,
+        "y": 0.07999993115663528,
+        "z": 19.94734764099121
+      }
+    },
+    {
+      "seed": 550056,
+      "step": 757,
+      "distance": 2.8985560882294013,
+      "moved_within_5_actions": true,
+      "arrived": false,
+      "waypoint": {
+        "x": 49.67083740234375,
+        "y": 0.07999993115663528,
+        "z": -45.96826934814453
+      }
+    },
+    {
+      "seed": 550059,
+      "step": 752,
+      "distance": 2.2627334594855184,
+      "moved_within_5_actions": true,
+      "arrived": true,
+      "waypoint": {
+        "x": -49.670223236083984,
+        "y": 0.07999993115663528,
+        "z": -45.34446716308594
+      }
+    },
+    {
+      "seed": 550060,
+      "step": 468,
+      "distance": 2.390400769109319,
+      "moved_within_5_actions": true,
+      "arrived": true,
+      "waypoint": {
+        "x": -24.12671661376953,
+        "y": 0.07999993115663528,
+        "z": 49.682403564453125
+      }
+    },
+    {
+      "seed": 550063,
+      "step": 447,
+      "distance": 3.111236572455052,
+      "moved_within_5_actions": true,
+      "arrived": true,
+      "waypoint": {
+        "x": -49.673770904541016,
+        "y": 0.07999999076128006,
+        "z": -45.180755615234375
+      }
+    },
+    {
+      "seed": 550063,
+      "step": 689,
+      "distance": 2.199918270164002,
+      "moved_within_5_actions": true,
+      "arrived": true,
+      "waypoint": {
+        "x": 5.00985050201416,
+        "y": 0.07999993115663528,
+        "z": -49.70976638793945
+      }
+    },
+    {
+      "seed": 550063,
+      "step": 871,
+      "distance": 2.9059042930703183,
+      "moved_within_5_actions": true,
+      "arrived": true,
+      "waypoint": {
+        "x": 5.969067096710205,
+        "y": 0.07999987155199051,
+        "z": -49.710994720458984
+      }
+    },
+    {
+      "seed": 550063,
+      "step": 1047,
+      "distance": 2.572362423013828,
+      "moved_within_5_actions": true,
+      "arrived": true,
+      "waypoint": {
+        "x": 7.91403341293335,
+        "y": 0.07999993115663528,
+        "z": -49.7161750793457
+      }
+    },
+    {
+      "seed": 550064,
+      "step": 603,
+      "distance": 2.9992561344431836,
+      "moved_within_5_actions": true,
+      "arrived": false,
+      "waypoint": {
+        "x": 45.236167907714844,
+        "y": 0.07999987155199051,
+        "z": -49.69729995727539
+      }
+    },
+    {
+      "seed": 550066,
+      "step": 641,
+      "distance": 2.583504840939302,
+      "moved_within_5_actions": true,
+      "arrived": true,
+      "waypoint": {
+        "x": -28.603172302246094,
+        "y": 0.07999993115663528,
+        "z": -49.69651412963867
+      }
+    },
+    {
+      "seed": 550069,
+      "step": 534,
+      "distance": 2.000988006591797,
+      "moved_within_5_actions": true,
+      "arrived": false,
+      "waypoint": {
+        "x": 46.18271255493164,
+        "y": 0.07999987155199051,
+        "z": -49.702701568603516
+      }
+    },
+    {
+      "seed": 550072,
+      "step": 343,
+      "distance": 2.39349854143315,
+      "moved_within_5_actions": true,
+      "arrived": true,
+      "waypoint": {
+        "x": -0.29559844732284546,
+        "y": 0.07999999076128006,
+        "z": 49.7119140625
+      }
+    },
+    {
+      "seed": 550074,
+      "step": 97,
+      "distance": 2.399498324406377,
+      "moved_within_5_actions": true,
+      "arrived": false,
+      "waypoint": {
+        "x": -46.43672180175781,
+        "y": 0.07999999076128006,
+        "z": 49.709632873535156
+      }
+    },
+    {
+      "seed": 550074,
+      "step": 556,
+      "distance": 3.1112709045410156,
+      "moved_within_5_actions": true,
+      "arrived": true,
+      "waypoint": {
+        "x": -49.663658142089844,
+        "y": 0.07999993115663528,
+        "z": -45.34330749511719
+      }
+    },
+    {
+      "seed": 550076,
+      "step": 158,
+      "distance": 2.3779792785919907,
+      "moved_within_5_actions": true,
+      "arrived": false,
+      "waypoint": {
+        "x": 45.57172393798828,
+        "y": 0.07999993115663528,
+        "z": -49.71470260620117
+      }
+    },
+    {
+      "seed": 550076,
+      "step": 617,
+      "distance": 2.2671890258789062,
+      "moved_within_5_actions": true,
+      "arrived": false,
+      "waypoint": {
+        "x": 49.66554260253906,
+        "y": 0.07999993115663528,
+        "z": 45.88338088989258
+      }
+    },
+    {
+      "seed": 550079,
+      "step": 425,
+      "distance": 2.311443328857422,
+      "moved_within_5_actions": true,
+      "arrived": false,
+      "waypoint": {
+        "x": 46.090694427490234,
+        "y": 0.07999993115663528,
+        "z": -49.69662094116211
+      }
+    },
+    {
+      "seed": 550083,
+      "step": 756,
+      "distance": 2.9062396732015543,
+      "moved_within_5_actions": true,
+      "arrived": false,
+      "waypoint": {
+        "x": 49.69171905517578,
+        "y": 0.07999993115663528,
+        "z": -45.96173858642578
+      }
+    },
+    {
+      "seed": 550085,
+      "step": 540,
+      "distance": 2.1687527829013162,
+      "moved_within_5_actions": true,
+      "arrived": false,
+      "waypoint": {
+        "x": 49.67082595825195,
+        "y": 0.07999993115663528,
+        "z": -46.689918518066406
+      }
+    },
+    {
+      "seed": 550085,
+      "step": 834,
+      "distance": 2.110978607440025,
+      "moved_within_5_actions": true,
+      "arrived": false,
+      "waypoint": {
+        "x": 49.67082595825195,
+        "y": 0.07999993115663528,
+        "z": -46.689918518066406
+      }
+    },
+    {
+      "seed": 550086,
+      "step": 914,
+      "distance": 2.388577340282277,
+      "moved_within_5_actions": true,
+      "arrived": true,
+      "waypoint": {
+        "x": -24.815204620361328,
+        "y": 0.07999999076128006,
+        "z": 49.457489013671875
+      }
+    },
+    {
+      "seed": 550087,
+      "step": 248,
+      "distance": 3.156575560157073,
+      "moved_within_5_actions": true,
+      "arrived": false,
+      "waypoint": {
+        "x": -7.110852241516113,
+        "y": 0.07999993115663528,
+        "z": 46.06549072265625
+      }
+    },
+    {
+      "seed": 550088,
+      "step": 797,
+      "distance": 2.335765839869055,
+      "moved_within_5_actions": true,
+      "arrived": false,
+      "waypoint": {
+        "x": 46.80402755737305,
+        "y": 0.07999993115663528,
+        "z": -49.71422576904297
+      }
+    },
+    {
+      "seed": 550090,
+      "step": 1103,
+      "distance": 3.111270904543354,
+      "moved_within_5_actions": true,
+      "arrived": false,
+      "waypoint": {
+        "x": -49.66367721557617,
+        "y": 0.07999993115663528,
+        "z": -45.20044708251953
+      }
+    },
+    {
+      "seed": 550093,
+      "step": 256,
+      "distance": 3.1112937928087976,
+      "moved_within_5_actions": true,
+      "arrived": false,
+      "waypoint": {
+        "x": -49.663551330566406,
+        "y": 0.07999993115663528,
+        "z": -45.21644592285156
+      }
+    },
+    {
+      "seed": 550093,
+      "step": 657,
+      "distance": 2.0019493103027344,
+      "moved_within_5_actions": true,
+      "arrived": false,
+      "waypoint": {
+        "x": 46.38823699951172,
+        "y": 0.07999987155199051,
+        "z": -49.712528228759766
+      }
+    },
+    {
+      "seed": 550094,
+      "step": 445,
+      "distance": 2.8606562448836,
+      "moved_within_5_actions": true,
+      "arrived": false,
+      "waypoint": {
+        "x": 49.66344451904297,
+        "y": 0.07999993115663528,
+        "z": 45.80910873413086
+      }
+    },
+    {
+      "seed": 550095,
+      "step": 183,
+      "distance": 2.398462538892326,
+      "moved_within_5_actions": true,
+      "arrived": false,
+      "waypoint": {
+        "x": 45.66449737548828,
+        "y": 0.07999999076128006,
+        "z": 49.69452667236328
+      }
+    },
+    {
+      "seed": 550095,
+      "step": 1048,
+      "distance": 3.1889447997289384,
+      "moved_within_5_actions": true,
+      "arrived": true,
+      "waypoint": {
+        "x": 4.066926002502441,
+        "y": 0.07999993115663528,
+        "z": -47.87046813964844
+      }
+    },
+    {
+      "seed": 550096,
+      "step": 970,
+      "distance": 2.8284225463867188,
+      "moved_within_5_actions": true,
+      "arrived": false,
+      "waypoint": {
+        "x": -49.66355895996094,
+        "y": 0.07999993115663528,
+        "z": -44.93659591674805
+      }
+    },
+    {
+      "seed": 550097,
+      "step": 742,
+      "distance": 2.295238800700945,
+      "moved_within_5_actions": true,
+      "arrived": false,
+      "waypoint": {
+        "x": 49.671470642089844,
+        "y": 0.07999993115663528,
+        "z": -46.72724533081055
+      }
+    }
+  ]
+}

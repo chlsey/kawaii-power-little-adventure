@@ -1,0 +1,99 @@
+{
+  "status": "passed",
+  "completed_utc": "2026-11-18T01:34:51.677332+00:00",
+  "scored_cases": 300,
+  "actions": 180770,
+  "retreats": 316,
+  "moved_within_5_actions": 316,
+  "retreat_outcomes": {
+    "normal_route_preemption": 159,
+    "arrived": 152,
+    "stalled": 3,
+    "segment_invalid": 2
+  },
+  "checkpoint_and_runtime_sources_unchanged": true,
+  "original_archives_unchanged": true,
+  "all_action_sequences_and_masks_verified": true,
+  "all_layouts_and_retreat_targets_verified": true,
+  "query_cap": 64,
+  "expansion_cap": 256,
+  "settings_restored_verified": true,
+  "layout_exact_records": 298,
+  "spawn_comparison_tolerance": 1e-06,
+  "max_spawn_difference": 2.384185791015625e-07,
+  "completed_from_saved_records": true,
+  "in_memory_final_equality_check_performed": false,
+  "pilot_outcome_changes": [],
+  "details": {
+    "large_open": {
+      "actions": 96270,
+      "retreats": 78,
+      "moved_within_5_actions": 78,
+      "cases": 100,
+      "gained": 3,
+      "lost": 0
+    },
+    "medium_wide": {
+      "actions": 49586,
+      "retreats": 129,
+      "moved_within_5_actions": 129,
+      "cases": 100,
+      "gained": 3,
+      "lost": 4
+    },
+    "corners": {
+      "actions": 34914,
+      "retreats": 109,
+      "moved_within_5_actions": 109,
+      "cases": 100,
+      "gained": 7,
+      "lost": 0,
+      "by_width": {
+        "0.75": {
+          "cases": 20,
+          "before": 0,
+          "after": 2
+        },
+        "1.0": {
+          "cases": 20,
+          "before": 7,
+          "after": 7
+        },
+        "1.25": {
+          "cases": 20,
+          "before": 8,
+          "after": 11
+        },
+        "1.5": {
+          "cases": 20,
+          "before": 9,
+          "after": 11
+        },
+        "2.0": {
+          "cases": 20,
+          "before": 20,
+          "after": 20
+        }
+      },
+      "by_family": {
+        "L_turn": {
+          "before": 12,
+          "after": 15
+        },
+        "S_bend": {
+          "before": 11,
+          "after": 12
+        },
+        "U_turn": {
+          "before": 8,
+          "after": 10
+        },
+        "wall_adjacent_L": {
+          "before": 13,
+          "after": 14
+        }
+      }
+    }
+  },
+  "roundoff_cases_completion_unchanged": true
+}

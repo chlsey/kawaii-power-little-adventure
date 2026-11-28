@@ -1,0 +1,3 @@
+# QA-77 initial retreat pilot / superseded
+
+Existing direct checks: 10 scenarios / 74 assertions passed. Frozen QA-50, 14 matched cases: large rooms 4 -> 2/6 exits; medium rooms 1 -> 3/4; narrow corners 0 -> 1/4. Issued 162 / 25 / 102 no-waypoint retreats respectively. The repeated restart of pending searches caused back-and-forth movement and lost two large-room successes. Preserve this measured iteration; revise to one retreat per unfinished search while retaining search progress. Model weights/counters unchanged, settings restored, all retreat targets validated as previously visited 2-4-unit positions after ten unguided actions. Sources, records and results are retained here.

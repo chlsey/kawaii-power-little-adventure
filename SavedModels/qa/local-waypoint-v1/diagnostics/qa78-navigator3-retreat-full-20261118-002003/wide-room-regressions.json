@@ -1,0 +1,78 @@
+[
+  {
+    "seed": 551003,
+    "before": {
+      "steps": 286,
+      "completed": true,
+      "exit_discovered": true,
+      "final_status": "exit",
+      "no_waypoint_actions": 70,
+      "final_exit_distance": 0.17882297933101654
+    },
+    "after": {
+      "steps": 1200,
+      "completed": false,
+      "exit_discovered": false,
+      "final_status": "blocked",
+      "no_waypoint_actions": 1042,
+      "final_exit_distance": 20.48417091369629
+    }
+  },
+  {
+    "seed": 551025,
+    "before": {
+      "steps": 1158,
+      "completed": true,
+      "exit_discovered": true,
+      "final_status": "exit",
+      "no_waypoint_actions": 213,
+      "final_exit_distance": 0.12439669668674469
+    },
+    "after": {
+      "steps": 1200,
+      "completed": false,
+      "exit_discovered": false,
+      "final_status": "exploring",
+      "no_waypoint_actions": 210,
+      "final_exit_distance": 17.16020965576172
+    }
+  },
+  {
+    "seed": 551027,
+    "before": {
+      "steps": 1049,
+      "completed": true,
+      "exit_discovered": true,
+      "final_status": "exit",
+      "no_waypoint_actions": 809,
+      "final_exit_distance": 0.27614668011665344
+    },
+    "after": {
+      "steps": 1200,
+      "completed": false,
+      "exit_discovered": true,
+      "final_status": "recovering",
+      "no_waypoint_actions": 881,
+      "final_exit_distance": 7.610892295837402
+    }
+  },
+  {
+    "seed": 551049,
+    "before": {
+      "steps": 1059,
+      "completed": true,
+      "exit_discovered": true,
+      "final_status": "exit",
+      "no_waypoint_actions": 196,
+      "final_exit_distance": 0.3414095938205719
+    },
+    "after": {
+      "steps": 1200,
+      "completed": false,
+      "exit_discovered": false,
+      "final_status": "planning",
+      "no_waypoint_actions": 485,
+      "final_exit_distance": 25.297658920288086
+    }
+  }
+]

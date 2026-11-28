@@ -1,0 +1,542 @@
+{
+  "failed_cases": 56,
+  "failed_with_raw_frontiers": 56,
+  "failed_with_no_eligible_frontiers": 56,
+  "totals": {
+    "raw_frontiers": 248,
+    "rejected_current_distance": 207,
+    "rejected_deferred_radius": 41,
+    "rejected_visited_radius": 0,
+    "eligible_before_physics": 0
+  },
+  "interpretation": "Offline replay of observed-cell frontier membership and current-distance/deferred/visited gates; does not bypass these gates or test physical routes.",
+  "cases": [
+    {
+      "seed": 540000,
+      "family": "L_turn",
+      "width": 0.75,
+      "status": "blocked",
+      "nearest_raw_frontier_distance": 0.6046806289606823,
+      "raw_frontiers": 2,
+      "rejected_current_distance": 2
+    },
+    {
+      "seed": 540001,
+      "family": "L_turn",
+      "width": 1.0,
+      "status": "blocked",
+      "nearest_raw_frontier_distance": 1.0057312720843736,
+      "raw_frontiers": 3,
+      "rejected_current_distance": 3
+    },
+    {
+      "seed": 540005,
+      "family": "L_turn",
+      "width": 0.75,
+      "status": "blocked",
+      "nearest_raw_frontier_distance": 0.8782469778498356,
+      "raw_frontiers": 3,
+      "rejected_current_distance": 3
+    },
+    {
+      "seed": 540007,
+      "family": "L_turn",
+      "width": 1.25,
+      "status": "blocked",
+      "nearest_raw_frontier_distance": 0.5063418509090571,
+      "raw_frontiers": 8,
+      "rejected_current_distance": 6,
+      "rejected_deferred_radius": 2
+    },
+    {
+      "seed": 540008,
+      "family": "L_turn",
+      "width": 1.5,
+      "status": "blocked",
+      "nearest_raw_frontier_distance": 0.5292919554961593,
+      "raw_frontiers": 7,
+      "rejected_current_distance": 6,
+      "rejected_deferred_radius": 1
+    },
+    {
+      "seed": 540010,
+      "family": "L_turn",
+      "width": 0.75,
+      "status": "blocked",
+      "nearest_raw_frontier_distance": 1.0073710394210533,
+      "raw_frontiers": 1,
+      "rejected_current_distance": 1
+    },
+    {
+      "seed": 540011,
+      "family": "L_turn",
+      "width": 1.0,
+      "status": "blocked",
+      "nearest_raw_frontier_distance": 0.5720822302259242,
+      "raw_frontiers": 4,
+      "rejected_current_distance": 4
+    },
+    {
+      "seed": 540015,
+      "family": "L_turn",
+      "width": 0.75,
+      "status": "blocked",
+      "nearest_raw_frontier_distance": 1.4827554533075706,
+      "raw_frontiers": 3,
+      "rejected_deferred_radius": 2,
+      "rejected_current_distance": 1
+    },
+    {
+      "seed": 540016,
+      "family": "L_turn",
+      "width": 1.0,
+      "status": "blocked",
+      "nearest_raw_frontier_distance": 0.4402609826514134,
+      "raw_frontiers": 6,
+      "rejected_current_distance": 6
+    },
+    {
+      "seed": 540018,
+      "family": "L_turn",
+      "width": 1.5,
+      "status": "blocked",
+      "nearest_raw_frontier_distance": 0.51933692102149,
+      "raw_frontiers": 8,
+      "rejected_current_distance": 6,
+      "rejected_deferred_radius": 2
+    },
+    {
+      "seed": 540020,
+      "family": "L_turn",
+      "width": 0.75,
+      "status": "blocked",
+      "nearest_raw_frontier_distance": 0.6029436674765303,
+      "raw_frontiers": 2,
+      "rejected_current_distance": 2
+    },
+    {
+      "seed": 540022,
+      "family": "L_turn",
+      "width": 1.25,
+      "status": "blocked",
+      "nearest_raw_frontier_distance": 0.4489910053494232,
+      "raw_frontiers": 6,
+      "rejected_current_distance": 6
+    },
+    {
+      "seed": 540023,
+      "family": "L_turn",
+      "width": 1.5,
+      "status": "blocked",
+      "nearest_raw_frontier_distance": 0.7033792917605292,
+      "raw_frontiers": 7,
+      "rejected_current_distance": 5,
+      "rejected_deferred_radius": 2
+    },
+    {
+      "seed": 540025,
+      "family": "S_bend",
+      "width": 0.75,
+      "status": "blocked",
+      "nearest_raw_frontier_distance": 1.2711554720069291,
+      "raw_frontiers": 2,
+      "rejected_current_distance": 1,
+      "rejected_deferred_radius": 1
+    },
+    {
+      "seed": 540027,
+      "family": "S_bend",
+      "width": 1.25,
+      "status": "blocked",
+      "nearest_raw_frontier_distance": 0.9672992393431716,
+      "raw_frontiers": 4,
+      "rejected_current_distance": 3,
+      "rejected_deferred_radius": 1
+    },
+    {
+      "seed": 540028,
+      "family": "S_bend",
+      "width": 1.5,
+      "status": "blocked",
+      "nearest_raw_frontier_distance": 0.6216984735647767,
+      "raw_frontiers": 7,
+      "rejected_current_distance": 5,
+      "rejected_deferred_radius": 2
+    },
+    {
+      "seed": 540030,
+      "family": "S_bend",
+      "width": 0.75,
+      "status": "blocked",
+      "nearest_raw_frontier_distance": 0.9149878084828991,
+      "raw_frontiers": 3,
+      "rejected_current_distance": 3
+    },
+    {
+      "seed": 540031,
+      "family": "S_bend",
+      "width": 1.0,
+      "status": "blocked",
+      "nearest_raw_frontier_distance": 0.8386385792764943,
+      "raw_frontiers": 4,
+      "rejected_current_distance": 4
+    },
+    {
+      "seed": 540032,
+      "family": "S_bend",
+      "width": 1.25,
+      "status": "blocked",
+      "nearest_raw_frontier_distance": 0.5745171285448695,
+      "raw_frontiers": 5,
+      "rejected_current_distance": 5
+    },
+    {
+      "seed": 540033,
+      "family": "S_bend",
+      "width": 1.5,
+      "status": "blocked",
+      "nearest_raw_frontier_distance": 0.7882694187557869,
+      "raw_frontiers": 8,
+      "rejected_current_distance": 5,
+      "rejected_deferred_radius": 3
+    },
+    {
+      "seed": 540035,
+      "family": "S_bend",
+      "width": 0.75,
+      "status": "blocked",
+      "nearest_raw_frontier_distance": 0.7041104595521422,
+      "raw_frontiers": 3,
+      "rejected_current_distance": 3
+    },
+    {
+      "seed": 540036,
+      "family": "S_bend",
+      "width": 1.0,
+      "status": "blocked",
+      "nearest_raw_frontier_distance": 0.9304639268205452,
+      "raw_frontiers": 5,
+      "rejected_current_distance": 4,
+      "rejected_deferred_radius": 1
+    },
+    {
+      "seed": 540040,
+      "family": "S_bend",
+      "width": 0.75,
+      "status": "blocked",
+      "nearest_raw_frontier_distance": 0.6046800665059053,
+      "raw_frontiers": 2,
+      "rejected_current_distance": 2
+    },
+    {
+      "seed": 540041,
+      "family": "S_bend",
+      "width": 1.0,
+      "status": "blocked",
+      "nearest_raw_frontier_distance": 1.005731155221002,
+      "raw_frontiers": 3,
+      "rejected_current_distance": 3
+    },
+    {
+      "seed": 540045,
+      "family": "S_bend",
+      "width": 0.75,
+      "status": "blocked",
+      "nearest_raw_frontier_distance": 1.1725738644428774,
+      "raw_frontiers": 3,
+      "rejected_current_distance": 1,
+      "rejected_deferred_radius": 2
+    },
+    {
+      "seed": 540047,
+      "family": "S_bend",
+      "width": 1.25,
+      "status": "blocked",
+      "nearest_raw_frontier_distance": 0.7489256250978288,
+      "raw_frontiers": 6,
+      "rejected_current_distance": 4,
+      "rejected_deferred_radius": 2
+    },
+    {
+      "seed": 540048,
+      "family": "S_bend",
+      "width": 1.5,
+      "status": "blocked",
+      "nearest_raw_frontier_distance": 0.5292912092911453,
+      "raw_frontiers": 7,
+      "rejected_current_distance": 6,
+      "rejected_deferred_radius": 1
+    },
+    {
+      "seed": 540050,
+      "family": "U_turn",
+      "width": 0.75,
+      "status": "blocked",
+      "nearest_raw_frontier_distance": 1.336269348349389,
+      "raw_frontiers": 3,
+      "rejected_current_distance": 2,
+      "rejected_deferred_radius": 1
+    },
+    {
+      "seed": 540051,
+      "family": "U_turn",
+      "width": 1.0,
+      "status": "blocked",
+      "nearest_raw_frontier_distance": 0.5720820624059928,
+      "raw_frontiers": 4,
+      "rejected_current_distance": 4
+    },
+    {
+      "seed": 540052,
+      "family": "U_turn",
+      "width": 1.25,
+      "status": "blocked",
+      "nearest_raw_frontier_distance": 0.7072681774573452,
+      "raw_frontiers": 5,
+      "rejected_current_distance": 5
+    },
+    {
+      "seed": 540055,
+      "family": "U_turn",
+      "width": 0.75,
+      "status": "blocked",
+      "nearest_raw_frontier_distance": 0.6214718218167806,
+      "raw_frontiers": 2,
+      "rejected_current_distance": 2
+    },
+    {
+      "seed": 540056,
+      "family": "U_turn",
+      "width": 1.0,
+      "status": "blocked",
+      "nearest_raw_frontier_distance": 0.44026073864248344,
+      "raw_frontiers": 6,
+      "rejected_current_distance": 6
+    },
+    {
+      "seed": 540057,
+      "family": "U_turn",
+      "width": 1.25,
+      "status": "blocked",
+      "nearest_raw_frontier_distance": 0.6982921997913313,
+      "raw_frontiers": 5,
+      "rejected_current_distance": 5
+    },
+    {
+      "seed": 540058,
+      "family": "U_turn",
+      "width": 1.5,
+      "status": "blocked",
+      "nearest_raw_frontier_distance": 0.5193354382037461,
+      "raw_frontiers": 8,
+      "rejected_current_distance": 6,
+      "rejected_deferred_radius": 2
+    },
+    {
+      "seed": 540060,
+      "family": "U_turn",
+      "width": 0.75,
+      "status": "blocked",
+      "nearest_raw_frontier_distance": 0.8490774940396285,
+      "raw_frontiers": 2,
+      "rejected_current_distance": 2
+    },
+    {
+      "seed": 540061,
+      "family": "U_turn",
+      "width": 1.0,
+      "status": "blocked",
+      "nearest_raw_frontier_distance": 1.0266105408141057,
+      "raw_frontiers": 3,
+      "rejected_current_distance": 3
+    },
+    {
+      "seed": 540063,
+      "family": "U_turn",
+      "width": 1.5,
+      "status": "blocked",
+      "nearest_raw_frontier_distance": 0.5536721541799845,
+      "raw_frontiers": 7,
+      "rejected_current_distance": 6,
+      "rejected_deferred_radius": 1
+    },
+    {
+      "seed": 540065,
+      "family": "U_turn",
+      "width": 0.75,
+      "status": "blocked",
+      "nearest_raw_frontier_distance": 0.5119009874536655,
+      "raw_frontiers": 4,
+      "rejected_current_distance": 4
+    },
+    {
+      "seed": 540067,
+      "family": "U_turn",
+      "width": 1.25,
+      "status": "blocked",
+      "nearest_raw_frontier_distance": 0.7451120256507051,
+      "raw_frontiers": 5,
+      "rejected_current_distance": 5
+    },
+    {
+      "seed": 540068,
+      "family": "U_turn",
+      "width": 1.5,
+      "status": "blocked",
+      "nearest_raw_frontier_distance": 0.5942202102051534,
+      "raw_frontiers": 7,
+      "rejected_current_distance": 5,
+      "rejected_deferred_radius": 2
+    },
+    {
+      "seed": 540070,
+      "family": "U_turn",
+      "width": 0.75,
+      "status": "blocked",
+      "nearest_raw_frontier_distance": 1.6869456253818582,
+      "raw_frontiers": 3,
+      "rejected_deferred_radius": 3
+    },
+    {
+      "seed": 540071,
+      "family": "U_turn",
+      "width": 1.0,
+      "status": "blocked",
+      "nearest_raw_frontier_distance": 0.8386388135709545,
+      "raw_frontiers": 4,
+      "rejected_current_distance": 4
+    },
+    {
+      "seed": 540072,
+      "family": "U_turn",
+      "width": 1.25,
+      "status": "blocked",
+      "nearest_raw_frontier_distance": 0.5745171285448695,
+      "raw_frontiers": 5,
+      "rejected_current_distance": 5
+    },
+    {
+      "seed": 540073,
+      "family": "U_turn",
+      "width": 1.5,
+      "status": "blocked",
+      "nearest_raw_frontier_distance": 0.9949743318862235,
+      "raw_frontiers": 5,
+      "rejected_current_distance": 3,
+      "rejected_deferred_radius": 2
+    },
+    {
+      "seed": 540075,
+      "family": "wall_adjacent_L",
+      "width": 0.75,
+      "status": "blocked",
+      "nearest_raw_frontier_distance": 1.158560307765202,
+      "raw_frontiers": 1,
+      "rejected_current_distance": 1
+    },
+    {
+      "seed": 540076,
+      "family": "wall_adjacent_L",
+      "width": 1.0,
+      "status": "blocked",
+      "nearest_raw_frontier_distance": 0.5388852940298565,
+      "raw_frontiers": 4,
+      "rejected_current_distance": 4
+    },
+    {
+      "seed": 540077,
+      "family": "wall_adjacent_L",
+      "width": 1.25,
+      "status": "blocked",
+      "nearest_raw_frontier_distance": 0.5378214492732502,
+      "raw_frontiers": 7,
+      "rejected_current_distance": 6,
+      "rejected_deferred_radius": 1
+    },
+    {
+      "seed": 540080,
+      "family": "wall_adjacent_L",
+      "width": 0.75,
+      "status": "blocked",
+      "nearest_raw_frontier_distance": 0.6379023426384631,
+      "raw_frontiers": 3,
+      "rejected_current_distance": 3
+    },
+    {
+      "seed": 540082,
+      "family": "wall_adjacent_L",
+      "width": 1.25,
+      "status": "blocked",
+      "nearest_raw_frontier_distance": 0.4286447161244801,
+      "raw_frontiers": 7,
+      "rejected_current_distance": 7
+    },
+    {
+      "seed": 540085,
+      "family": "wall_adjacent_L",
+      "width": 0.75,
+      "status": "blocked",
+      "nearest_raw_frontier_distance": 1.1763605336719776,
+      "raw_frontiers": 3,
+      "rejected_current_distance": 1,
+      "rejected_deferred_radius": 2
+    },
+    {
+      "seed": 540087,
+      "family": "wall_adjacent_L",
+      "width": 1.25,
+      "status": "blocked",
+      "nearest_raw_frontier_distance": 0.9948939079210852,
+      "raw_frontiers": 4,
+      "rejected_current_distance": 3,
+      "rejected_deferred_radius": 1
+    },
+    {
+      "seed": 540088,
+      "family": "wall_adjacent_L",
+      "width": 1.5,
+      "status": "blocked",
+      "nearest_raw_frontier_distance": 0.4822188877422864,
+      "raw_frontiers": 9,
+      "rejected_current_distance": 6,
+      "rejected_deferred_radius": 3
+    },
+    {
+      "seed": 540090,
+      "family": "wall_adjacent_L",
+      "width": 0.75,
+      "status": "blocked",
+      "nearest_raw_frontier_distance": 1.3394178104821792,
+      "raw_frontiers": 2,
+      "rejected_current_distance": 1,
+      "rejected_deferred_radius": 1
+    },
+    {
+      "seed": 540091,
+      "family": "wall_adjacent_L",
+      "width": 1.0,
+      "status": "blocked",
+      "nearest_raw_frontier_distance": 0.8907791787936724,
+      "raw_frontiers": 3,
+      "rejected_current_distance": 3
+    },
+    {
+      "seed": 540095,
+      "family": "wall_adjacent_L",
+      "width": 0.75,
+      "status": "blocked",
+      "nearest_raw_frontier_distance": 0.628632007913836,
+      "raw_frontiers": 2,
+      "rejected_current_distance": 2
+    },
+    {
+      "seed": 540096,
+      "family": "wall_adjacent_L",
+      "width": 1.0,
+      "status": "blocked",
+      "nearest_raw_frontier_distance": 0.965885018568181,
+      "raw_frontiers": 3,
+      "rejected_current_distance": 3
+    }
+  ]
+}

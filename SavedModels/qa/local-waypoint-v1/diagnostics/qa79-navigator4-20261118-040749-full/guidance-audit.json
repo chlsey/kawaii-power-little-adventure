@@ -1,0 +1,515 @@
+{
+  "large_open": {
+    "before": {
+      "actions": 96270,
+      "missing": 26791,
+      "cases_with_missing": 100,
+      "guided_low_motion": 1250,
+      "guided_low_motion_commanded_away": 1237,
+      "actions_after_arrival": 10357,
+      "unguided_after_arrival": 10233,
+      "gap_count": 10412,
+      "longest_gaps": [
+        [
+          626,
+          550072,
+          350,
+          975
+        ],
+        [
+          552,
+          550066,
+          649,
+          1200
+        ],
+        [
+          530,
+          550007,
+          531,
+          1060
+        ],
+        [
+          491,
+          550051,
+          309,
+          799
+        ],
+        [
+          455,
+          550036,
+          213,
+          667
+        ]
+      ],
+      "missing_states": {
+        "planning": 21483,
+        "exploring": 241,
+        "recovering": 5067
+      },
+      "missing_search_phases": {},
+      "wall_bands": {
+        ">=5": {
+          "actions": 13183,
+          "unguided": 1145
+        },
+        "2-5": {
+          "actions": 3800,
+          "unguided": 471
+        },
+        "1-2": {
+          "actions": 1772,
+          "unguided": 167
+        },
+        "0.5-1": {
+          "actions": 1527,
+          "unguided": 132
+        },
+        "<0.5": {
+          "actions": 75988,
+          "unguided": 24876
+        }
+      },
+      "events": {
+        "route_assigned": 10525,
+        "waypoint_arrived": 10357,
+        "escape_assigned": 127,
+        "no_waypoint_recovery": 78,
+        "exit_discovered": 68,
+        "progress_stalled": 142,
+        "route_has_no_waypoint": 2
+      },
+      "max_guided_distance": 11.354359055253394
+    },
+    "after": {
+      "actions": 72386,
+      "missing": 0,
+      "cases_with_missing": 0,
+      "guided_low_motion": 840,
+      "guided_low_motion_commanded_away": 840,
+      "actions_after_arrival": 2529,
+      "unguided_after_arrival": 0,
+      "gap_count": 0,
+      "longest_gaps": [],
+      "missing_states": {},
+      "missing_search_phases": {},
+      "wall_bands": {
+        ">=5": {
+          "actions": 38072,
+          "unguided": 0
+        },
+        "2-5": {
+          "actions": 22129,
+          "unguided": 0
+        },
+        "1-2": {
+          "actions": 5849,
+          "unguided": 0
+        },
+        "0.5-1": {
+          "actions": 1793,
+          "unguided": 0
+        },
+        "<0.5": {
+          "actions": 4543,
+          "unguided": 0
+        }
+      },
+      "events": {
+        "sightline_assigned": 2527,
+        "waypoint_arrived": 2529,
+        "exit_route_ready": 73,
+        "exit_assigned": 149,
+        "progress_stalled": 98,
+        "frontier_approach_assigned": 138,
+        "segment_invalid": 27,
+        "map_leg_assigned": 11,
+        "route_prefix_assigned": 2
+      },
+      "max_guided_distance": 10.000989484018085
+    }
+  },
+  "medium_wide": {
+    "before": {
+      "actions": 49586,
+      "missing": 13369,
+      "cases_with_missing": 100,
+      "guided_low_motion": 3963,
+      "guided_low_motion_commanded_away": 3900,
+      "actions_after_arrival": 2780,
+      "unguided_after_arrival": 2378,
+      "gap_count": 2830,
+      "longest_gaps": [
+        [
+          990,
+          551003,
+          211,
+          1200
+        ],
+        [
+          480,
+          551009,
+          721,
+          1200
+        ],
+        [
+          344,
+          551042,
+          478,
+          821
+        ],
+        [
+          306,
+          551004,
+          493,
+          798
+        ],
+        [
+          284,
+          551082,
+          266,
+          549
+        ]
+      ],
+      "missing_states": {
+        "planning": 8713,
+        "exploring": 803,
+        "blocked": 1495,
+        "recovering": 2358
+      },
+      "missing_search_phases": {},
+      "wall_bands": {
+        "2-5": {
+          "actions": 3422,
+          "unguided": 335
+        },
+        ">=5": {
+          "actions": 2020,
+          "unguided": 153
+        },
+        "1-2": {
+          "actions": 2255,
+          "unguided": 175
+        },
+        "0.5-1": {
+          "actions": 3417,
+          "unguided": 1154
+        },
+        "<0.5": {
+          "actions": 28921,
+          "unguided": 8178
+        }
+      },
+      "events": {
+        "route_assigned": 3261,
+        "waypoint_arrived": 2780,
+        "exit_discovered": 125,
+        "route_has_no_waypoint": 15,
+        "escape_assigned": 285,
+        "segment_invalid": 94,
+        "no_waypoint_recovery": 129,
+        "progress_stalled": 452,
+        "exploration_blocked": 4
+      },
+      "max_guided_distance": 11.776488817763392
+    },
+    "after": {
+      "actions": 37157,
+      "missing": 0,
+      "cases_with_missing": 0,
+      "guided_low_motion": 8181,
+      "guided_low_motion_commanded_away": 8178,
+      "actions_after_arrival": 835,
+      "unguided_after_arrival": 0,
+      "gap_count": 0,
+      "longest_gaps": [],
+      "missing_states": {},
+      "missing_search_phases": {},
+      "wall_bands": {
+        "2-5": {
+          "actions": 7734,
+          "unguided": 0
+        },
+        ">=5": {
+          "actions": 5092,
+          "unguided": 0
+        },
+        "1-2": {
+          "actions": 3583,
+          "unguided": 0
+        },
+        "0.5-1": {
+          "actions": 2110,
+          "unguided": 0
+        },
+        "<0.5": {
+          "actions": 14810,
+          "unguided": 0
+        }
+      },
+      "events": {
+        "sightline_assigned": 644,
+        "waypoint_arrived": 835,
+        "exit_route_ready": 89,
+        "exit_assigned": 160,
+        "progress_stalled": 626,
+        "route_prefix_assigned": 359,
+        "map_leg_assigned": 194,
+        "segment_invalid": 78,
+        "frontier_approach_assigned": 371
+      },
+      "max_guided_distance": 10.000993265564134
+    },
+    "previous_regressions": {
+      "551003": {
+        "before": [
+          false,
+          1200,
+          1042
+        ],
+        "after": [
+          true,
+          126,
+          0
+        ]
+      },
+      "551025": {
+        "before": [
+          false,
+          1200,
+          210
+        ],
+        "after": [
+          false,
+          1200,
+          0
+        ]
+      },
+      "551027": {
+        "before": [
+          false,
+          1200,
+          881
+        ],
+        "after": [
+          true,
+          310,
+          0
+        ]
+      },
+      "551049": {
+        "before": [
+          false,
+          1200,
+          485
+        ],
+        "after": [
+          false,
+          1200,
+          0
+        ]
+      }
+    }
+  },
+  "corners": {
+    "before": {
+      "actions": 34914,
+      "missing": 31373,
+      "cases_with_missing": 100,
+      "guided_low_motion": 0,
+      "guided_low_motion_commanded_away": 0,
+      "actions_after_arrival": 643,
+      "unguided_after_arrival": 555,
+      "gap_count": 669,
+      "longest_gaps": [
+        [
+          571,
+          540076,
+          30,
+          600
+        ],
+        [
+          571,
+          540030,
+          30,
+          600
+        ],
+        [
+          571,
+          540005,
+          30,
+          600
+        ],
+        [
+          570,
+          540028,
+          31,
+          600
+        ],
+        [
+          569,
+          540095,
+          32,
+          600
+        ]
+      ],
+      "missing_states": {
+        "planning": 2796,
+        "blocked": 27658,
+        "exploring": 608,
+        "recovering": 311
+      },
+      "missing_search_phases": {},
+      "wall_bands": {},
+      "events": {
+        "route_assigned": 600,
+        "waypoint_arrived": 643,
+        "exploration_blocked": 112,
+        "escape_assigned": 111,
+        "no_waypoint_recovery": 109,
+        "segment_invalid": 11,
+        "route_has_no_waypoint": 27,
+        "exit_discovered": 6
+      },
+      "max_guided_distance": 7.8363772113157175
+    },
+    "after": {
+      "actions": 4018,
+      "missing": 0,
+      "cases_with_missing": 0,
+      "guided_low_motion": 0,
+      "guided_low_motion_commanded_away": 0,
+      "actions_after_arrival": 142,
+      "unguided_after_arrival": 0,
+      "gap_count": 0,
+      "longest_gaps": [],
+      "missing_states": {},
+      "missing_search_phases": {},
+      "wall_bands": {},
+      "events": {
+        "sightline_assigned": 190,
+        "waypoint_arrived": 142,
+        "exit_assigned": 104,
+        "segment_invalid": 46,
+        "exit_route_ready": 78,
+        "map_leg_assigned": 86,
+        "progress_stalled": 15,
+        "exit_route_unavailable": 4,
+        "frontier_approach_assigned": 1
+      },
+      "max_guided_distance": 8.82825565338136
+    },
+    "exits_by_width": {
+      "0.75": {
+        "before": 2,
+        "after": 20
+      },
+      "1": {
+        "before": 7,
+        "after": 20
+      },
+      "1.25": {
+        "before": 11,
+        "after": 20
+      },
+      "1.5": {
+        "before": 11,
+        "after": 20
+      },
+      "2": {
+        "before": 20,
+        "after": 20
+      }
+    }
+  },
+  "generated": {
+    "before": {
+      "actions": 41242,
+      "missing": 15803,
+      "cases_with_missing": 100,
+      "guided_low_motion": 2221,
+      "guided_low_motion_commanded_away": 2214,
+      "actions_after_arrival": 2869,
+      "unguided_after_arrival": 1795,
+      "gap_count": 3020,
+      "longest_gaps": [
+        [
+          226,
+          530017,
+          276,
+          501
+        ],
+        [
+          194,
+          530058,
+          407,
+          600
+        ],
+        [
+          155,
+          530090,
+          122,
+          276
+        ],
+        [
+          139,
+          530007,
+          462,
+          600
+        ],
+        [
+          135,
+          530039,
+          46,
+          180
+        ]
+      ],
+      "missing_states": {
+        "planning": 13839,
+        "exploring": 1269,
+        "blocked": 695
+      },
+      "missing_search_phases": {},
+      "wall_bands": {},
+      "events": {
+        "route_assigned": 4082,
+        "waypoint_arrived": 2869,
+        "progress_stalled": 228,
+        "escape_assigned": 74,
+        "segment_invalid": 977,
+        "exploration_blocked": 7,
+        "route_has_no_waypoint": 4,
+        "exit_discovered": 1
+      },
+      "max_guided_distance": 11.630338929063933
+    },
+    "after": {
+      "actions": 28338,
+      "missing": 0,
+      "cases_with_missing": 0,
+      "guided_low_motion": 4444,
+      "guided_low_motion_commanded_away": 4427,
+      "actions_after_arrival": 884,
+      "unguided_after_arrival": 0,
+      "gap_count": 0,
+      "longest_gaps": [],
+      "missing_states": {},
+      "missing_search_phases": {},
+      "wall_bands": {},
+      "events": {
+        "sightline_assigned": 600,
+        "waypoint_arrived": 884,
+        "frontier_approach_assigned": 224,
+        "route_prefix_assigned": 217,
+        "map_leg_assigned": 295,
+        "exit_route_unavailable": 14,
+        "exit_route_ready": 78,
+        "exit_assigned": 93,
+        "frontier_route_unavailable": 9,
+        "visited_retreat_assigned": 13,
+        "segment_invalid": 76,
+        "progress_stalled": 304
+      },
+      "max_guided_distance": 10.000984552423487
+    }
+  }
+}

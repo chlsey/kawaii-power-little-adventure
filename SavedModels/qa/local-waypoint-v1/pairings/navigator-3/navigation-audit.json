@@ -1,0 +1,108 @@
+{
+  "strict_layouts_matched": 100,
+  "gained": [
+    530001,
+    530003,
+    530005,
+    530011,
+    530015,
+    530017,
+    530019,
+    530022,
+    530023,
+    530025,
+    530027,
+    530032,
+    530033,
+    530038,
+    530043,
+    530044,
+    530047,
+    530048,
+    530051,
+    530054,
+    530070,
+    530073,
+    530075,
+    530078,
+    530079,
+    530085,
+    530087,
+    530090,
+    530091,
+    530092,
+    530094,
+    530095,
+    530099
+  ],
+  "lost": [
+    530020,
+    530024,
+    530035,
+    530036,
+    530045,
+    530046,
+    530052,
+    530057,
+    530058,
+    530059,
+    530062,
+    530063,
+    530064,
+    530067,
+    530074,
+    530080,
+    530084,
+    530086,
+    530096,
+    530098
+  ],
+  "paired_exact_two_sided_p": 0.09837064844049181,
+  "unguided_actions_by_status": {
+    "planning": 13839,
+    "exploring": 1269,
+    "blocked": 695
+  },
+  "event_counts": {
+    "route_assigned": 4082,
+    "waypoint_arrived": 2869,
+    "progress_stalled": 228,
+    "escape_assigned": 74,
+    "segment_invalid": 977,
+    "exploration_blocked": 7,
+    "route_has_no_waypoint": 4,
+    "exit_discovered": 1
+  },
+  "arrival_counts_by_assignment_kind": {
+    "route_assigned": 2839,
+    "escape_assigned": 30
+  },
+  "assignment_accounting_verified": true,
+  "baseline_planning_mean_ms": 10.211794975379112,
+  "successful_in_both": 29,
+  "common_success_mean_steps_new": 299.51724137931035,
+  "common_success_mean_steps_old": 194.58620689655172,
+  "cases_below_floor": 0,
+  "by_orientation": {
+    "0": {
+      "cases": 25,
+      "exits": 13,
+      "baseline_exits": 17
+    },
+    "90": {
+      "cases": 25,
+      "exits": 13,
+      "baseline_exits": 8
+    },
+    "180": {
+      "cases": 25,
+      "exits": 16,
+      "baseline_exits": 15
+    },
+    "270": {
+      "cases": 25,
+      "exits": 20,
+      "baseline_exits": 9
+    }
+  }
+}

@@ -1,0 +1,35 @@
+--- original-checker
++++ spawn-tolerant-checker
+@@ -17,6 +17,15 @@
+ PILOT=GAME/'SavedModels/qa/local-waypoint-v1/diagnostics/qa77-navigator3-retreat-20261117-234957'
+ SEEDS={'large_open':list(range(550000,550100)),
+     'medium_wide':list(range(551000,551100)), 'corners':list(range(540000,540100))}
++
++
++def matched_layout(current, baseline):
++    # Scaled capsule bounds can change the wall-adjacent spawn by one float rounding step.
++    for key,value in baseline.items():
++        if key=='spawn':
++            if any(abs(current[key][axis]-value[axis])>1e-6 for axis in ['x','y','z']): return False
++        elif current[key]!=value: return False
++    return True
+ 
+ 
+ def guidance_audit(path):
+@@ -61,6 +70,7 @@
+             reason='runtime and verifier source bytes unchanged since passing pilot'),
+         episode_actions=dict(large_open=1200,medium_wide=1200,corners=600),
+         episode_seconds=dict(large_open=120,medium_wide=120,corners=60),
++        layout_spawn_tolerance=1e-6,
+         scope='full reused controlled fixture benchmarks; fourteen pilot cases overlap; not independent generated-dungeon generalization')
+     save(destination/'campaign.json',campaign)
+     for name in sources:
+@@ -82,7 +92,7 @@
+                 before=room_summary([old[seed] for seed in seeds]); summarize=room_summary
+             assert len(rows)==100 and [row['seed'] for row in rows]==seeds
+             for layout in records(directory/suite/'layouts.jsonl'):
+-                assert all(layout[key]==value for key,value in layouts[layout['seed']].items()),layout['seed']
++                assert matched_layout(layout,layouts[layout['seed']]),layout['seed']
+             audit=recovery_audit(directory/suite)
+             original_guidance=guidance_audit(baseline/'actions.jsonl.gz')
+             current_guidance=guidance_audit(directory/suite/'actions.jsonl')

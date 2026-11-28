@@ -1,0 +1,58 @@
+{
+  "cases_with_missing_waypoints": 24,
+  "missing_by_search_phase": {
+    "frontier_route": 2591
+  },
+  "missing_by_navigation_status": {
+    "frontier_route": 2591
+  },
+  "missing_by_location": {
+    "corridor": 1639,
+    "room": 952
+  },
+  "longest_waypoint_gap": {
+    "seed": 766084,
+    "room_count": 6,
+    "where": "corridor",
+    "first_step": 1655,
+    "actions": 56,
+    "planner_state": "frontier_route",
+    "position": {
+      "x": 68.9869384765625,
+      "y": 0.1799999326467514,
+      "z": 69.83670806884766
+    }
+  },
+  "timeouts_by_discovery": {
+    "exit_unseen": 22
+  },
+  "timeouts_with_final_room_entry": 12,
+  "event_counts": {
+    "sightline_assigned": 3212,
+    "waypoint_arrived": 5299,
+    "map_leg_assigned": 2050,
+    "progress_stalled": 298,
+    "stall_reposition_assigned": 227,
+    "route_prefix_assigned": 915,
+    "segment_invalid": 1564,
+    "frontier_approach_assigned": 135,
+    "exit_assigned": 81,
+    "exit_route_ready": 71,
+    "visited_retreat_assigned": 706,
+    "frontier_search_reanchored": 489,
+    "frontier_route_unavailable": 1
+  },
+  "connector_lengths_by_type": {
+    "main": [
+      20,
+      48
+    ],
+    "alternate": [
+      64,
+      136
+    ]
+  },
+  "wall_clock_seconds": 2654.58522939682,
+  "setup_utc": "2026-11-18T18:04:36.066346+00:00",
+  "finished_utc": "2026-11-18T18:48:50.651575+00:00"
+}

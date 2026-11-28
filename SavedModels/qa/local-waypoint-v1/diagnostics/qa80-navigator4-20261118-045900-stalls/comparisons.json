@@ -1,0 +1,90 @@
+{
+  "medium_wide": {
+    "before": {
+      "cases": 11,
+      "exits": 8,
+      "exits_within_60_seconds": 7,
+      "discoveries": 8,
+      "discoveries_within_60_seconds": 8,
+      "successful_seconds_mean": 38.43750023841858,
+      "capped_seconds_mean": 60.681818355213515,
+      "actions": 6675,
+      "no_waypoint_actions": 1795,
+      "no_waypoint_percent": 26.89138576779026,
+      "assignments": 540,
+      "arrivals": 401,
+      "assignments_per_100_guided_actions": 11.065573770491802,
+      "interruptions": 129,
+      "interruption_percent": 23.88888888888889,
+      "low_movement_actions": 2431,
+      "guided_low_movement_actions": 636,
+      "stuck_windows": 36,
+      "cases_with_stuck_windows": 4,
+      "recovery_attempts": 89,
+      "planning_mean_ms": 0.7614909962546816,
+      "planning_p95_ms": 4.568259999999998,
+      "max_queries": 64,
+      "max_expansions": 256,
+      "final_status": {
+        "exit": 8,
+        "exploring": 2,
+        "planning": 1
+      }
+    },
+    "after": {
+      "cases": 11,
+      "exits": 11,
+      "exits_within_60_seconds": 11,
+      "discoveries": 11,
+      "discoveries_within_60_seconds": 11,
+      "successful_seconds_mean": 35.89090954173695,
+      "capped_seconds_mean": 35.89090954173695,
+      "actions": 3948,
+      "no_waypoint_actions": 0,
+      "no_waypoint_percent": 0.0,
+      "assignments": 198,
+      "arrivals": 138,
+      "assignments_per_100_guided_actions": 5.015197568389058,
+      "interruptions": 49,
+      "interruption_percent": 24.747474747474747,
+      "low_movement_actions": 60,
+      "guided_low_movement_actions": 60,
+      "stuck_windows": 0,
+      "cases_with_stuck_windows": 0,
+      "recovery_attempts": 25,
+      "planning_mean_ms": 0.11586603343465046,
+      "planning_p95_ms": 0.3160899999999998,
+      "max_queries": 63,
+      "max_expansions": 256,
+      "final_status": {
+        "exit": 10,
+        "recovering": 1
+      }
+    },
+    "guidance_before": {
+      "actions": 6675,
+      "missing": 1795,
+      "longest_actions": 251,
+      "missing_by_status": {
+        "planning": 1507,
+        "exploring": 17,
+        "recovering": 266,
+        "blocked": 5
+      },
+      "missing_by_search_phase": {}
+    },
+    "guidance_after": {
+      "actions": 3948,
+      "missing": 0,
+      "longest_actions": 0,
+      "missing_by_status": {},
+      "missing_by_search_phase": {}
+    },
+    "gained": [
+      551025,
+      551049,
+      551074
+    ],
+    "lost": []
+  }
+}

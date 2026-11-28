@@ -1,0 +1,22 @@
+{
+  "status": "passed",
+  "scored_cases": 200,
+  "scored_action_counts": {
+    "large_open": 96859,
+    "medium_wide": 49660
+  },
+  "frozen_checkpoint_and_sources": true,
+  "zero_weights_updates": true,
+  "settings_restored_as_reported": true,
+  "exact_preflight_layout_matches": 8,
+  "all_action_sequences_and_unguided_masks_verified": true,
+  "all_sessions_finished": true,
+  "unity_pids": [
+    316444,
+    253876,
+    155296,
+    311380,
+    260564,
+    225876
+  ]
+}

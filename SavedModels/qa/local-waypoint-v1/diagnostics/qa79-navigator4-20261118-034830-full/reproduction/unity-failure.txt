@@ -1,0 +1,9 @@
+RL environment failed: Sensor ray 8 from (-45.4852867, 0.679999948, -56.48528) to (-37.0000038, 0.679999948, -48) hit None grid (-213, -256) size 128x128 System.IndexOutOfRangeException: Index was outside the bounds of the array.
+  at ModelSensorGrid.MarkViewedOpenCell (UnityEngine.Vector2Int cell) [0x0002e] in C:\Users\chenk\Documents\GitHub\kevin-ai-repo-csc495\source-code\kawaii-power-little-adventure\Assets\PCGDungeon\Scripts\QA\ModelSensorGrid.cs:163 
+  at ModelSensorGrid.Trace (UnityEngine.Vector3 origin, UnityEngine.Vector3 endpoint, QaObjectType hitId) [0x0018c] in C:\Users\chenk\Documents\GitHub\kevin-ai-repo-csc495\source-code\kawaii-power-little-adventure\Assets\PCGDungeon\Scripts\QA\ModelSensorGrid.cs:110 
+  at ModelSensorPackage.Capture () [0x0018c] in C:\Users\chenk\Documents\GitHub\kevin-ai-repo-csc495\source-code\kawaii-power-little-adventure\Assets\PCGDungeon\Scripts\QA\ModelSensorPackage.cs:182 
+UnityEngine.Debug:LogError (object,UnityEngine.Object)
+Kcccr.UnityReinforcementLearning.RlTrainingHost:FailRequest (Kcccr.UnityReinforcementLearning.RlTrainingHost/BridgeRequest,System.Exception) (at C:/Users/chenk/Documents/GitHub/kevin-ai-repo-csc495/source-code/unity-reinforcement-learning/Runtime/RlTrainingHost.cs:312)
+Kcccr.UnityReinforcementLearning.RlTrainingHost:CompleteActionIfReady () (at C:/Users/chenk/Documents/GitHub/kevin-ai-repo-csc495/source-code/unity-reinforcement-learning/Runtime/RlTrainingHost.cs:303)
+Kcccr.UnityReinforcementLearning.RlTrainingHost:Update () (at C:/Users/chenk/Documents/GitHub/kevin-ai-repo-csc495/source-code/unity-reinforcement-learning/Runtime/RlTrainingHost.cs:81)
+

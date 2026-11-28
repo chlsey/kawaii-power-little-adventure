@@ -1,0 +1,12 @@
+{
+  "status": "passed",
+  "scored_episodes": 400,
+  "source_snapshots": 35,
+  "direct_assertions": 93,
+  "checkpoint_sha256": "acffd0594bb6a03a157e2853688dfc4d7647606d052cb241fe620d9f8eb4db64",
+  "settings_restored": true,
+  "weights_and_counters_verified": true,
+  "actions": 133337,
+  "unguided": 311,
+  "audit_agrees_with_episode_and_action_totals": true
+}

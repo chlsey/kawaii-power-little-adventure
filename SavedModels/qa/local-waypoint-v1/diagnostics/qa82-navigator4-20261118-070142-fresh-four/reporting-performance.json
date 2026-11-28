@@ -1,0 +1,246 @@
+{
+  "status": "complete",
+  "input_archive": "qa81-navigator4-20261118-054716-full",
+  "cases": 400,
+  "actions": 133542,
+  "python": "3.13.3",
+  "paired_rounds": 10,
+  "workload": "Candidate-side action, episode and layout reporting. Excludes Unity execution, model inference, prior-baseline rescoring and historical cross-layout matching.",
+  "current_work": "Adds fixture shape, hidden exit, per-episode missing-guidance and per-action waypoint-range checks.",
+  "warmup": "One complete pass per implementation. Alternating method order and rotating suite order.",
+  "summary": {
+    "prior_median_seconds": 4.275470849999692,
+    "current_median_seconds": 4.217471500014653,
+    "paired_median_extra_seconds": -0.06247265002457425,
+    "paired_median_percent": -1.4330034542602899,
+    "current_slower_rounds": 4,
+    "total_rounds": 10
+  },
+  "suite_summary": {
+    "generated": {
+      "prior_median_seconds": 2.256393649993697,
+      "current_median_seconds": 2.310964599979343,
+      "paired_median_extra_seconds": 0.032010599999921396,
+      "paired_median_percent": 1.4461792350613512,
+      "current_slower_rounds": 6,
+      "total_rounds": 10
+    },
+    "corners": {
+      "prior_median_seconds": 0.08104605000698939,
+      "current_median_seconds": 0.08372555000823922,
+      "paired_median_extra_seconds": 0.000725300022168085,
+      "paired_median_percent": 0.9078202207670971,
+      "current_slower_rounds": 7,
+      "total_rounds": 10
+    },
+    "medium_wide": {
+      "prior_median_seconds": 0.531248700019205,
+      "current_median_seconds": 0.520936349988915,
+      "paired_median_extra_seconds": -0.0016525500104762614,
+      "paired_median_percent": -0.3345681458581051,
+      "current_slower_rounds": 4,
+      "total_rounds": 10
+    },
+    "large_open": {
+      "prior_median_seconds": 1.3795925000158604,
+      "current_median_seconds": 1.349588050012244,
+      "paired_median_extra_seconds": -0.024601549986982718,
+      "paired_median_percent": -1.7511385008686708,
+      "current_slower_rounds": 4,
+      "total_rounds": 10
+    }
+  },
+  "rounds": [
+    {
+      "generated": {
+        "prior": 2.3809854999999516,
+        "current": 1.9910434000194073
+      },
+      "corners": {
+        "current": 0.06883349997224286,
+        "prior": 0.07204439997440204
+      },
+      "medium_wide": {
+        "prior": 0.476593800005503,
+        "current": 0.4744375000009313
+      },
+      "large_open": {
+        "current": 1.2492253999807872,
+        "prior": 1.4630776999983937
+      }
+    },
+    {
+      "corners": {
+        "prior": 0.08052640000823885,
+        "current": 0.07897659996524453
+      },
+      "medium_wide": {
+        "current": 0.5298691000207327,
+        "prior": 0.6229115000460297
+      },
+      "large_open": {
+        "prior": 1.371723500022199,
+        "current": 1.3767149000195786
+      },
+      "generated": {
+        "current": 2.190635500010103,
+        "prior": 2.165058800019324
+      }
+    },
+    {
+      "medium_wide": {
+        "prior": 0.530142400006298,
+        "current": 0.5289935999899171
+      },
+      "large_open": {
+        "current": 1.2945405000355095,
+        "prior": 1.2938947000075132
+      },
+      "generated": {
+        "prior": 2.36315479996847,
+        "current": 2.2939134999760427
+      },
+      "corners": {
+        "current": 0.08635699999285862,
+        "prior": 0.0861791999777779
+      }
+    },
+    {
+      "large_open": {
+        "prior": 1.4403653999906965,
+        "current": 1.4146516000037082
+      },
+      "generated": {
+        "current": 2.285322299983818,
+        "prior": 2.2468777999747545
+      },
+      "corners": {
+        "prior": 0.07930199999827892,
+        "current": 0.08057480002753437
+      },
+      "medium_wide": {
+        "current": 0.5128790999879129,
+        "prior": 0.5012311000027694
+      }
+    },
+    {
+      "generated": {
+        "prior": 2.1742870999732986,
+        "current": 2.3994890000321902
+      },
+      "corners": {
+        "current": 0.08395569998538122,
+        "prior": 0.08071979996748269
+      },
+      "medium_wide": {
+        "prior": 0.5197823999915272,
+        "current": 0.4528897000127472
+      },
+      "large_open": {
+        "current": 1.2948040000046603,
+        "prior": 1.3507264000363648
+      }
+    },
+    {
+      "corners": {
+        "prior": 0.08340849995147437,
+        "current": 0.08723020000616089
+      },
+      "medium_wide": {
+        "current": 0.5661495999665931,
+        "prior": 0.5476342000183649
+      },
+      "large_open": {
+        "prior": 1.3680036999867298,
+        "current": 1.3445143999997526
+      },
+      "generated": {
+        "current": 2.433623599994462,
+        "prior": 2.4933925999794155
+      }
+    },
+    {
+      "medium_wide": {
+        "prior": 0.532355000032112,
+        "current": 0.5032342000049539
+      },
+      "large_open": {
+        "current": 1.469438900006935,
+        "prior": 1.400842199975159
+      },
+      "generated": {
+        "prior": 2.26590950001264,
+        "current": 2.328015699982643
+      },
+      "corners": {
+        "current": 0.0858952000271529,
+        "prior": 0.07846390001941472
+      }
+    },
+    {
+      "large_open": {
+        "prior": 1.3874615000095218,
+        "current": 1.356746400007978
+      },
+      "generated": {
+        "current": 2.0742763999733143,
+        "prior": 2.3412588000064716
+      },
+      "corners": {
+        "prior": 0.0838143999571912,
+        "current": 0.08614299999317154
+      },
+      "medium_wide": {
+        "current": 0.5722227999940515,
+        "prior": 0.5560686999815516
+      }
+    },
+    {
+      "generated": {
+        "prior": 2.1765529999975115,
+        "current": 2.360966600012034
+      },
+      "corners": {
+        "current": 0.08154370001284406,
+        "prior": 0.0813723000464961
+      },
+      "medium_wide": {
+        "prior": 0.5280239999992773,
+        "current": 0.48167010000906885
+      },
+      "large_open": {
+        "current": 1.255342299991753,
+        "prior": 1.4941581999883056
+      }
+    },
+    {
+      "corners": {
+        "prior": 0.08569850004278123,
+        "current": 0.08349540003109723
+      },
+      "medium_wide": {
+        "current": 0.565679999999702,
+        "prior": 0.5534542999812402
+      },
+      "large_open": {
+        "prior": 1.1820521000190638,
+        "current": 1.3546617000247352
+      },
+      "generated": {
+        "current": 2.4507720000110567,
+        "prior": 2.1645500999875367
+      }
+    }
+  ],
+  "planner_head_to_head": {
+    "cases": 25,
+    "navigator4_faster_mean_per_update": 25,
+    "navigator4_slower_mean_per_update": 0,
+    "ties": 0,
+    "paired_two_sided_sign_test_p": 5.960464477539063e-08,
+    "navigator3_mean_ms": 0.7857576713718978,
+    "navigator4_mean_ms": 0.15849549403622443,
+    "navigator3_p95_ms": 4.01593,
+    "navigator4_p95_ms": 0.79175
+  }
+}

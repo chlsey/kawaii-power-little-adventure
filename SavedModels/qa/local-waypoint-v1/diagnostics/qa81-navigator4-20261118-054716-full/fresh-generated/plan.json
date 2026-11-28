@@ -1,0 +1,14 @@
+{
+  "first_seed": 761420,
+  "last_seed": 761444,
+  "generator": "Same two-room Unity generator as the historical matched evaluation",
+  "comparison": [
+    "guarded-navigator3",
+    "navigator4"
+  ],
+  "checkpoint": "frozen QA-50",
+  "outcome": "real exit trigger",
+  "action_cap": 600,
+  "observation": "fresh perception and hidden exit",
+  "selection": "Contiguous range reserved before scoring either implementation on these seeds."
+}

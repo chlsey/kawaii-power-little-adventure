@@ -1,0 +1,79 @@
+{
+  "status": "passed",
+  "runtime_and_archived_sources": 35,
+  "supplemental_integration_files": 5,
+  "guarded_reference_checksums": 173,
+  "generated_reference_source_checksums": 20,
+  "checkpoint_sha256": "acffd0594bb6a03a157e2853688dfc4d7647606d052cb241fe620d9f8eb4db64",
+  "frozen_model_steps": 656793,
+  "optimizer_epochs": 25610,
+  "lineage_training_episodes": 4700,
+  "restored_settings_files": 25,
+  "direct_assertions": 93,
+  "matched_original_process_tensor_comparison_reached": false,
+  "fresh_process_tensors_and_counters_verified": true,
+  "matched_episode_streams_reconciled": true,
+  "distinct_matched_seeds": 400,
+  "distinct_fresh_seeds": 25,
+  "per_episode_action_sequences_and_missing_counts_matched": true,
+  "selected_pairing": "Navigator 1",
+  "suites": {
+    "generated": {
+      "cases": 100,
+      "exits": 98,
+      "actions": 27943,
+      "unguided": 0,
+      "discovered": 98,
+      "max_queries": 63,
+      "max_expansions": 256,
+      "max_guided_distance": 10.000005121632565
+    },
+    "corners": {
+      "cases": 100,
+      "exits": 100,
+      "actions": 4010,
+      "unguided": 0,
+      "discovered": 100,
+      "max_queries": 63,
+      "max_expansions": 256,
+      "max_guided_distance": 8.82825565338136
+    },
+    "medium_wide": {
+      "cases": 100,
+      "exits": 100,
+      "actions": 29211,
+      "unguided": 0,
+      "discovered": 100,
+      "max_queries": 63,
+      "max_expansions": 256,
+      "max_guided_distance": 10.00000157435485
+    },
+    "large_open": {
+      "cases": 100,
+      "exits": 79,
+      "actions": 72378,
+      "unguided": 0,
+      "discovered": 80,
+      "max_queries": 63,
+      "max_expansions": 256,
+      "max_guided_distance": 10.000002703502467
+    },
+    "guarded-navigator3": {
+      "cases": 25,
+      "exits": 16,
+      "actions": 10839,
+      "unguided": 3481,
+      "discovered": 18
+    },
+    "navigator4": {
+      "cases": 25,
+      "exits": 24,
+      "actions": 6791,
+      "unguided": 0,
+      "discovered": 24,
+      "max_queries": 63,
+      "max_expansions": 256,
+      "max_guided_distance": 10.000005121632565
+    }
+  }
+}

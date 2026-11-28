@@ -1,0 +1,545 @@
+{
+  "status": "complete",
+  "comparison": {
+    "large_open": {
+      "before": {
+        "cases": 6,
+        "exits": 4,
+        "exits_within_60_seconds": 2,
+        "discoveries": 6,
+        "discoveries_within_60_seconds": 4,
+        "successful_seconds_mean": 63.850000858306885,
+        "capped_seconds_mean": 82.56666723887126,
+        "actions": 4954,
+        "no_waypoint_actions": 2688,
+        "no_waypoint_percent": 54.259184497375855,
+        "assignments": 249,
+        "arrivals": 237,
+        "assignments_per_100_guided_actions": 10.988526037069727,
+        "interruptions": 8,
+        "interruption_percent": 3.21285140562249,
+        "low_movement_actions": 2705,
+        "guided_low_movement_actions": 17,
+        "stuck_windows": 109,
+        "cases_with_stuck_windows": 4,
+        "recovery_attempts": 7,
+        "planning_mean_ms": 3.8761277957206297,
+        "planning_p95_ms": 8.72933499999998,
+        "max_queries": 64,
+        "max_expansions": 256,
+        "final_status": {
+          "exit": 4,
+          "exploring": 2
+        }
+      },
+      "after": {
+        "cases": 6,
+        "exits": 5,
+        "exits_within_60_seconds": 2,
+        "discoveries": 6,
+        "discoveries_within_60_seconds": 4,
+        "successful_seconds_mean": 66.38000221252442,
+        "capped_seconds_mean": 75.31666851043701,
+        "actions": 4519,
+        "no_waypoint_actions": 2196,
+        "no_waypoint_percent": 48.59482186324408,
+        "assignments": 259,
+        "arrivals": 245,
+        "assignments_per_100_guided_actions": 11.149375807145931,
+        "interruptions": 9,
+        "interruption_percent": 3.474903474903475,
+        "low_movement_actions": 2216,
+        "guided_low_movement_actions": 20,
+        "stuck_windows": 83,
+        "cases_with_stuck_windows": 3,
+        "recovery_attempts": 12,
+        "planning_mean_ms": 3.528219052887807,
+        "planning_p95_ms": 9.420049999999925,
+        "max_queries": 64,
+        "max_expansions": 256,
+        "final_status": {
+          "exit": 5,
+          "recovering": 1
+        },
+        "unguided_status": {
+          "planning": 437,
+          "exploring": 43,
+          "recovering": 1716
+        },
+        "guided_status": {
+          "exploring": 2101,
+          "exit": 171,
+          "recovering": 51
+        }
+      },
+      "recovery_audit": {
+        "no_waypoint_recoveries": 7,
+        "max_unguided_streak_actions": 626,
+        "recovery_events": {
+          "route_assigned": 250,
+          "waypoint_arrived": 245,
+          "exit_discovered": 4,
+          "escape_assigned": 9,
+          "no_waypoint_recovery": 7,
+          "progress_stalled": 5
+        },
+        "recoveries": [
+          {
+            "seed": 550007,
+            "step": 521,
+            "distance": 2.6286069478287106,
+            "moved_within_5_actions": true,
+            "arrived": true,
+            "waypoint": {
+              "x": -49.69550323486328,
+              "y": 0.07999999076128006,
+              "z": -29.431358337402344
+            }
+          },
+          {
+            "seed": 550026,
+            "step": 290,
+            "distance": 2.6511840828243867,
+            "moved_within_5_actions": true,
+            "arrived": false,
+            "waypoint": {
+              "x": 45.089717864990234,
+              "y": 0.07999993115663528,
+              "z": -49.68138122558594
+            }
+          },
+          {
+            "seed": 550026,
+            "step": 325,
+            "distance": 2.3429692222322345,
+            "moved_within_5_actions": true,
+            "arrived": false,
+            "waypoint": {
+              "x": 47.4095344543457,
+              "y": 0.07999993115663528,
+              "z": -49.681434631347656
+            }
+          },
+          {
+            "seed": 550026,
+            "step": 387,
+            "distance": 2.2563805329702995,
+            "moved_within_5_actions": true,
+            "arrived": false,
+            "waypoint": {
+              "x": 47.4095344543457,
+              "y": 0.07999993115663528,
+              "z": -49.681434631347656
+            }
+          },
+          {
+            "seed": 550026,
+            "step": 669,
+            "distance": 2.798752679126495,
+            "moved_within_5_actions": true,
+            "arrived": true,
+            "waypoint": {
+              "x": -13.31330680847168,
+              "y": 0.07999999076128006,
+              "z": -47.95124816894531
+            }
+          },
+          {
+            "seed": 550066,
+            "step": 641,
+            "distance": 2.583504840939302,
+            "moved_within_5_actions": true,
+            "arrived": true,
+            "waypoint": {
+              "x": -28.603172302246094,
+              "y": 0.07999993115663528,
+              "z": -49.69651412963867
+            }
+          },
+          {
+            "seed": 550072,
+            "step": 343,
+            "distance": 2.39349854143315,
+            "moved_within_5_actions": true,
+            "arrived": true,
+            "waypoint": {
+              "x": -0.29559844732284546,
+              "y": 0.07999999076128006,
+              "z": 49.7119140625
+            }
+          }
+        ]
+      },
+      "all_layouts_matched": true,
+      "gained": [
+        550026
+      ],
+      "lost": []
+    },
+    "medium_wide": {
+      "before": {
+        "cases": 4,
+        "exits": 1,
+        "exits_within_60_seconds": 1,
+        "discoveries": 1,
+        "discoveries_within_60_seconds": 1,
+        "successful_seconds_mean": 20.899999618530273,
+        "capped_seconds_mean": 95.22499990463257,
+        "actions": 3809,
+        "no_waypoint_actions": 1281,
+        "no_waypoint_percent": 33.630874245208716,
+        "assignments": 189,
+        "arrivals": 108,
+        "assignments_per_100_guided_actions": 7.47626582278481,
+        "interruptions": 79,
+        "interruption_percent": 41.7989417989418,
+        "low_movement_actions": 1971,
+        "guided_low_movement_actions": 690,
+        "stuck_windows": 45,
+        "cases_with_stuck_windows": 3,
+        "recovery_attempts": 71,
+        "planning_mean_ms": 0.41538067734313466,
+        "planning_p95_ms": 1.7963199999999997,
+        "max_queries": 64,
+        "max_expansions": 256,
+        "final_status": {
+          "exit": 1,
+          "recovering": 1,
+          "blocked": 2
+        }
+      },
+      "after": {
+        "cases": 4,
+        "exits": 2,
+        "exits_within_60_seconds": 1,
+        "discoveries": 2,
+        "discoveries_within_60_seconds": 1,
+        "successful_seconds_mean": 45.40000057220459,
+        "capped_seconds_mean": 82.7000002861023,
+        "actions": 3308,
+        "no_waypoint_actions": 1004,
+        "no_waypoint_percent": 30.350665054413543,
+        "assignments": 188,
+        "arrivals": 134,
+        "assignments_per_100_guided_actions": 8.159722222222221,
+        "interruptions": 51,
+        "interruption_percent": 27.127659574468087,
+        "low_movement_actions": 1532,
+        "guided_low_movement_actions": 528,
+        "stuck_windows": 33,
+        "cases_with_stuck_windows": 3,
+        "recovery_attempts": 53,
+        "planning_mean_ms": 0.497625423216445,
+        "planning_p95_ms": 2.4901249999999933,
+        "max_queries": 64,
+        "max_expansions": 256,
+        "final_status": {
+          "exit": 2,
+          "blocked": 1,
+          "exploring": 1
+        },
+        "unguided_status": {
+          "planning": 510,
+          "exploring": 3,
+          "blocked": 490,
+          "recovering": 1
+        },
+        "guided_status": {
+          "exploring": 2051,
+          "exit": 58,
+          "recovering": 195
+        }
+      },
+      "recovery_audit": {
+        "no_waypoint_recoveries": 7,
+        "max_unguided_streak_actions": 480,
+        "recovery_events": {
+          "route_assigned": 166,
+          "waypoint_arrived": 134,
+          "exit_discovered": 5,
+          "escape_assigned": 22,
+          "no_waypoint_recovery": 7,
+          "progress_stalled": 46,
+          "exploration_blocked": 2
+        },
+        "recoveries": [
+          {
+            "seed": 551002,
+            "step": 64,
+            "distance": 2.320905128417958,
+            "moved_within_5_actions": true,
+            "arrived": false,
+            "waypoint": {
+              "x": 28.468496322631836,
+              "y": 0.07999999076128006,
+              "z": -5.7437052726745605
+            }
+          },
+          {
+            "seed": 551009,
+            "step": 443,
+            "distance": 2.585921377059376,
+            "moved_within_5_actions": true,
+            "arrived": true,
+            "waypoint": {
+              "x": 11.672211647033691,
+              "y": 0.07999987155199051,
+              "z": 9.736488342285156
+            }
+          },
+          {
+            "seed": 551009,
+            "step": 543,
+            "distance": 2.462407863284764,
+            "moved_within_5_actions": true,
+            "arrived": false,
+            "waypoint": {
+              "x": 9.197489738464355,
+              "y": 0.07999993115663528,
+              "z": 7.082883358001709
+            }
+          },
+          {
+            "seed": 551009,
+            "step": 620,
+            "distance": 2.4743519287570366,
+            "moved_within_5_actions": true,
+            "arrived": false,
+            "waypoint": {
+              "x": 9.197489738464355,
+              "y": 0.07999993115663528,
+              "z": 7.082883358001709
+            }
+          },
+          {
+            "seed": 551009,
+            "step": 675,
+            "distance": 2.577916270365595,
+            "moved_within_5_actions": true,
+            "arrived": false,
+            "waypoint": {
+              "x": 9.197489738464355,
+              "y": 0.07999993115663528,
+              "z": 7.082883358001709
+            }
+          },
+          {
+            "seed": 551029,
+            "step": 806,
+            "distance": 3.185281267320494,
+            "moved_within_5_actions": true,
+            "arrived": false,
+            "waypoint": {
+              "x": -6.2369465827941895,
+              "y": 0.07999999076128006,
+              "z": 6.535920143127441
+            }
+          },
+          {
+            "seed": 551029,
+            "step": 922,
+            "distance": 2.3998763787238944,
+            "moved_within_5_actions": true,
+            "arrived": true,
+            "waypoint": {
+              "x": -4.674931526184082,
+              "y": 0.07999999076128006,
+              "z": 29.20559310913086
+            }
+          }
+        ]
+      },
+      "all_layouts_matched": true,
+      "gained": [
+        551002
+      ],
+      "lost": []
+    },
+    "corners": {
+      "before": {
+        "cases": 4,
+        "exits": 0,
+        "discoveries": 0,
+        "successful_seconds_mean": null,
+        "actions": 2400,
+        "no_waypoint_percent": 98.29166666666667,
+        "assignments": 12,
+        "assignments_per_100_guided_actions": 29.26829268292683,
+        "interruptions": 0,
+        "interruption_percent": 0.0,
+        "corners_passed": 0,
+        "corners_total": 6,
+        "all_corners_passed_cases": 0,
+        "low_movement_actions": 2359,
+        "guided_low_movement_actions": 0,
+        "stuck_windows": 113,
+        "cases_with_stuck_windows": 4,
+        "recovery_attempts": 0,
+        "planning_mean_ms": 0.02200125,
+        "planning_p95_ms": 0.0077,
+        "max_queries": 64,
+        "max_expansions": 20,
+        "final_status": {
+          "blocked": 4
+        }
+      },
+      "after": {
+        "cases": 4,
+        "exits": 1,
+        "discoveries": 1,
+        "successful_seconds_mean": 9.0,
+        "actions": 1890,
+        "no_waypoint_percent": 92.80423280423281,
+        "assignments": 23,
+        "assignments_per_100_guided_actions": 16.91176470588235,
+        "interruptions": 0,
+        "interruption_percent": 0.0,
+        "corners_passed": 1,
+        "corners_total": 6,
+        "all_corners_passed_cases": 1,
+        "low_movement_actions": 1754,
+        "guided_low_movement_actions": 0,
+        "stuck_windows": 80,
+        "cases_with_stuck_windows": 3,
+        "recovery_attempts": 6,
+        "planning_mean_ms": 0.0430610582010582,
+        "planning_p95_ms": 0.09588499999999997,
+        "max_queries": 64,
+        "max_expansions": 64,
+        "final_status": {
+          "blocked": 3,
+          "exit": 1
+        }
+      },
+      "recovery_audit": {
+        "no_waypoint_recoveries": 6,
+        "max_unguided_streak_actions": 564,
+        "recovery_events": {
+          "route_assigned": 17,
+          "waypoint_arrived": 22,
+          "exploration_blocked": 9,
+          "escape_assigned": 6,
+          "no_waypoint_recovery": 6
+        },
+        "recoveries": [
+          {
+            "seed": 540000,
+            "step": 29,
+            "distance": 2.6395319543586524,
+            "moved_within_5_actions": true,
+            "arrived": true,
+            "waypoint": {
+              "x": -3.7470736503601074,
+              "y": 0.07999999076128006,
+              "z": -0.743393063545227
+            }
+          },
+          {
+            "seed": 540025,
+            "step": 31,
+            "distance": 2.7988212730889943,
+            "moved_within_5_actions": true,
+            "arrived": true,
+            "waypoint": {
+              "x": -4.6770124435424805,
+              "y": 0.08000005036592484,
+              "z": 2.335860252380371
+            }
+          },
+          {
+            "seed": 540025,
+            "step": 62,
+            "distance": 2.3998307741512535,
+            "moved_within_5_actions": true,
+            "arrived": true,
+            "waypoint": {
+              "x": -3.4445526599884033,
+              "y": 0.07999999076128006,
+              "z": 2.346803665161133
+            }
+          },
+          {
+            "seed": 540050,
+            "step": 31,
+            "distance": 2.75597973412156,
+            "moved_within_5_actions": true,
+            "arrived": true,
+            "waypoint": {
+              "x": 2.742506742477417,
+              "y": 0.07999999076128006,
+              "z": 1.2123974561691284
+            }
+          },
+          {
+            "seed": 540050,
+            "step": 64,
+            "distance": 2.3381137717778033,
+            "moved_within_5_actions": true,
+            "arrived": true,
+            "waypoint": {
+              "x": 2.751986503601074,
+              "y": 0.07999993115663528,
+              "z": -0.13411682844161987
+            }
+          },
+          {
+            "seed": 540075,
+            "step": 31,
+            "distance": 3.182080375177257,
+            "moved_within_5_actions": true,
+            "arrived": true,
+            "waypoint": {
+              "x": 1.2037789821624756,
+              "y": 0.07999993115663528,
+              "z": -3.744399309158325
+            }
+          }
+        ]
+      },
+      "all_layouts_matched": true,
+      "gained": [
+        540075
+      ],
+      "lost": []
+    }
+  },
+  "direct": {
+    "status": "passed",
+    "scenarios": 5,
+    "assertions": 17
+  },
+  "legacy": {
+    "status": "passed",
+    "scenarios": 5,
+    "assertions": 57,
+    "controller_bounds": {
+      "m_Center": {
+        "x": 0.125,
+        "y": 0.5400000214576721,
+        "z": 0.125
+      },
+      "m_Extent": {
+        "x": 0.18000000715255737,
+        "y": 0.5400000214576721,
+        "z": 0.18000000715255737
+      }
+    },
+    "physical_radius": 0.18000000715255737,
+    "clearance": 0.23000000417232513,
+    "bottom": {
+      "x": 0.125,
+      "y": 0.18000000715255737,
+      "z": 0.125
+    },
+    "top": {
+      "x": 0.125,
+      "y": 0.9000000357627869,
+      "z": 0.125
+    }
+  },
+  "weights_unchanged": true,
+  "all_sources_unchanged": true,
+  "healthy_controls_no_fallback": true,
+  "weight_updates": 0,
+  "wall_seconds": 420.7771137999953
+}

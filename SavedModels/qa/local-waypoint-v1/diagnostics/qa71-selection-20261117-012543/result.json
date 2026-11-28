@@ -1,0 +1,41 @@
+{
+  "status": "passed",
+  "qa_id": "QA-71",
+  "model": "QA-50",
+  "navigator": "QA-67",
+  "new_training_episodes": 0,
+  "runtime": "C:\\Users\\chenk\\Documents\\GitHub\\kevin-ai-repo-csc495\\source-code\\kawaii-power-little-adventure\\Logs\\qa71-selection-20261117-012543",
+  "direct_checks": {
+    "status": "passed",
+    "scenarios": 5,
+    "assertions": 57,
+    "controller_bounds": {
+      "m_Center": {
+        "x": 0.125,
+        "y": 0.5400000214576721,
+        "z": 0.125
+      },
+      "m_Extent": {
+        "x": 0.18000000715255737,
+        "y": 0.5400000214576721,
+        "z": 0.18000000715255737
+      }
+    },
+    "physical_radius": 0.18000000715255737,
+    "clearance": 0.23000000417232513,
+    "bottom": {
+      "x": 0.125,
+      "y": 0.18000000715255737,
+      "z": 0.125
+    },
+    "top": {
+      "x": 0.125,
+      "y": 0.9000000357627869,
+      "z": 0.125
+    }
+  },
+  "runtime_matches_qa67": true,
+  "checkpoint_unchanged": true,
+  "settings_restored": true,
+  "owned_unity_ended": true
+}

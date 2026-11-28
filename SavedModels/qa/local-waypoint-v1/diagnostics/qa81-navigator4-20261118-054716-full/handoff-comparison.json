@@ -1,0 +1,198 @@
+{
+  "generated": {
+    "parent": "qa80-navigator4-20261118-050224-full",
+    "before": {
+      "cases": 100,
+      "exits": 98,
+      "actions": 27738,
+      "unguided": 311,
+      "assignments": 1569,
+      "interruptions": 360
+    },
+    "after": {
+      "cases": 100,
+      "exits": 98,
+      "actions": 27943,
+      "unguided": 0,
+      "assignments": 1660,
+      "interruptions": 430
+    },
+    "prior_recovery_arrivals_with_frontier_search": {
+      "530005": 1,
+      "530009": 1,
+      "530015": 1,
+      "530027": 4,
+      "530048": 1,
+      "530061": 1,
+      "530089": 6
+    },
+    "actual_search_restarts": {
+      "530005": 1,
+      "530009": 2,
+      "530015": 5,
+      "530027": 3,
+      "530048": 1,
+      "530061": 1,
+      "530089": 9
+    },
+    "same_action_and_pose_sequences": 93,
+    "changed_sequences": [
+      530005,
+      530009,
+      530015,
+      530027,
+      530048,
+      530061,
+      530089
+    ],
+    "changed_outside_affected_group": [],
+    "affected_before": {
+      "cases": 7,
+      "exits": 5,
+      "actions": 3088,
+      "unguided": 311,
+      "assignments": 236,
+      "interruptions": 126
+    },
+    "affected_after": {
+      "cases": 7,
+      "exits": 5,
+      "actions": 3293,
+      "unguided": 0,
+      "assignments": 327,
+      "interruptions": 196
+    },
+    "gained": [
+      530089
+    ],
+    "lost": [
+      530015
+    ]
+  },
+  "corners": {
+    "parent": "qa80-navigator4-20261118-050224-full",
+    "before": {
+      "cases": 100,
+      "exits": 100,
+      "actions": 4010,
+      "unguided": 0,
+      "assignments": 393,
+      "interruptions": 147
+    },
+    "after": {
+      "cases": 100,
+      "exits": 100,
+      "actions": 4010,
+      "unguided": 0,
+      "assignments": 393,
+      "interruptions": 147
+    },
+    "prior_recovery_arrivals_with_frontier_search": {},
+    "actual_search_restarts": {},
+    "same_action_and_pose_sequences": 100,
+    "changed_sequences": [],
+    "changed_outside_affected_group": [],
+    "affected_before": {
+      "cases": 0,
+      "exits": 0,
+      "actions": 0,
+      "unguided": 0,
+      "assignments": 0,
+      "interruptions": 0
+    },
+    "affected_after": {
+      "cases": 0,
+      "exits": 0,
+      "actions": 0,
+      "unguided": 0,
+      "assignments": 0,
+      "interruptions": 0
+    },
+    "gained": [],
+    "lost": []
+  },
+  "medium_wide": {
+    "parent": "qa80-navigator4-20261118-050224-full",
+    "before": {
+      "cases": 100,
+      "exits": 100,
+      "actions": 29211,
+      "unguided": 0,
+      "assignments": 1389,
+      "interruptions": 321
+    },
+    "after": {
+      "cases": 100,
+      "exits": 100,
+      "actions": 29211,
+      "unguided": 0,
+      "assignments": 1389,
+      "interruptions": 321
+    },
+    "prior_recovery_arrivals_with_frontier_search": {},
+    "actual_search_restarts": {},
+    "same_action_and_pose_sequences": 100,
+    "changed_sequences": [],
+    "changed_outside_affected_group": [],
+    "affected_before": {
+      "cases": 0,
+      "exits": 0,
+      "actions": 0,
+      "unguided": 0,
+      "assignments": 0,
+      "interruptions": 0
+    },
+    "affected_after": {
+      "cases": 0,
+      "exits": 0,
+      "actions": 0,
+      "unguided": 0,
+      "assignments": 0,
+      "interruptions": 0
+    },
+    "gained": [],
+    "lost": []
+  },
+  "large_open": {
+    "parent": "qa80-navigator4-20261118-050224-full",
+    "before": {
+      "cases": 100,
+      "exits": 79,
+      "actions": 72378,
+      "unguided": 0,
+      "assignments": 2846,
+      "interruptions": 196
+    },
+    "after": {
+      "cases": 100,
+      "exits": 79,
+      "actions": 72378,
+      "unguided": 0,
+      "assignments": 2846,
+      "interruptions": 196
+    },
+    "prior_recovery_arrivals_with_frontier_search": {},
+    "actual_search_restarts": {},
+    "same_action_and_pose_sequences": 100,
+    "changed_sequences": [],
+    "changed_outside_affected_group": [],
+    "affected_before": {
+      "cases": 0,
+      "exits": 0,
+      "actions": 0,
+      "unguided": 0,
+      "assignments": 0,
+      "interruptions": 0
+    },
+    "affected_after": {
+      "cases": 0,
+      "exits": 0,
+      "actions": 0,
+      "unguided": 0,
+      "assignments": 0,
+      "interruptions": 0
+    },
+    "gained": [],
+    "lost": []
+  }
+}

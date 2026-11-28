@@ -1,0 +1,5 @@
+{
+  "suite": "large_open",
+  "max_actions": 1200,
+  "layout_reference": false
+}

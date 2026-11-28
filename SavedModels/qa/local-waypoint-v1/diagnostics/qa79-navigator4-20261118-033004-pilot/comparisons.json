@@ -1,0 +1,358 @@
+{
+  "corners": {
+    "before": {
+      "cases": 6,
+      "exits": 2,
+      "discoveries": 2,
+      "successful_seconds_mean": 9.550000190734863,
+      "actions": 2591,
+      "no_waypoint_percent": 92.3581628714782,
+      "assignments": 34,
+      "assignments_per_100_guided_actions": 17.171717171717173,
+      "interruptions": 0,
+      "interruption_percent": 0.0,
+      "corners_passed": 2,
+      "corners_total": 8,
+      "all_corners_passed_cases": 2,
+      "low_movement_actions": 2393,
+      "guided_low_movement_actions": 0,
+      "stuck_windows": 108,
+      "cases_with_stuck_windows": 5,
+      "recovery_attempts": 9,
+      "planning_mean_ms": 0.05067549208799691,
+      "planning_p95_ms": 0.36075,
+      "max_queries": 64,
+      "max_expansions": 64,
+      "final_status": {
+        "blocked": 4,
+        "exit": 2
+      }
+    },
+    "after": {
+      "cases": 6,
+      "exits": 6,
+      "discoveries": 6,
+      "successful_seconds_mean": 3.4166667461395264,
+      "actions": 205,
+      "no_waypoint_percent": 0.0,
+      "assignments": 20,
+      "assignments_per_100_guided_actions": 9.75609756097561,
+      "interruptions": 6,
+      "interruption_percent": 30.0,
+      "corners_passed": 8,
+      "corners_total": 8,
+      "all_corners_passed_cases": 6,
+      "low_movement_actions": 0,
+      "guided_low_movement_actions": 0,
+      "stuck_windows": 0,
+      "cases_with_stuck_windows": 0,
+      "recovery_attempts": 0,
+      "planning_mean_ms": 0.1926614634146342,
+      "planning_p95_ms": 0.12821999999999986,
+      "max_queries": 22,
+      "max_expansions": 47,
+      "final_status": {
+        "exit": 6
+      }
+    },
+    "guidance_before": {
+      "actions": 2591,
+      "missing": 2393,
+      "longest_actions": 564,
+      "missing_by_status": {
+        "planning": 133,
+        "blocked": 2240,
+        "exploring": 18,
+        "recovering": 2
+      },
+      "missing_by_search_phase": {}
+    },
+    "guidance_after": {
+      "actions": 205,
+      "missing": 0,
+      "longest_actions": 0,
+      "missing_by_status": {},
+      "missing_by_search_phase": {}
+    },
+    "gained": [
+      540000,
+      540001,
+      540025,
+      540050
+    ],
+    "lost": []
+  },
+  "medium_wide": {
+    "before": {
+      "cases": 6,
+      "exits": 1,
+      "exits_within_60_seconds": 0,
+      "discoveries": 2,
+      "discoveries_within_60_seconds": 1,
+      "successful_seconds_mean": 69.9000015258789,
+      "capped_seconds_mean": 111.65000025431316,
+      "actions": 6699,
+      "no_waypoint_actions": 3371,
+      "no_waypoint_percent": 50.3209434243917,
+      "assignments": 338,
+      "arrivals": 221,
+      "assignments_per_100_guided_actions": 10.15625,
+      "interruptions": 115,
+      "interruption_percent": 34.023668639053255,
+      "low_movement_actions": 4078,
+      "guided_low_movement_actions": 707,
+      "stuck_windows": 136,
+      "cases_with_stuck_windows": 6,
+      "recovery_attempts": 86,
+      "planning_mean_ms": 0.8054920883713987,
+      "planning_p95_ms": 4.7566299999999995,
+      "max_queries": 64,
+      "max_expansions": 256,
+      "final_status": {
+        "exit": 1,
+        "blocked": 2,
+        "exploring": 1,
+        "recovering": 1,
+        "planning": 1
+      }
+    },
+    "after": {
+      "cases": 6,
+      "exits": 6,
+      "exits_within_60_seconds": 6,
+      "discoveries": 6,
+      "discoveries_within_60_seconds": 6,
+      "successful_seconds_mean": 36.333333333333336,
+      "capped_seconds_mean": 36.333333333333336,
+      "actions": 2180,
+      "no_waypoint_actions": 0,
+      "no_waypoint_percent": 0.0,
+      "assignments": 91,
+      "arrivals": 67,
+      "assignments_per_100_guided_actions": 4.174311926605505,
+      "interruptions": 18,
+      "interruption_percent": 19.78021978021978,
+      "low_movement_actions": 18,
+      "guided_low_movement_actions": 18,
+      "stuck_windows": 1,
+      "cases_with_stuck_windows": 1,
+      "recovery_attempts": 0,
+      "planning_mean_ms": 0.06760527522935779,
+      "planning_p95_ms": 0.04920499999999997,
+      "max_queries": 52,
+      "max_expansions": 256,
+      "final_status": {
+        "exit": 6
+      }
+    },
+    "guidance_before": {
+      "actions": 6699,
+      "missing": 3371,
+      "longest_actions": 990,
+      "missing_by_status": {
+        "planning": 1083,
+        "exploring": 197,
+        "blocked": 1484,
+        "recovering": 607
+      },
+      "missing_by_search_phase": {}
+    },
+    "guidance_after": {
+      "actions": 2180,
+      "missing": 0,
+      "longest_actions": 0,
+      "missing_by_status": {},
+      "missing_by_search_phase": {}
+    },
+    "gained": [
+      551003,
+      551009,
+      551025,
+      551027,
+      551049
+    ],
+    "lost": []
+  },
+  "large_open": {
+    "before": {
+      "cases": 6,
+      "exits": 5,
+      "exits_within_60_seconds": 2,
+      "discoveries": 6,
+      "discoveries_within_60_seconds": 4,
+      "successful_seconds_mean": 66.38000221252442,
+      "capped_seconds_mean": 75.31666851043701,
+      "actions": 4519,
+      "no_waypoint_actions": 2196,
+      "no_waypoint_percent": 48.59482186324408,
+      "assignments": 259,
+      "arrivals": 245,
+      "assignments_per_100_guided_actions": 11.149375807145931,
+      "interruptions": 9,
+      "interruption_percent": 3.474903474903475,
+      "low_movement_actions": 2216,
+      "guided_low_movement_actions": 20,
+      "stuck_windows": 83,
+      "cases_with_stuck_windows": 3,
+      "recovery_attempts": 12,
+      "planning_mean_ms": 3.423850984731135,
+      "planning_p95_ms": 8.446429999999967,
+      "max_queries": 64,
+      "max_expansions": 256,
+      "final_status": {
+        "exit": 5,
+        "recovering": 1
+      }
+    },
+    "after": {
+      "cases": 6,
+      "exits": 6,
+      "exits_within_60_seconds": 5,
+      "discoveries": 6,
+      "discoveries_within_60_seconds": 5,
+      "successful_seconds_mean": 45.70000139872233,
+      "capped_seconds_mean": 45.70000139872233,
+      "actions": 2742,
+      "no_waypoint_actions": 0,
+      "no_waypoint_percent": 0.0,
+      "assignments": 109,
+      "arrivals": 92,
+      "assignments_per_100_guided_actions": 3.975200583515682,
+      "interruptions": 11,
+      "interruption_percent": 10.091743119266056,
+      "low_movement_actions": 0,
+      "guided_low_movement_actions": 0,
+      "stuck_windows": 1,
+      "cases_with_stuck_windows": 1,
+      "recovery_attempts": 0,
+      "planning_mean_ms": 0.06295733041575492,
+      "planning_p95_ms": 0.050189999999999964,
+      "max_queries": 5,
+      "max_expansions": 0,
+      "final_status": {
+        "exit": 6
+      }
+    },
+    "guidance_before": {
+      "actions": 4519,
+      "missing": 2196,
+      "longest_actions": 626,
+      "missing_by_status": {
+        "planning": 437,
+        "exploring": 43,
+        "recovering": 1716
+      },
+      "missing_by_search_phase": {}
+    },
+    "guidance_after": {
+      "actions": 2742,
+      "missing": 0,
+      "longest_actions": 0,
+      "missing_by_status": {},
+      "missing_by_search_phase": {}
+    },
+    "gained": [
+      550066
+    ],
+    "lost": []
+  },
+  "generated": {
+    "before": {
+      "episodes": 4,
+      "exits_reached": 2,
+      "success_rate": 0.5,
+      "timeouts": 2,
+      "successful_seconds_mean": 27.250000953674316,
+      "all_attempt_seconds_mean": 43.62500047683716,
+      "failures_by_final_phase": {
+        "corridor": 2
+      },
+      "failures_entering_exit_room": 0,
+      "waypoint_arrivals": 149,
+      "assignments": 115,
+      "replans": 7,
+      "actions": 1745,
+      "low_movement_actions": 748,
+      "no_waypoint_actions": 620,
+      "away_or_perpendicular_actions": 272,
+      "exit_discoveries": 2,
+      "completion_after_discovery": 1.0,
+      "assignments_per_100_guided_actions": 10.222222222222221,
+      "interrupted_waypoints": 13,
+      "interruption_percent": 11.304347826086957,
+      "no_waypoint_percent": 35.53008595988538,
+      "actual_waypoint_arrivals": 99,
+      "stuck_windows": 8,
+      "recovery_attempts": 12,
+      "planning_mean_ms": 0.8006958739255015,
+      "planning_p95_ms": 3.79108,
+      "max_expansions": 256,
+      "max_queries": 64,
+      "final_status": {
+        "planning": 1,
+        "exit": 2,
+        "exploring": 1
+      }
+    },
+    "after": {
+      "episodes": 4,
+      "exits_reached": 1,
+      "success_rate": 0.25,
+      "timeouts": 3,
+      "successful_seconds_mean": 18.899999618530273,
+      "all_attempt_seconds_mean": 49.72499990463257,
+      "failures_by_final_phase": {
+        "spawn_room": 3
+      },
+      "failures_entering_exit_room": 0,
+      "waypoint_arrivals": 113,
+      "assignments": 82,
+      "replans": 5,
+      "actions": 1989,
+      "low_movement_actions": 20,
+      "no_waypoint_actions": 0,
+      "away_or_perpendicular_actions": 31,
+      "exit_discoveries": 1,
+      "completion_after_discovery": 1.0,
+      "assignments_per_100_guided_actions": 4.122674710910005,
+      "interrupted_waypoints": 6,
+      "interruption_percent": 7.317073170731708,
+      "no_waypoint_percent": 0.0,
+      "actual_waypoint_arrivals": 72,
+      "stuck_windows": 0,
+      "recovery_attempts": 0,
+      "planning_mean_ms": 0.14502589240824534,
+      "planning_p95_ms": 0.08393999999999974,
+      "max_expansions": 102,
+      "max_queries": 53,
+      "final_status": {
+        "exploring": 3,
+        "exit": 1
+      }
+    },
+    "guidance_before": {
+      "actions": 1745,
+      "missing": 620,
+      "longest_actions": 111,
+      "missing_by_status": {
+        "planning": 598,
+        "exploring": 22
+      },
+      "missing_by_search_phase": {}
+    },
+    "guidance_after": {
+      "actions": 1989,
+      "missing": 0,
+      "longest_actions": 0,
+      "missing_by_status": {},
+      "missing_by_search_phase": {}
+    },
+    "gained": [
+      530002
+    ],
+    "lost": [
+      530001,
+      530003
+    ]
+  }
+}

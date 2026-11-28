@@ -1,0 +1,30 @@
+{
+  "selected_run": "QA-50",
+  "purpose": "User-selected baseline for future QA training and frozen evaluation",
+  "resume_from": "../SavedModels/qa/local-waypoint-v1/qa-waypoint-recovery-20261109-224625-train/final_model.zip",
+  "resume_sha256": "acffd0594bb6a03a157e2853688dfc4d7647606d052cb241fe620d9f8eb4db64",
+  "observation_contract": "local-waypoint-v1",
+  "model_steps": 656793,
+  "optimizer_epochs": 25610,
+  "completed_lineage_episodes": 4700,
+  "checkpoint_learning_rate": 2e-05,
+  "parent_evaluation_phase": "after-400-two-room",
+  "throughput_phase": "after-400-empty",
+  "recorded_two_room_exits": 57,
+  "recorded_two_room_cases": 100,
+  "new_training_authorized": false,
+  "deployment_changed": false,
+  "notes": "QA-50 with restored QA-67 observed navigator is the selected tested two-room pairing. Historical privileged-navigation scores are separate. QA-55 has not been evaluated with this navigator. Runners require an explicit config; this reference does not export or replace the separate game-demo model.",
+  "selected_navigator": "QA-67",
+  "navigator_evidence": "../SavedModels/qa/local-waypoint-v1/diagnostics/qa67-navigation-20261116-100446-evaluate/campaign.json",
+  "navigator_source_sha256": {
+    "Assets/PCGDungeon/Scripts/QA/ModelSensorPackage.cs": "da018f0d30bbeb41d061eb1c051362bb5b30bd9c11f4d9d005e7d4d8bce01ed7",
+    "Assets/PCGDungeon/Scripts/QA/QaMapNavigation.cs": "c37672ce7bc50e06ad8d913535a9ded4475b86b37990aba93dd4535a38368d28",
+    "Assets/PCGDungeon/Scripts/QA/QaPlayerController.cs": "447fe9c37a0d6ef5ac299c48ee6ce4ff8bdf5288f706dac7da25bd062210dc46",
+    "Assets/PCGDungeon/Scripts/QA/QaExitZone.cs": "7a0a2200e11b37d17b39b5f197fb71626de3373773f7c8b1b0735bea65c98d34",
+    "Assets/PCGDungeon/Scripts/QA/QaNavigationCoordinator.cs": "c678e2a4f09d3932ad449a05edc098644cb76a2f842774431e847a2acf0052fa",
+    "Assets/PCGDungeon/Scripts/QA/ModelSensorGrid.cs": "a696c627427644c853be9209aae7973998275b206b6b5e01db9305c0ef8b39ed"
+  },
+  "selected_pair_observed_two_room_exits": 49,
+  "selected_pair_observed_two_room_cases": 100
+}

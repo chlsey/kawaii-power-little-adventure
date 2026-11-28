@@ -1,0 +1,39 @@
+{
+  "status": "passed",
+  "completed_utc": "2026-11-18T00:01:15.110027+00:00",
+  "scored_cases": 14,
+  "direct_scenarios": 10,
+  "direct_assertions": 74,
+  "weights_and_counters_unchanged": true,
+  "all_layouts_matched": true,
+  "all_retreat_targets_previously_visited_2_to_4_units": true,
+  "all_retreats_after_10_unguided_actions": true,
+  "moved_within_5_actions": 20,
+  "retreat_target_arrivals": 12,
+  "retreats_superseded_by_normal_route": 7,
+  "retreats_that_later_stalled": 1,
+  "query_cap": 64,
+  "expansion_cap": 256,
+  "settings_restored_verified": true,
+  "baseline_archives_and_initial_pilot_unchanged": true,
+  "per_suite": {
+    "large_open": {
+      "baseline_max_unguided_streak_actions": 640,
+      "after_max_unguided_streak_actions": 626,
+      "no_repeated_retreat_before_normal_route": true,
+      "retreats": 7
+    },
+    "medium_wide": {
+      "baseline_max_unguided_streak_actions": 535,
+      "after_max_unguided_streak_actions": 480,
+      "no_repeated_retreat_before_normal_route": true,
+      "retreats": 7
+    },
+    "corners": {
+      "baseline_max_unguided_streak_actions": 581,
+      "after_max_unguided_streak_actions": 564,
+      "no_repeated_retreat_before_normal_route": true,
+      "retreats": 6
+    }
+  }
+}

@@ -1,0 +1,263 @@
+{
+  "unguided_actions": 34826,
+  "total_actions": 37082,
+  "by_status": {
+    "planning": {
+      "actions": 1802,
+      "percent_of_unguided": 5.174295066904037
+    },
+    "blocked": {
+      "actions": 32051,
+      "percent_of_unguided": 92.03181531040028
+    },
+    "exploring": {
+      "actions": 973,
+      "percent_of_unguided": 2.793889622695687
+    }
+  },
+  "by_outcome": [
+    {
+      "status": "planning",
+      "completed": false,
+      "actions": 801
+    },
+    {
+      "status": "blocked",
+      "completed": false,
+      "actions": 32051
+    },
+    {
+      "status": "planning",
+      "completed": true,
+      "actions": 1001
+    },
+    {
+      "status": "exploring",
+      "completed": true,
+      "actions": 973
+    }
+  ],
+  "all_unguided_commands_zero": true,
+  "example_seed": 540000,
+  "example_actions": [
+    {
+      "seed": 540000,
+      "step": 19,
+      "waypoint_version": 3,
+      "position": {
+        "x": -3.744227647781372,
+        "y": 0.07999999076128006,
+        "z": 1.5158891677856445
+      },
+      "after": {
+        "x": -3.744227886199951,
+        "y": 0.07999999076128006,
+        "z": 1.8961373567581177
+      },
+      "waypoint": {
+        "x": -3.875,
+        "y": 0.07999993115663528,
+        "z": 2.375
+      },
+      "has_waypoint": true,
+      "status": "exploring",
+      "move_x": 0.32647615671157837,
+      "move_z": 1.0
+    },
+    {
+      "seed": 540000,
+      "step": 20,
+      "waypoint_version": 3,
+      "position": {
+        "x": -3.744227886199951,
+        "y": 0.07999999076128006,
+        "z": 1.8961373567581177
+      },
+      "after": {
+        "x": -3.744227886199951,
+        "y": 0.07999987155199051,
+        "z": 1.8961373567581177
+      },
+      "waypoint": {
+        "x": -3.875,
+        "y": 0.07999993115663528,
+        "z": 2.375
+      },
+      "has_waypoint": false,
+      "status": "planning",
+      "move_x": 0.0,
+      "move_z": 0.0
+    },
+    {
+      "seed": 540000,
+      "step": 21,
+      "waypoint_version": 3,
+      "position": {
+        "x": -3.744227886199951,
+        "y": 0.07999987155199051,
+        "z": 1.8961373567581177
+      },
+      "after": {
+        "x": -3.744227886199951,
+        "y": 0.07999987155199051,
+        "z": 1.8961373567581177
+      },
+      "waypoint": {
+        "x": -3.875,
+        "y": 0.07999993115663528,
+        "z": 2.375
+      },
+      "has_waypoint": false,
+      "status": "blocked",
+      "move_x": 0.0,
+      "move_z": 0.0
+    },
+    {
+      "seed": 540000,
+      "step": 600,
+      "waypoint_version": 3,
+      "position": {
+        "x": -3.744227886199951,
+        "y": 0.07999987155199051,
+        "z": 1.8961373567581177
+      },
+      "after": {
+        "x": -3.744227886199951,
+        "y": 0.07999987155199051,
+        "z": 1.8961373567581177
+      },
+      "waypoint": {
+        "x": -3.875,
+        "y": 0.07999993115663528,
+        "z": 2.375
+      },
+      "has_waypoint": false,
+      "status": "blocked",
+      "move_x": 0.0,
+      "move_z": 0.0
+    }
+  ],
+  "example_events": [
+    {
+      "seed": 540000,
+      "step": 3,
+      "version": 1,
+      "reason": "route_assigned",
+      "status": "exploring",
+      "position": {
+        "x": -3.875,
+        "y": 0.009999999776482582,
+        "z": -1.875
+      },
+      "waypoint": {
+        "x": -3.875,
+        "y": 0.009999999776482582,
+        "z": -0.625
+      }
+    },
+    {
+      "seed": 540000,
+      "step": 6,
+      "version": 1,
+      "reason": "waypoint_arrived",
+      "status": "exploring",
+      "position": {
+        "x": -3.7470736503601074,
+        "y": 0.07999999076128006,
+        "z": -0.743393063545227
+      },
+      "waypoint": {
+        "x": -3.875,
+        "y": 0.009999999776482582,
+        "z": -0.625
+      }
+    },
+    {
+      "seed": 540000,
+      "step": 9,
+      "version": 2,
+      "reason": "route_assigned",
+      "status": "exploring",
+      "position": {
+        "x": -3.7470736503601074,
+        "y": 0.07999993115663528,
+        "z": -0.743393063545227
+      },
+      "waypoint": {
+        "x": -3.875,
+        "y": 0.07999993115663528,
+        "z": 0.875
+      }
+    },
+    {
+      "seed": 540000,
+      "step": 13,
+      "version": 2,
+      "reason": "waypoint_arrived",
+      "status": "exploring",
+      "position": {
+        "x": -3.7442283630371094,
+        "y": 0.07999999076128006,
+        "z": 0.7713831067085266
+      },
+      "waypoint": {
+        "x": -3.875,
+        "y": 0.07999993115663528,
+        "z": 0.875
+      }
+    },
+    {
+      "seed": 540000,
+      "step": 16,
+      "version": 3,
+      "reason": "route_assigned",
+      "status": "exploring",
+      "position": {
+        "x": -3.7442283630371094,
+        "y": 0.07999993115663528,
+        "z": 0.7713831067085266
+      },
+      "waypoint": {
+        "x": -3.875,
+        "y": 0.07999993115663528,
+        "z": 2.375
+      }
+    },
+    {
+      "seed": 540000,
+      "step": 19,
+      "version": 3,
+      "reason": "waypoint_arrived",
+      "status": "exploring",
+      "position": {
+        "x": -3.744227886199951,
+        "y": 0.07999999076128006,
+        "z": 1.8961373567581177
+      },
+      "waypoint": {
+        "x": -3.875,
+        "y": 0.07999993115663528,
+        "z": 2.375
+      }
+    },
+    {
+      "seed": 540000,
+      "step": 20,
+      "version": 3,
+      "reason": "exploration_blocked",
+      "status": "blocked",
+      "position": {
+        "x": -3.744227886199951,
+        "y": 0.07999987155199051,
+        "z": 1.8961373567581177
+      },
+      "waypoint": {
+        "x": -3.875,
+        "y": 0.07999993115663528,
+        "z": 2.375
+      }
+    }
+  ],
+  "state_inference": "Empty Candidates() sets HasGoal=false and Status=blocked, finishes the search iterator. The unchanged-map guard then returns without selecting another goal. Recovery checks require an active waypoint or retained route, so the no-goal state bypasses them.",
+  "note": "The exploring-labelled unguided actions all occur in completed cases. The status string can persist while a retained search continues after waypoint arrival; search flags were not serialized in these action records."
+}

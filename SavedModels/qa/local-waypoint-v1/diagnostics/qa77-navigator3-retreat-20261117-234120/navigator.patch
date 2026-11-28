@@ -1,0 +1,61 @@
+--- QA-76
++++ QA-77
+@@ -6,6 +6,7 @@
+ public sealed class QaNavigator3 : IQaNavigator
+ {
+     public const int ExpansionBudget = 256, QueryBudget = 64;
++    private const int MissingWaypointRecoverySteps = 10;
+     private const float Step = 0.125f;
+     private ModelSensorPackage sensors;
+     private CharacterController actor;
+@@ -14,6 +15,7 @@
+     private int journal, queries, expansions, exitVersion, stalled, failures, routeIndex;
+     private int objectVersion;
+     private int assignmentCursor = -1;
++    private int unguidedSteps;
+     private float cachedRadius;
+     private float bestRemaining;
+     private bool recovering;
+@@ -79,6 +81,7 @@
+         bestRemaining = float.PositiveInfinity; PlanningMilliseconds = 0; lastFailedRevision = -1;
+         objectVersion = -1; cachedRadius = 0f;
+         assignmentCursor = -1;
++        unguidedSteps = 0;
+     }
+ 
+     public void Advance(ModelSensorPackage perception, CharacterController character, bool actionCompleted)
+@@ -143,6 +146,19 @@
+         Vector3 position = body.Position;
+         if (safePositions.Count == 0 || Distance(position, safePositions[safePositions.Count - 1]) >= 1f)
+             safePositions.Add(position);
++        if (HasWaypoint) unguidedSteps = 0;
++        else if (completed && ++unguidedSteps >= MissingWaypointRecoverySteps)
++        {
++            unguidedSteps = 0;
++            // Reserve this update's clearance budget before a pending search can consume it.
++            if (TryBacktrack(2f, 4f))
++            {
++                search?.Dispose(); search = null;
++                lastFailedRevision = -1; RecoveryAttempts++;
++                DiagnosticEvent?.Invoke("no_waypoint_recovery");
++                return;
++            }
++        }
+         if (sensors.Memory.ExitVersion != exitVersion)
+         {
+             exitVersion = sensors.Memory.ExitVersion;
+@@ -452,12 +468,12 @@
+         return length;
+     }
+ 
+-    private bool TryBacktrack()
++    private bool TryBacktrack(float minimumDistance = 0.75f, float maximumDistance = 2f)
+     {
+         for (int i = safePositions.Count - 1; i >= 0; i--)
+         {
+             float distance = Distance(body.Position, safePositions[i]);
+-            if (distance < 0.75f || distance > 2f) continue;
++            if (distance < minimumDistance || distance > maximumDistance) continue;
+             if (Segment(body.Position, safePositions[i]) != 1) continue;
+             Waypoint = safePositions[i]; HasWaypoint = recovering = true; WaypointVersion++;
+             bestRemaining = distance; Status = "recovering";

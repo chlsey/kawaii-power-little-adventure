@@ -1,0 +1,11 @@
+{
+  "status": "passed",
+  "new_episodes": 0,
+  "original_archive_files_unchanged": 140,
+  "consumed_inputs_verified": 10,
+  "frozen_runtime_source_and_checkpoint_unchanged": true,
+  "scored_trace_actions": 146519,
+  "all_gap_counts_and_wall_band_totals_matched": true,
+  "example_boundaries_verified": 3,
+  "links_verified": true
+}

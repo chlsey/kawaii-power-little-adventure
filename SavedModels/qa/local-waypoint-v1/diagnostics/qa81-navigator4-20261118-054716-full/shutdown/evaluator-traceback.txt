@@ -1,0 +1,19 @@
+Traceback (most recent call last):
+  File "C:\Users\chenk\Documents\GitHub\kevin-ai-repo-csc495\source-code\kawaii-power-little-adventure\Training\evaluate_navigator4.py", line 173, in <module>
+    run(parser.parse_args().mode)
+    ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\chenk\Documents\GitHub\kevin-ai-repo-csc495\source-code\kawaii-power-little-adventure\Training\evaluate_navigator4.py", line 130, in run
+    rows, _ = rooms_phase(directory, archive, suite, suite, group, model, navigator4=True)
+              ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\chenk\Documents\GitHub\kevin-ai-repo-csc495\source-code\kawaii-power-little-adventure\Training\evaluate_navigator3_room_scale.py", line 98, in phase
+    environment.close(); environment=None; finish(output,process)
+                                           ~~~~~~^^^^^^^^^^^^^^^^
+  File "C:\Users\chenk\Documents\GitHub\kevin-ai-repo-csc495\source-code\kawaii-power-little-adventure\Training\run_waypoint_chain.py", line 107, in finish
+    process.wait(timeout=45)
+    ~~~~~~~~~~~~^^^^^^^^^^^^
+  File "C:\Python313\Lib\subprocess.py", line 1277, in wait
+    return self._wait(timeout=timeout)
+           ~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "C:\Python313\Lib\subprocess.py", line 1606, in _wait
+    raise TimeoutExpired(self.args, timeout)
+subprocess.TimeoutExpired: Command '['C:\\Program Files\\Unity\\Hub\\Editor\\6000.3.2f1\\Editor\\Unity.exe', '-batchmode', '-nographics', '-projectPath', 'C:\\Users\\chenk\\Documents\\GitHub\\kevin-ai-repo-csc495\\source-code\\kawaii-power-little-adventure', '-executeMethod', 'QaCornerNavigationSession.Run', '-trainingRunDirectory', 'C:\\Users\\chenk\\Documents\\GitHub\\kevin-ai-repo-csc495\\source-code\\kawaii-power-little-adventure\\Logs\\qa81-navigator4-20261118-054716-full\\large_open', '-logFile', 'C:\\Users\\chenk\\Documents\\GitHub\\kevin-ai-repo-csc495\\source-code\\kawaii-power-little-adventure\\Logs\\qa81-navigator4-20261118-054716-full\\large_open\\unity.log']' timed out after 45 seconds

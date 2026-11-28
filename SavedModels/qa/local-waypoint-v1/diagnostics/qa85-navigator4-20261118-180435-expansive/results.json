@@ -1,0 +1,645 @@
+{
+  "total": {
+    "episodes": 100,
+    "exits_reached": 78,
+    "success_rate": 0.78,
+    "timeouts": 22,
+    "successful_seconds_mean": 78.11795017046806,
+    "all_attempt_seconds_mean": 100.53200113296509,
+    "failures_by_final_phase": {
+      "room_1": 1,
+      "corridor": 12,
+      "room_2": 4,
+      "room_4": 3,
+      "room_3": 1,
+      "exit_room": 1
+    },
+    "failures_entering_exit_room": 12,
+    "waypoint_arrivals": 16242,
+    "assignments": 7326,
+    "replans": 1862,
+    "actions": 100532,
+    "low_movement_actions": 2874,
+    "no_waypoint_actions": 2591,
+    "away_or_perpendicular_actions": 840,
+    "exit_discoveries": 78,
+    "completion_after_discovery": 1.0,
+    "assignments_per_100_guided_actions": 7.480013477501761,
+    "interrupted_waypoints": 1933,
+    "interruption_percent": 26.385476385476384,
+    "no_waypoint_percent": 2.577288823459197,
+    "actual_waypoint_arrivals": 5299,
+    "stuck_windows": 87,
+    "recovery_attempts": 933,
+    "planning_mean_ms": 0.21096950423745672,
+    "planning_p95_ms": 1.0399799999999988,
+    "max_expansions": 256,
+    "max_queries": 63,
+    "final_status": {
+      "exit": 78,
+      "exploring": 13,
+      "frontier_route": 6,
+      "recovering": 3
+    }
+  },
+  "by_room_count": {
+    "2": {
+      "episodes": 20,
+      "exits_reached": 19,
+      "success_rate": 0.95,
+      "timeouts": 1,
+      "successful_seconds_mean": 48.52631629140753,
+      "all_attempt_seconds_mean": 55.10000047683716,
+      "failures_by_final_phase": {
+        "corridor": 1
+      },
+      "failures_entering_exit_room": 1,
+      "waypoint_arrivals": 1928,
+      "assignments": 1086,
+      "replans": 372,
+      "actions": 11020,
+      "low_movement_actions": 415,
+      "no_waypoint_actions": 396,
+      "away_or_perpendicular_actions": 52,
+      "exit_discoveries": 19,
+      "completion_after_discovery": 1.0,
+      "assignments_per_100_guided_actions": 10.222138554216867,
+      "interrupted_waypoints": 386,
+      "interruption_percent": 35.54327808471455,
+      "no_waypoint_percent": 3.5934664246823957,
+      "actual_waypoint_arrivals": 680,
+      "stuck_windows": 18,
+      "recovery_attempts": 211,
+      "planning_mean_ms": 0.256278166969147,
+      "planning_p95_ms": 1.7109699999999977,
+      "max_expansions": 256,
+      "max_queries": 63,
+      "final_status": {
+        "exit": 19,
+        "exploring": 1
+      },
+      "exits_by_60s": 12,
+      "exits_by_120s": 19
+    },
+    "3": {
+      "episodes": 20,
+      "exits_reached": 17,
+      "success_rate": 0.85,
+      "timeouts": 3,
+      "successful_seconds_mean": 54.67647215899299,
+      "all_attempt_seconds_mean": 73.47500133514404,
+      "failures_by_final_phase": {
+        "room_1": 1,
+        "corridor": 2
+      },
+      "failures_entering_exit_room": 3,
+      "waypoint_arrivals": 2235,
+      "assignments": 1034,
+      "replans": 248,
+      "actions": 14695,
+      "low_movement_actions": 1043,
+      "no_waypoint_actions": 1015,
+      "away_or_perpendicular_actions": 86,
+      "exit_discoveries": 17,
+      "completion_after_discovery": 1.0,
+      "assignments_per_100_guided_actions": 7.558479532163743,
+      "interrupted_waypoints": 264,
+      "interruption_percent": 25.53191489361702,
+      "no_waypoint_percent": 6.907111262334127,
+      "actual_waypoint_arrivals": 752,
+      "stuck_windows": 37,
+      "recovery_attempts": 159,
+      "planning_mean_ms": 0.2974295746852671,
+      "planning_p95_ms": 1.72636,
+      "max_expansions": 256,
+      "max_queries": 63,
+      "final_status": {
+        "exit": 17,
+        "exploring": 1,
+        "frontier_route": 2
+      },
+      "exits_by_60s": 14,
+      "exits_by_120s": 15
+    },
+    "4": {
+      "episodes": 20,
+      "exits_reached": 18,
+      "success_rate": 0.9,
+      "timeouts": 2,
+      "successful_seconds_mean": 91.23889075385199,
+      "all_attempt_seconds_mean": 100.1150016784668,
+      "failures_by_final_phase": {
+        "corridor": 1,
+        "room_2": 1
+      },
+      "failures_entering_exit_room": 1,
+      "waypoint_arrivals": 3485,
+      "assignments": 1590,
+      "replans": 499,
+      "actions": 20023,
+      "low_movement_actions": 116,
+      "no_waypoint_actions": 29,
+      "away_or_perpendicular_actions": 366,
+      "exit_discoveries": 18,
+      "completion_after_discovery": 1.0,
+      "assignments_per_100_guided_actions": 7.952385715714715,
+      "interrupted_waypoints": 516,
+      "interruption_percent": 32.45283018867924,
+      "no_waypoint_percent": 0.14483344154222644,
+      "actual_waypoint_arrivals": 1054,
+      "stuck_windows": 11,
+      "recovery_attempts": 252,
+      "planning_mean_ms": 0.17224269090545874,
+      "planning_p95_ms": 0.7825699999999993,
+      "max_expansions": 256,
+      "max_queries": 63,
+      "final_status": {
+        "exit": 18,
+        "recovering": 1,
+        "exploring": 1
+      },
+      "exits_by_60s": 5,
+      "exits_by_120s": 13
+    },
+    "5": {
+      "episodes": 20,
+      "exits_reached": 12,
+      "success_rate": 0.6,
+      "timeouts": 8,
+      "successful_seconds_mean": 99.89166800181071,
+      "all_attempt_seconds_mean": 131.93500080108643,
+      "failures_by_final_phase": {
+        "corridor": 4,
+        "room_2": 2,
+        "room_3": 1,
+        "exit_room": 1
+      },
+      "failures_entering_exit_room": 3,
+      "waypoint_arrivals": 4284,
+      "assignments": 1753,
+      "replans": 357,
+      "actions": 26387,
+      "low_movement_actions": 741,
+      "no_waypoint_actions": 672,
+      "away_or_perpendicular_actions": 173,
+      "exit_discoveries": 12,
+      "completion_after_discovery": 1.0,
+      "assignments_per_100_guided_actions": 6.817032860198328,
+      "interrupted_waypoints": 369,
+      "interruption_percent": 21.04962920707359,
+      "no_waypoint_percent": 2.546708606510782,
+      "actual_waypoint_arrivals": 1365,
+      "stuck_windows": 13,
+      "recovery_attempts": 160,
+      "planning_mean_ms": 0.2048505627771251,
+      "planning_p95_ms": 0.9474699999999997,
+      "max_expansions": 256,
+      "max_queries": 63,
+      "final_status": {
+        "exit": 12,
+        "exploring": 6,
+        "frontier_route": 1,
+        "recovering": 1
+      },
+      "exits_by_60s": 1,
+      "exits_by_120s": 10
+    },
+    "6": {
+      "episodes": 20,
+      "exits_reached": 12,
+      "success_rate": 0.6,
+      "timeouts": 8,
+      "successful_seconds_mean": 116.72500228881836,
+      "all_attempt_seconds_mean": 142.035001373291,
+      "failures_by_final_phase": {
+        "corridor": 4,
+        "room_4": 3,
+        "room_2": 1
+      },
+      "failures_entering_exit_room": 4,
+      "waypoint_arrivals": 4310,
+      "assignments": 1863,
+      "replans": 386,
+      "actions": 28407,
+      "low_movement_actions": 559,
+      "no_waypoint_actions": 479,
+      "away_or_perpendicular_actions": 163,
+      "exit_discoveries": 12,
+      "completion_after_discovery": 1.0,
+      "assignments_per_100_guided_actions": 6.670724720710398,
+      "interrupted_waypoints": 398,
+      "interruption_percent": 21.36339237788513,
+      "no_waypoint_percent": 1.6862041046221001,
+      "actual_waypoint_arrivals": 1448,
+      "stuck_windows": 8,
+      "recovery_attempts": 151,
+      "planning_mean_ms": 0.1816476924701658,
+      "planning_p95_ms": 0.8792399999999994,
+      "max_expansions": 256,
+      "max_queries": 63,
+      "final_status": {
+        "exit": 12,
+        "exploring": 4,
+        "frontier_route": 3,
+        "recovering": 1
+      },
+      "exits_by_60s": 0,
+      "exits_by_120s": 8
+    }
+  },
+  "guidance": {
+    "actions": 100532,
+    "missing": 2591,
+    "longest_actions": 56,
+    "missing_by_status": {
+      "frontier_route": 2591
+    },
+    "missing_by_search_phase": {
+      "frontier_route": 2591
+    }
+  },
+  "verified_layouts": 100,
+  "connector_centerline_length_range": [
+    20,
+    136
+  ],
+  "shortest_path_cells_range": [
+    54,
+    350
+  ],
+  "wall_islands": 400,
+  "alternate_routes": 100,
+  "timeouts": [
+    {
+      "seed": 766006,
+      "room_count": 3,
+      "room_types": [
+        "regular",
+        "sharp_corners",
+        "sharp_corners"
+      ],
+      "exit_discovered": false,
+      "entered_exit_room": true,
+      "final_phase": "room_1",
+      "final_exit_distance": 56.24504089355469,
+      "no_waypoint_actions": 135,
+      "navigation_status": "exploring"
+    },
+    {
+      "seed": 766009,
+      "room_count": 6,
+      "room_types": [
+        "winding",
+        "winding",
+        "sharp_corners",
+        "L_shape",
+        "L_shape",
+        "winding"
+      ],
+      "exit_discovered": false,
+      "entered_exit_room": false,
+      "final_phase": "corridor",
+      "final_exit_distance": 28.114580154418945,
+      "no_waypoint_actions": 0,
+      "navigation_status": "exploring"
+    },
+    {
+      "seed": 766014,
+      "room_count": 6,
+      "room_types": [
+        "sharp_corners",
+        "middle_walls",
+        "sharp_corners",
+        "regular",
+        "middle_walls",
+        "winding"
+      ],
+      "exit_discovered": false,
+      "entered_exit_room": true,
+      "final_phase": "corridor",
+      "final_exit_distance": 59.376792907714844,
+      "no_waypoint_actions": 0,
+      "navigation_status": "exploring"
+    },
+    {
+      "seed": 766023,
+      "room_count": 5,
+      "room_types": [
+        "winding",
+        "winding",
+        "middle_walls",
+        "middle_walls",
+        "sharp_corners"
+      ],
+      "exit_discovered": false,
+      "entered_exit_room": false,
+      "final_phase": "corridor",
+      "final_exit_distance": 78.9882583618164,
+      "no_waypoint_actions": 34,
+      "navigation_status": "exploring"
+    },
+    {
+      "seed": 766028,
+      "room_count": 5,
+      "room_types": [
+        "middle_walls",
+        "L_shape",
+        "middle_walls",
+        "sharp_corners",
+        "middle_walls"
+      ],
+      "exit_discovered": false,
+      "entered_exit_room": false,
+      "final_phase": "room_2",
+      "final_exit_distance": 98.77466583251953,
+      "no_waypoint_actions": 1,
+      "navigation_status": "exploring"
+    },
+    {
+      "seed": 766029,
+      "room_count": 6,
+      "room_types": [
+        "sharp_corners",
+        "sharp_corners",
+        "winding",
+        "middle_walls",
+        "L_shape",
+        "L_shape"
+      ],
+      "exit_discovered": false,
+      "entered_exit_room": true,
+      "final_phase": "room_4",
+      "final_exit_distance": 44.25048828125,
+      "no_waypoint_actions": 25,
+      "navigation_status": "frontier_route"
+    },
+    {
+      "seed": 766033,
+      "room_count": 5,
+      "room_types": [
+        "L_shape",
+        "regular",
+        "middle_walls",
+        "winding",
+        "middle_walls"
+      ],
+      "exit_discovered": false,
+      "entered_exit_room": false,
+      "final_phase": "room_2",
+      "final_exit_distance": 93.85784149169922,
+      "no_waypoint_actions": 244,
+      "navigation_status": "frontier_route"
+    },
+    {
+      "seed": 766037,
+      "room_count": 4,
+      "room_types": [
+        "regular",
+        "middle_walls",
+        "middle_walls",
+        "L_shape"
+      ],
+      "exit_discovered": false,
+      "entered_exit_room": false,
+      "final_phase": "corridor",
+      "final_exit_distance": 75.41383361816406,
+      "no_waypoint_actions": 0,
+      "navigation_status": "recovering"
+    },
+    {
+      "seed": 766039,
+      "room_count": 6,
+      "room_types": [
+        "winding",
+        "winding",
+        "winding",
+        "sharp_corners",
+        "L_shape",
+        "winding"
+      ],
+      "exit_discovered": false,
+      "entered_exit_room": false,
+      "final_phase": "corridor",
+      "final_exit_distance": 155.58177185058594,
+      "no_waypoint_actions": 185,
+      "navigation_status": "frontier_route"
+    },
+    {
+      "seed": 766043,
+      "room_count": 5,
+      "room_types": [
+        "middle_walls",
+        "middle_walls",
+        "L_shape",
+        "winding",
+        "regular"
+      ],
+      "exit_discovered": false,
+      "entered_exit_room": false,
+      "final_phase": "corridor",
+      "final_exit_distance": 63.36505126953125,
+      "no_waypoint_actions": 101,
+      "navigation_status": "exploring"
+    },
+    {
+      "seed": 766044,
+      "room_count": 6,
+      "room_types": [
+        "sharp_corners",
+        "sharp_corners",
+        "regular",
+        "middle_walls",
+        "middle_walls",
+        "winding"
+      ],
+      "exit_discovered": false,
+      "entered_exit_room": true,
+      "final_phase": "room_4",
+      "final_exit_distance": 53.486045837402344,
+      "no_waypoint_actions": 0,
+      "navigation_status": "recovering"
+    },
+    {
+      "seed": 766048,
+      "room_count": 5,
+      "room_types": [
+        "L_shape",
+        "winding",
+        "L_shape",
+        "L_shape",
+        "middle_walls"
+      ],
+      "exit_discovered": false,
+      "entered_exit_room": true,
+      "final_phase": "room_3",
+      "final_exit_distance": 45.683502197265625,
+      "no_waypoint_actions": 41,
+      "navigation_status": "recovering"
+    },
+    {
+      "seed": 766059,
+      "room_count": 6,
+      "room_types": [
+        "sharp_corners",
+        "L_shape",
+        "sharp_corners",
+        "regular",
+        "sharp_corners",
+        "L_shape"
+      ],
+      "exit_discovered": false,
+      "entered_exit_room": false,
+      "final_phase": "room_4",
+      "final_exit_distance": 54.563743591308594,
+      "no_waypoint_actions": 5,
+      "navigation_status": "exploring"
+    },
+    {
+      "seed": 766066,
+      "room_count": 3,
+      "room_types": [
+        "regular",
+        "regular",
+        "winding"
+      ],
+      "exit_discovered": false,
+      "entered_exit_room": true,
+      "final_phase": "corridor",
+      "final_exit_distance": 67.86064147949219,
+      "no_waypoint_actions": 312,
+      "navigation_status": "frontier_route"
+    },
+    {
+      "seed": 766068,
+      "room_count": 5,
+      "room_types": [
+        "winding",
+        "L_shape",
+        "winding",
+        "middle_walls",
+        "L_shape"
+      ],
+      "exit_discovered": false,
+      "entered_exit_room": true,
+      "final_phase": "corridor",
+      "final_exit_distance": 25.609296798706055,
+      "no_waypoint_actions": 39,
+      "navigation_status": "exploring"
+    },
+    {
+      "seed": 766077,
+      "room_count": 4,
+      "room_types": [
+        "L_shape",
+        "middle_walls",
+        "regular",
+        "sharp_corners"
+      ],
+      "exit_discovered": false,
+      "entered_exit_room": true,
+      "final_phase": "room_2",
+      "final_exit_distance": 36.607486724853516,
+      "no_waypoint_actions": 0,
+      "navigation_status": "exploring"
+    },
+    {
+      "seed": 766078,
+      "room_count": 5,
+      "room_types": [
+        "L_shape",
+        "middle_walls",
+        "sharp_corners",
+        "L_shape",
+        "sharp_corners"
+      ],
+      "exit_discovered": false,
+      "entered_exit_room": true,
+      "final_phase": "exit_room",
+      "final_exit_distance": 10.76326847076416,
+      "no_waypoint_actions": 0,
+      "navigation_status": "exploring"
+    },
+    {
+      "seed": 766084,
+      "room_count": 6,
+      "room_types": [
+        "winding",
+        "L_shape",
+        "sharp_corners",
+        "sharp_corners",
+        "sharp_corners",
+        "winding"
+      ],
+      "exit_discovered": false,
+      "entered_exit_room": true,
+      "final_phase": "corridor",
+      "final_exit_distance": 167.42405700683594,
+      "no_waypoint_actions": 70,
+      "navigation_status": "exploring"
+    },
+    {
+      "seed": 766088,
+      "room_count": 5,
+      "room_types": [
+        "middle_walls",
+        "regular",
+        "L_shape",
+        "sharp_corners",
+        "L_shape"
+      ],
+      "exit_discovered": false,
+      "entered_exit_room": false,
+      "final_phase": "corridor",
+      "final_exit_distance": 94.2667236328125,
+      "no_waypoint_actions": 152,
+      "navigation_status": "exploring"
+    },
+    {
+      "seed": 766089,
+      "room_count": 6,
+      "room_types": [
+        "sharp_corners",
+        "regular",
+        "sharp_corners",
+        "middle_walls",
+        "regular",
+        "sharp_corners"
+      ],
+      "exit_discovered": false,
+      "entered_exit_room": false,
+      "final_phase": "room_2",
+      "final_exit_distance": 137.64410400390625,
+      "no_waypoint_actions": 181,
+      "navigation_status": "frontier_route"
+    },
+    {
+      "seed": 766095,
+      "room_count": 2,
+      "room_types": [
+        "regular",
+        "sharp_corners"
+      ],
+      "exit_discovered": false,
+      "entered_exit_room": true,
+      "final_phase": "corridor",
+      "final_exit_distance": 37.42369079589844,
+      "no_waypoint_actions": 392,
+      "navigation_status": "exploring"
+    },
+    {
+      "seed": 766096,
+      "room_count": 3,
+      "room_types": [
+        "regular",
+        "L_shape",
+        "sharp_corners"
+      ],
+      "exit_discovered": false,
+      "entered_exit_room": true,
+      "final_phase": "corridor",
+      "final_exit_distance": 49.09284210205078,
+      "no_waypoint_actions": 568,
+      "navigation_status": "frontier_route"
+    }
+  ]
+}
