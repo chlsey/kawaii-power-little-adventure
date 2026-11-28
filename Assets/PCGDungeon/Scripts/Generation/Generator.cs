@@ -376,6 +376,7 @@ public class Generator : MonoBehaviour
         {
             TreasureRoomCount = treasureRoomCount,
             MinTreasureSeparation = minTreasureSeparation,
+            PuzzleRoomCount = puzzleRoomCount,
         });
 
         BuildTiles(predungeon);
