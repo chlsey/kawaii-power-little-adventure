@@ -506,6 +506,22 @@ MonoBehaviour:
     MinRoomHeight: 0
     MaxRoomHeight: 0
     PowerupsPerRoom: 2
+    Cathedral:
+      GridWidth: 50
+      GridHeight: 50
+      SpineAxis: 0
+      SpineRoomSize: 10
+      SpineCorridorLength: 16
+      SpineCorridorWidth: 6
+      BudSizes: 020000000400000006000000
+      ColumnInset: 3
+      ColonnadeSpacing: 2
+      ColonnadeInset: 1
+      DoorwayWidth: 1
+      AxisSwitchChance: 0.25
+      TreasureRoomChance: 0.2
+      MinWalkableTiles: 500
+      MaxAttempts: 100
     Seed: 0
 --- !u!114 &2013417432
 MonoBehaviour:

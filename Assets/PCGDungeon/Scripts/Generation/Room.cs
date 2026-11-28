@@ -9,7 +9,10 @@ public enum RoomType
     Normal,
     Spawn,
     Boss,
-    Puzzle
+    Puzzle,
+    Treasure,
+    // Holds the key that opens the exit room.
+    Key
 }
 
 public class Room : MonoBehaviour

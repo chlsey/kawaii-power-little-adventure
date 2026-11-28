@@ -67,6 +67,10 @@ public class Generator : MonoBehaviour
     private List<ObjectList> puzzles;
     private List<Room> puzzleRooms = new List<Room>();
 
+    private List<RoomTemplate> treasureRooms;
+    private int treasureRoomCount;
+    private int minTreasureSeparation;
+
     private GameObject boss;
     private GameObject player;
     private GameObject[,] area;
@@ -265,6 +269,10 @@ public class Generator : MonoBehaviour
         puzzleRoomCount = settings.puzzleRoomCount;
         puzzles = settings.puzzles;
 
+        treasureRooms = settings.treasureRooms ?? new List<RoomTemplate>();
+        treasureRoomCount = settings.treasureRoomCount;
+        minTreasureSeparation = settings.minTreasureSeparation;
+
         enemies = settings.enemies;
         if (!CheckListObject(Enemies))
             Debug.Log("Enemies are null or nonexistent.");
@@ -364,6 +372,12 @@ public class Generator : MonoBehaviour
             return false;
         }
 
+        RoomRoleAssigner.Assign(predungeon, new RoomRoleParameters
+        {
+            TreasureRoomCount = treasureRoomCount,
+            MinTreasureSeparation = minTreasureSeparation,
+        });
+
         BuildTiles(predungeon);
 
         GenerateWalls();
@@ -372,7 +386,7 @@ public class Generator : MonoBehaviour
 
         GenerateDoors();
 
-        AssignRoomTypes();
+        AssignRoomTypes(predungeon);
         
         GenerateContent();
 
@@ -411,7 +425,7 @@ public class Generator : MonoBehaviour
                     AdjacentRoomsToConnect = amountOfAdjacentRoomsToConnect,
                 };
             case DungeonType.Cathedral:
-                return new CathedralGenerator(cathedralParameters);
+                return new CathedralGenerator(cathedralParameters, treasureRooms.Select(template => template.size).ToList(), treasureRoomCount);
             default:
                 throw new System.NotSupportedException($"No predungeon generator for dungeon type {dungeonType}.");
         }
@@ -486,35 +500,19 @@ public class Generator : MonoBehaviour
         area[x, y].name = "Floor" + " (" + x + ", " + y + ")";
     }
 
-    // Marks spawn and boss rooms, then picks puzzleRoomCount of the rest as
-    // puzzle rooms. Random is only consumed when puzzle rooms are requested, so
-    // existing seeds generate the same dungeon as before.
-    private void AssignRoomTypes()
+    // Copies the roles RoomRoleAssigner chose onto the built rooms, which share the
+    // predungeon's room order.
+    private void AssignRoomTypes(Predungeon predungeon)
     {
-        List<Room> candidates = new List<Room>();
-        foreach (Room room in parentRooms)
+        for (int i = 0; i < parentRooms.Length; i++)
         {
-            if (room == null)
+            if (parentRooms[i] == null)
                 continue;
 
-            room.Type = room == playerSpawnRoom ? RoomType.Spawn
-                : room == bossSpawnRoom ? RoomType.Boss
-                : RoomType.Normal;
-
-            if (room.Type == RoomType.Normal)
-                candidates.Add(room);
+            parentRooms[i].Type = predungeon.Rooms[i].Role;
+            if (parentRooms[i].Type == RoomType.Puzzle)
+                puzzleRooms.Add(parentRooms[i]);
         }
-
-        for (int i = 0; i < puzzleRoomCount && candidates.Count > 0; i++)
-        {
-            int pick = Random.Range(0, candidates.Count);
-            candidates[pick].Type = RoomType.Puzzle;
-            puzzleRooms.Add(candidates[pick]);
-            candidates.RemoveAt(pick);
-        }
-
-        if (puzzleRooms.Count < puzzleRoomCount)
-            Debug.LogWarning($"Only {puzzleRooms.Count} rooms were available for {puzzleRoomCount} puzzle rooms.");
     }
 
     private void SpawnPuzzles()
@@ -621,33 +619,8 @@ public class Generator : MonoBehaviour
 
     private void SpawnPowerupPlaceholder(Room room)
     {
-        ItemDefinition item = RollLoot();
-        GameObject prefab = item != null && item.PickupPrefab != null ? item.PickupPrefab : lootPickup;
-        Vector3 floor = GetRandomFloorPositionInRoom(room);
-
-        GameObject powerup;
-        if (prefab != null)
-        {
-            // Like other generated objects, the prefab's own Y is its height above the floor.
-            powerup = Instantiate(prefab, floor + Vector3.up * prefab.transform.position.y, Quaternion.identity, room.transform);
-        }
-        else
-        {
-            powerup = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            powerup.transform.SetParent(room.transform);
-            // Sized/positioned to straddle QaPlayerController's ray sensor height (0.6);
-            // the previous 0.4-scale cube at y=0.3 topped out at y=0.5, just under the
-            // rays, so it was invisible to Sense() no matter how close the player got.
-            powerup.transform.localScale = Vector3.one * 0.6f;
-            powerup.transform.position = floor + Vector3.up * 0.5f;
-            powerup.GetComponent<Renderer>().material.color = item != null ? item.PickupColor : Color.green;
-        }
-
-        powerup.name = item != null ? item.DisplayName : "QaPowerup (Placeholder)";
-        QaLootPickup pickup = powerup.GetComponent<QaLootPickup>();
-        if (pickup == null)
-            pickup = powerup.AddComponent<QaLootPickup>();
-        pickup.Item = item;
+        // ItemDefinition item = RollLoot();
+        // QaLootPickup.Spawn(item, lootPickup, GetRandomFloorPositionInRoom(room), room.transform);
     }
 
     // Weighted pick from the loot table; null (a plain QA powerup) when the table is empty.

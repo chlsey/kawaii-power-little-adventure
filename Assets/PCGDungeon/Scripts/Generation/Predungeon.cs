@@ -15,6 +15,14 @@ public class PreRoom
     public RectInt Rect;
     // Spine rooms are the large open rooms a cathedral is built around.
     public bool IsSpine;
+    // Set by RoomRoleAssigner once the layout is final.
+    public RoomType Role = RoomType.Normal;
+    // Index into the treasure room templates when the room was carved to one's
+    // fixed shape, else -1. Only these rooms can become treasure rooms.
+    public int TreasureTemplate = -1;
+    // Points out of the room through its doorway, toward the room it budded from,
+    // so stage two can turn a template to face it. Zero for rooms that did not bud.
+    public Vector2Int EntrySide;
 
     // The tiles corridors start and end on: one tile for an odd tile count and two
     // for an even one, as close to the centre as the grid allows.
@@ -90,11 +98,19 @@ public class Predungeon
     public readonly List<PreCorridor> Corridors = new List<PreCorridor>();
     public readonly List<PreFeature> Features = new List<PreFeature>();
 
+    // Doorway tiles a locked exit room needs doors on, set by RoomRoleAssigner when
+    // the exit needs a key. Empty when it does not.
+    public readonly List<Vector2Int> ExitEntrances = new List<Vector2Int>();
+
     public int BossRoom = -1;
     // The room farthest from the boss room, or -1 when there is only one room.
     public int SpawnRoom = -1;
 
     private readonly PreTile[,] tiles;
+
+    // The rooms each room can walk to directly, built by LinkRooms: floor joins
+    // them without passing through a third room.
+    public List<int>[] RoomLinks { get; private set; }
 
     public Predungeon(int width, int height)
     {
@@ -197,5 +213,128 @@ public class Predungeon
         }
 
         return seen;
+    }
+
+    // Floods out of each room through non-room floor (corridors and doorways) and
+    // links it to every room the flood touches. Rooms that share an edge, like the
+    // cathedral spine, link directly. Call once the layout is final.
+    public void LinkRooms()
+    {
+        int[,] owner = new int[Width, Height];
+        for (int x = 0; x < Width; x++)
+        {
+            for (int y = 0; y < Height; y++)
+                owner[x, y] = -1;
+        }
+
+        for (int room = 0; room < Rooms.Count; room++)
+        {
+            foreach (Vector2Int cell in Rooms[room].Rect.allPositionsWithin)
+                owner[cell.x, cell.y] = room;
+        }
+
+        RoomLinks = new List<int>[Rooms.Count];
+        for (int room = 0; room < Rooms.Count; room++)
+        {
+            RoomLinks[room] = new List<int>();
+            bool[,] seen = new bool[Width, Height];
+            Stack<Vector2Int> open = new Stack<Vector2Int>();
+
+            foreach (Vector2Int cell in Rooms[room].Rect.allPositionsWithin)
+            {
+                seen[cell.x, cell.y] = true;
+                open.Push(cell);
+            }
+
+            while (open.Count > 0)
+            {
+                Vector2Int cell = open.Pop();
+                foreach (Vector2Int step in Steps)
+                {
+                    Vector2Int next = cell + step;
+                    if (!IsFloor(next) || seen[next.x, next.y])
+                        continue;
+
+                    seen[next.x, next.y] = true;
+                    int other = owner[next.x, next.y];
+                    if (other < 0)
+                        open.Push(next);
+                    else if (!RoomLinks[room].Contains(other))
+                        RoomLinks[room].Add(other);
+                }
+            }
+        }
+    }
+
+    // The floor tiles just outside room that can be reached from start without walking
+    // through room: every way in from the rest of the level. Ways in from rooms only
+    // reachable through room itself are left out, since they sit behind the same door.
+    public List<Vector2Int> OuterEntrances(int room, int start)
+    {
+        RectInt rect = Rooms[room].Rect;
+        bool[,] seen = new bool[Width, Height];
+        Stack<Vector2Int> open = new Stack<Vector2Int>();
+        Vector2Int origin = Rooms[start].MidPoints[0];
+        seen[origin.x, origin.y] = true;
+        open.Push(origin);
+
+        List<Vector2Int> entrances = new List<Vector2Int>();
+        while (open.Count > 0)
+        {
+            Vector2Int cell = open.Pop();
+            bool touchesRoom = false;
+
+            foreach (Vector2Int step in Steps)
+            {
+                Vector2Int next = cell + step;
+                if (rect.Contains(next))
+                {
+                    touchesRoom = true;
+                    continue;
+                }
+
+                if (IsFloor(next) && !seen[next.x, next.y])
+                {
+                    seen[next.x, next.y] = true;
+                    open.Push(next);
+                }
+            }
+
+            if (touchesRoom)
+                entrances.Add(cell);
+        }
+
+        return entrances;
+    }
+
+    // How many rooms away each room is from start along RoomLinks, or -1 if it cannot
+    // be reached. Paths may not pass through blocked, e.g. a room behind a locked door.
+    public int[] RoomHops(int start, int blocked = -1)
+    {
+        if (RoomLinks == null)
+            LinkRooms();
+
+        int[] hops = new int[Rooms.Count];
+        for (int i = 0; i < hops.Length; i++)
+            hops[i] = -1;
+
+        Queue<int> open = new Queue<int>();
+        hops[start] = 0;
+        open.Enqueue(start);
+
+        while (open.Count > 0)
+        {
+            int room = open.Dequeue();
+            foreach (int next in RoomLinks[room])
+            {
+                if (hops[next] >= 0 || next == blocked)
+                    continue;
+
+                hops[next] = hops[room] + 1;
+                open.Enqueue(next);
+            }
+        }
+
+        return hops;
     }
 }

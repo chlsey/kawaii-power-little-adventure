@@ -19,12 +19,13 @@ MonoBehaviour:
     SpineRoomSize: 10
     SpineCorridorLength: 16
     SpineCorridorWidth: 6
-    BudSizes: 020000000400000006000000
+    BudSizes: 040000000600000008000000
     ColumnInset: 3
     ColonnadeSpacing: 2
     ColonnadeInset: 1
     DoorwayWidth: 1
     AxisSwitchChance: 0.25
+    TreasureRoomChance: 0.2
     MinWalkableTiles: 500
     MaxAttempts: 100
   columnPrefab: {fileID: 593935053673995586, guid: 35902513aa1e044f9b2833b2d47a5253, type: 3}

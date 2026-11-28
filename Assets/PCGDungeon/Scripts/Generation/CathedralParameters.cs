@@ -39,6 +39,9 @@ public class CathedralParameters
     public int DoorwayWidth = 1;
     // Chance, each time a room buds, of switching the axis it buds along.
     [Range(0f, 1f)] public float AxisSwitchChance = 0.25f;
+    // Chance that a budded room takes a treasure room template's fixed shape. Only
+    // some of these become treasure rooms, picked apart from each other once the layout is done.
+    [Range(0f, 1f)] public float TreasureRoomChance = 0.2f;
 
     // The layout is scrapped and regenerated until it has this many floor tiles.
     public int MinWalkableTiles = 500;

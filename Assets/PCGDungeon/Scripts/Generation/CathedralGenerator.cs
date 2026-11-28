@@ -8,18 +8,26 @@ using UnityEngine;
 public class CathedralGenerator : IPredungeonGenerator
 {
     private readonly CathedralParameters parameters;
+    // Treasure room template sizes, x along the doorway wall. Empty carves none.
+    private readonly IReadOnlyList<Vector2Int> treasureRoomSizes;
+    private readonly int treasureRoomsWanted;
 
-    public CathedralGenerator(CathedralParameters parameters)
+    public CathedralGenerator(CathedralParameters parameters, IReadOnlyList<Vector2Int> treasureRoomSizes = null, int treasureRoomsWanted = 0)
     {
         this.parameters = parameters;
+        this.treasureRoomSizes = treasureRoomSizes ?? new List<Vector2Int>();
+        this.treasureRoomsWanted = treasureRoomsWanted;
     }
 
     // Null when the spine does not fit the grid or no attempt reached MinWalkableTiles.
+    // Layouts with fewer treasure-shaped rooms than wanted are retried, falling back to
+    // the first otherwise good one, so too many treasure rooms never fails the dungeon.
     public Predungeon Generate()
     {
         if (parameters.BudSizes == null || parameters.BudSizes.Length == 0)
             return null;
 
+        Predungeon fallback = null;
         for (int attempt = 0; attempt < parameters.MaxAttempts; attempt++)
         {
             Predungeon predungeon = new Predungeon(parameters.GridWidth, parameters.GridHeight);
@@ -40,10 +48,14 @@ public class CathedralGenerator : IPredungeonGenerator
                 continue;
 
             ChooseBossAndSpawn(predungeon);
-            return predungeon;
+            if (predungeon.Rooms.Count(room => room.TreasureTemplate >= 0) >= treasureRoomsWanted)
+                return predungeon;
+
+            if (fallback == null)
+                fallback = predungeon;
         }
 
-        return null;
+        return fallback;
     }
 
     // Two large rooms and the hall between them, laid end to end and centred on the
@@ -145,6 +157,7 @@ public class CathedralGenerator : IPredungeonGenerator
     // middle of each end of the room along the current axis, when the space is free,
     // then buds from each room it added along the other axis. Each new room is
     // separated from its parent by one solid tile, with a doorway cut through it.
+    // A new room may instead take a treasure template's shape, turned to face its parent.
     private void Bud(Predungeon predungeon, int roomIndex, bool alongX)
     {
         RectInt room = predungeon.Rooms[roomIndex].Rect;
@@ -157,16 +170,26 @@ public class CathedralGenerator : IPredungeonGenerator
 
         for (int side = -1; side <= 1; side += 2)
         {
-            RectInt rect = alongX
-                ? new RectInt(side < 0 ? room.xMin - 1 - size.x : room.xMax + 1, room.y + (room.height - size.y) / 2, size.x, size.y)
-                : new RectInt(room.x + (room.width - size.x) / 2, side < 0 ? room.yMin - 1 - size.y : room.yMax + 1, size.x, size.y);
+            int template = RollTreasureTemplate();
+            RectInt rect = BudRect(room, alongX, side, template >= 0 ? TemplateFootprint(template, alongX) : size);
+
+            // A template too big for the space still leaves room for an ordinary bud.
+            if (template >= 0 && !Fits(predungeon, rect))
+            {
+                template = -1;
+                rect = BudRect(room, alongX, side, size);
+            }
 
             if (!Fits(predungeon, rect))
                 continue;
 
             added.Add(predungeon.Rooms.Count);
             predungeon.CarveRect(rect);
-            predungeon.Rooms.Add(new PreRoom(rect));
+            predungeon.Rooms.Add(new PreRoom(rect)
+            {
+                TreasureTemplate = template,
+                EntrySide = alongX ? new Vector2Int(-side, 0) : new Vector2Int(0, -side)
+            });
             CarveDoorway(predungeon, roomIndex, room, rect, alongX, side);
         }
 
@@ -199,6 +222,37 @@ public class CathedralGenerator : IPredungeonGenerator
     private int RandomBudSize()
     {
         return parameters.BudSizes[Random.Range(0, parameters.BudSizes.Length)];
+    }
+
+    // The room beyond the given end of the parent, centred on the parent's middle.
+    private static RectInt BudRect(RectInt parent, bool alongX, int side, Vector2Int size)
+    {
+        return alongX
+            ? new RectInt(side < 0 ? parent.xMin - 1 - size.x : parent.xMax + 1, parent.y + (parent.height - size.y) / 2, size.x, size.y)
+            : new RectInt(parent.x + (parent.width - size.x) / 2, side < 0 ? parent.yMin - 1 - size.y : parent.yMax + 1, size.x, size.y);
+    }
+
+    // A treasure template index, or -1 for an ordinary room. Draws nothing when there
+    // are no templates, so layouts without treasure rooms keep their seeds.
+    private int RollTreasureTemplate()
+    {
+        if (treasureRoomSizes.Count == 0 || parameters.TreasureRoomChance <= 0f)
+            return -1;
+
+        if (Random.Range(0f, 1f) >= parameters.TreasureRoomChance)
+            return -1;
+
+        int template = Random.Range(0, treasureRoomSizes.Count);
+        Vector2Int size = treasureRoomSizes[template];
+        return size.x > 0 && size.y > 0 ? template : -1;
+    }
+
+    // Templates are authored with their doorway on a wall along x, so a room budded
+    // along x is turned a quarter and its width and height swap.
+    private Vector2Int TemplateFootprint(int template, bool alongX)
+    {
+        Vector2Int size = treasureRoomSizes[template];
+        return alongX ? new Vector2Int(size.y, size.x) : size;
     }
 
     // The room and a one-tile ring around it must be solid, so the only way in is its doorway.
