@@ -12,6 +12,11 @@ public sealed class DungeonCamera : MonoBehaviour
     [SerializeField] private float followSmoothTime = 0.15f;
     // Aim at the player's chest rather than their feet.
     [SerializeField] private float targetHeight = 1f;
+    // Half the view's height in world units when the camera is orthographic. An
+    // orthographic camera ignores distance, so this is what zooms it.
+    [SerializeField] private float orthographicSize = 7f;
+
+    private Camera view;
 
     private const float PlayerSearchInterval = 0.5f;
 
@@ -25,6 +30,11 @@ public sealed class DungeonCamera : MonoBehaviour
 
     private void LateUpdate()
     {
+        if (view == null)
+            view = GetComponent<Camera>();
+        if (view.orthographic)
+            view.orthographicSize = orthographicSize;
+
         if (target == null && Time.unscaledTime >= nextPlayerSearch)
         {
             nextPlayerSearch = Time.unscaledTime + PlayerSearchInterval;

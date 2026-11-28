@@ -8,6 +8,10 @@ public sealed class PlayerHud : MonoBehaviour
 {
     private const float PickupMessageSeconds = 3f;
     private const float EnemyRefreshSeconds = 0.5f;
+    // The HUD is laid out for this screen height and scaled up past it.
+    private const float ReferenceScreenHeight = 720f;
+
+    [SerializeField] private float hudScale = 1.25f;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     private static void Install()
@@ -37,6 +41,10 @@ public sealed class PlayerHud : MonoBehaviour
 
         string text = player == null ? "HUD: no QaPlayerController in the scene (press R)" : Describe();
         int lines = text.Split('\n').Length;
+
+        // Grows with the window, so the HUD stays readable on large or high-DPI screens.
+        float scale = Mathf.Max(1f, Screen.height / ReferenceScreenHeight) * hudScale;
+        GUI.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1f));
 
         GUI.Box(new Rect(10, 10, 580, 14 + lines * 26), GUIContent.none);
         GUI.Label(new Rect(20, 16, 560, lines * 26), text, style);
