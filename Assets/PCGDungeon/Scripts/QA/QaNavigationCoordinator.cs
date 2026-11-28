@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>Owns attempt-local navigation; the action policy receives only its visible waypoint.</summary>
-public sealed class QaNavigationCoordinator
+public sealed class QaNavigationCoordinator : IQaNavigator
 {
     public const float AcceptanceRadius = 0.5f;
     public const float DefaultMaxWaypointDistance = 10f;
@@ -166,12 +166,7 @@ public sealed class QaNavigationCoordinator
                 return;
             }
         }
-        // A blocked cell centre does not invalidate a clear segment from the
-        // actor's actual position. Retain its instruction only while observed
-        // space and the full normal-clearance capsule sweep both remain valid.
-        bool waypointObserved = HasWaypoint && planner.SegmentObserved(position, Waypoint);
-        bool waypointClear = waypointObserved && sensors.CanUseWaypoint(Waypoint, actor);
-        if (!startFree && !waypointClear)
+        if (!startFree)
         {
             DiagnosticEvent?.Invoke("start_cell_blocked");
             AssignExplorationEscape(planner, sensors, actor, position);
@@ -209,12 +204,12 @@ public sealed class QaNavigationCoordinator
                 recoveryFailures = 0; avoidEscape = false;
                 goalRecoveryActive = false; goalNoProgressActions = 0;
             }
-            else if (!waypointObserved)
+            else if (!planner.SegmentKnown(position, Waypoint))
             {
                 DiagnosticEvent?.Invoke("waypoint_segment_invalid");
                 HasWaypoint = false; Route.Clear(); waypointRouteIndex = -1;
             }
-            else if (!waypointClear)
+            else if (!sensors.CanUseWaypoint(Waypoint, actor))
             {
                 DiagnosticEvent?.Invoke("waypoint_clearance_invalid");
                 HasWaypoint = false; Route.Clear(); waypointRouteIndex = -1;

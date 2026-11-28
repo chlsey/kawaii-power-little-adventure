@@ -12,7 +12,10 @@ public struct ModelMapCell
 /// <summary>Retains ray-discovered cells on a fixed world lattice while expanding its storage as needed.</summary>
 public sealed class ModelSensorGrid
 {
+    // Append-only discovery journal lets new consumers update without rescanning the map.
+    public System.Collections.Generic.List<Vector2Int> Discoveries { get; } = new System.Collections.Generic.List<Vector2Int>();
     public const float CellSize = 0.25f;
+    public float CellWidth { get; }
     private const int InitialSize = 128;
     private const float SurfaceOffset = 0.0001f;
 
@@ -26,16 +29,26 @@ public sealed class ModelSensorGrid
     public int NavigationVersion { get; private set; }
     public int ExitDiscoveryVersion { get; private set; }
 
-    public ModelSensorGrid(Vector2Int centerCell)
+    public ModelSensorGrid(Vector2Int centerCell, float cellWidth = CellSize)
     {
+        if (!(cellWidth > 0f) || float.IsInfinity(cellWidth))
+            throw new System.ArgumentOutOfRangeException(nameof(cellWidth));
+        CellWidth = cellWidth;
         MinCell = centerCell - new Vector2Int(InitialSize / 2, InitialSize / 2);
         cells = new ModelMapCell[InitialSize, InitialSize];
     }
 
-    public static Vector2Int WorldToCell(Vector3 position)
+    public static Vector2Int WorldToCell(Vector3 position) => WorldToCell(position, CellSize);
+
+    public static Vector2Int WorldToCell(Vector3 position, float cellWidth)
     {
-        return new Vector2Int(Mathf.FloorToInt(position.x / CellSize), Mathf.FloorToInt(position.z / CellSize));
+        return new Vector2Int(Mathf.FloorToInt(position.x / cellWidth), Mathf.FloorToInt(position.z / cellWidth));
     }
+
+    public Vector2Int CellAt(Vector3 position) => WorldToCell(position, CellWidth);
+
+    public Vector3 CenterOf(Vector2Int cell, float height) =>
+        new Vector3((cell.x + 0.5f) * CellWidth, height, (cell.y + 0.5f) * CellWidth);
 
     public ModelMapCell ReadCell(Vector2Int cell)
     {
@@ -49,12 +62,13 @@ public sealed class ModelSensorGrid
 
     public void MarkVisited(Vector3 position)
     {
-        Vector2Int cell = WorldToCell(position);
+        Vector2Int cell = CellAt(position);
         EnsureBounds(cell, cell);
         int x = cell.x - MinCell.x;
         int z = cell.y - MinCell.y;
         if (!cells[x, z].Observed)
         {
+            Discoveries.Add(cell);
             cells[x, z].Observed = true;
             NavigationVersion++;
         }
@@ -74,8 +88,8 @@ public sealed class ModelSensorGrid
                 end += direction.normalized * SurfaceOffset;
         }
 
-        Vector2Int cell = new Vector2Int(Mathf.FloorToInt(start.x / CellSize), Mathf.FloorToInt(start.y / CellSize));
-        Vector2Int endCell = new Vector2Int(Mathf.FloorToInt(end.x / CellSize), Mathf.FloorToInt(end.y / CellSize));
+        Vector2Int cell = new Vector2Int(Mathf.FloorToInt(start.x / CellWidth), Mathf.FloorToInt(start.y / CellWidth));
+        Vector2Int endCell = new Vector2Int(Mathf.FloorToInt(end.x / CellWidth), Mathf.FloorToInt(end.y / CellWidth));
         EnsureBounds(cell, endCell);
 
         Vector2 delta = end - start;
@@ -87,30 +101,32 @@ public sealed class ModelSensorGrid
         float tDeltaZ = float.PositiveInfinity;
         if (stepX != 0)
         {
-            float boundary = cell.x * CellSize;
+            float boundary = cell.x * CellWidth;
             if (stepX > 0)
-                boundary += CellSize;
+                boundary += CellWidth;
             tMaxX = (boundary - start.x) / delta.x;
-            tDeltaX = CellSize / Mathf.Abs(delta.x);
+            tDeltaX = CellWidth / Mathf.Abs(delta.x);
         }
         if (stepZ != 0)
         {
-            float boundary = cell.y * CellSize;
+            float boundary = cell.y * CellWidth;
             if (stepZ > 0)
-                boundary += CellSize;
+                boundary += CellWidth;
             tMaxZ = (boundary - start.y) / delta.y;
-            tDeltaZ = CellSize / Mathf.Abs(delta.y);
+            tDeltaZ = CellWidth / Mathf.Abs(delta.y);
         }
 
         while (cell != endCell)
         {
             MarkViewedOpenCell(cell);
-            if (tMaxX < tMaxZ)
+            // At a nearly diagonal endpoint, float rounding can put one axis on its final
+            // cell a crossing earlier. Only step axes that still have distance to cover.
+            if (cell.y == endCell.y || cell.x != endCell.x && tMaxX < tMaxZ)
             {
                 cell.x += stepX;
                 tMaxX += tDeltaX;
             }
-            else if (tMaxZ < tMaxX)
+            else if (cell.x == endCell.x || tMaxZ < tMaxX)
             {
                 cell.y += stepZ;
                 tMaxZ += tDeltaZ;
@@ -131,11 +147,13 @@ public sealed class ModelSensorGrid
             MarkViewedOpenCell(endCell);
         else if (!cells[endX, endZ].Observed)
         {
+            Discoveries.Add(endCell);
             cells[endX, endZ].Observed = true;
             NavigationVersion++;
         }
         if (hitId == QaObjectType.Wall && !cells[endX, endZ].Wall)
         {
+            Discoveries.Add(endCell);
             cells[endX, endZ].Wall = true;
             DiscoveredWallCellCount++;
             NavigationVersion++;
@@ -159,6 +177,7 @@ public sealed class ModelSensorGrid
             ViewedOpenCellCount++;
         if (!cells[x, z].Observed)
         {
+            Discoveries.Add(cell);
             cells[x, z].Observed = true;
             NavigationVersion++;
         }

@@ -6,6 +6,7 @@ using UnityEngine;
 public sealed class ModelSensorPackage : MonoBehaviour
 {
     public const int RayCount = 64;
+    public const int NavigationRayCount = 2 * RayCount;
     public const int LocalGridSize = 97;
     public const int GridChannelCount = 4;
     public const int LocalGridValueCount = LocalGridSize * LocalGridSize * GridChannelCount;
@@ -15,6 +16,8 @@ public sealed class ModelSensorPackage : MonoBehaviour
     [SerializeField] private float rayHeight = 0.5f;
 
     public float RayRange => rayRange;
+    public bool TrackSemanticObjects { get; set; }
+    public QaDiscoveryMemory Memory { get; } = new QaDiscoveryMemory();
 
     /// <summary>Local visibility and swept actor clearance, bounded by the current sensor range.</summary>
     public bool CanUseWaypoint(Vector3 point, CharacterController actor)
@@ -51,7 +54,7 @@ public sealed class ModelSensorPackage : MonoBehaviour
     // introduce a route into unknown space or supply a hidden destination.
     public bool CanOccupyObservedPoint(Vector3 point, QaNavigationCapsule body)
     {
-        ModelMapCell cell = Grid.ReadCell(ModelSensorGrid.WorldToCell(point));
+        ModelMapCell cell = Grid.ReadCell(Grid.CellAt(point));
         if (!cell.Observed || cell.Wall) return false;
         Vector3 delta = point - body.Position;
         foreach (Collider hit in Physics.OverlapCapsule(body.Bottom + delta, body.Top + delta, body.Clearance,
@@ -94,6 +97,7 @@ public sealed class ModelSensorPackage : MonoBehaviour
 
     private readonly QaRayObservation[] rays = new QaRayObservation[RayCount];
     private readonly ModelSensorTrace[] traces = new ModelSensorTrace[RayCount];
+    private readonly ModelSensorTrace[] navigationTraces = new ModelSensorTrace[NavigationRayCount];
     private readonly float[] localGrid = new float[LocalGridValueCount];
     private Vector2Int centerCell;
     private bool windowDirty;
@@ -103,6 +107,7 @@ public sealed class ModelSensorPackage : MonoBehaviour
     public bool ExitVisible { get; private set; }
     public QaRayObservation[] Rays => rays;
     public ModelSensorTrace[] Traces => traces;
+    public ModelSensorTrace[] NavigationTraces => navigationTraces;
     public int DiscoveredWallCellCount
     {
         get
@@ -124,9 +129,12 @@ public sealed class ModelSensorPackage : MonoBehaviour
     }
 
     /// <summary>Starts fresh perception memory and captures the spawn view for a new attempt.</summary>
-    public void BeginAttempt()
+    public void BeginAttempt() => BeginAttempt(ModelSensorGrid.CellSize);
+
+    public void BeginAttempt(float cellWidth)
     {
-        Grid = new ModelSensorGrid(ModelSensorGrid.WorldToCell(transform.position));
+        Memory.Reset();
+        Grid = new ModelSensorGrid(ModelSensorGrid.WorldToCell(transform.position, cellWidth), cellWidth);
         IsTracking = true;
         Capture();
     }
@@ -147,14 +155,14 @@ public sealed class ModelSensorPackage : MonoBehaviour
             return;
 
         Vector3 origin = transform.position + Vector3.up * rayHeight;
-        centerCell = ModelSensorGrid.WorldToCell(transform.position);
+        centerCell = Grid.CellAt(transform.position);
         Grid.MarkVisited(transform.position);
         ExitVisible = false;
 
-        for (int i = 0; i < RayCount; i++)
+        for (int i = 0; i < NavigationRayCount; i++)
         {
-            Vector3 direction = Quaternion.Euler(0f, i * (360f / RayCount), 0f) * Vector3.forward;
-            rays[i] = QaRayObservation.Miss;
+            Vector3 direction = Quaternion.Euler(0f, i * (360f / NavigationRayCount), 0f) * Vector3.forward;
+            var observation = QaRayObservation.Miss;
             Vector3 endpoint = origin + direction * rayRange;
             float nearestDistance = float.PositiveInfinity;
 
@@ -171,17 +179,62 @@ public sealed class ModelSensorPackage : MonoBehaviour
                     continue;
 
                 nearestDistance = hit.distance;
-                rays[i] = new QaRayObservation(target.HitId, Mathf.Clamp01(hit.distance / rayRange));
+                observation = new QaRayObservation(target.HitId, Mathf.Clamp01(hit.distance / rayRange));
                 endpoint = hit.point;
             }
 
-            traces[i] = new ModelSensorTrace(origin, endpoint, rays[i].HitId);
-            Grid.Trace(origin, endpoint, rays[i].HitId);
-            if (rays[i].HitId == QaObjectType.LevelEnd)
+            navigationTraces[i] = new ModelSensorTrace(origin, endpoint, observation.HitId);
+            // Even indices are the original policy rays, in the checkpoint's input order.
+            if (i % 2 == 0)
+            {
+                rays[i / 2] = observation;
+                traces[i / 2] = navigationTraces[i];
+            }
+            Grid.Trace(origin, endpoint, observation.HitId);
+            if (observation.HitId == QaObjectType.LevelEnd)
                 ExitVisible = true;
         }
 
         windowDirty = true;
+        if (TrackSemanticObjects) CaptureObjects();
+    }
+
+    // Inspect only nearby, visible colliders. Retained records are never refreshed through walls.
+    private void CaptureObjects()
+    {
+        var seen = new System.Collections.Generic.HashSet<int>();
+        Vector3 origin = transform.position + Vector3.up * rayHeight;
+        foreach (Collider collider in Physics.OverlapSphere(origin, rayRange,
+            Physics.DefaultRaycastLayers, QueryTriggerInteraction.Collide))
+        {
+            if (collider.transform.IsChildOf(transform)) continue;
+            Component target = collider.GetComponentInParent<QaSemanticTarget>();
+            QaDiscoveryKind kind = QaDiscoveryKind.Loot;
+            string state = "available";
+            if (target is QaSemanticTarget semantic) { kind = semantic.kind; state = semantic.state; }
+            else if ((target = collider.GetComponentInParent<QaExitZone>()) != null) kind = QaDiscoveryKind.Exit;
+            else if ((target = collider.GetComponentInParent<DungeonDoor>()) != null)
+            {
+                kind = QaDiscoveryKind.Door;
+                var door = (DungeonDoor)target;
+                state = door.IsLocked ? "locked" : (door.IsOpen ? "open" : "closed");
+            }
+            else if ((target = collider.GetComponentInParent<QaLootPickup>()) != null) kind = QaDiscoveryKind.Loot;
+            else if ((target = collider.GetComponentInParent<LeverPuzzle>()) != null) kind = QaDiscoveryKind.Switch;
+            if (target == null || seen.Contains(target.GetInstanceID())) continue;
+            Vector3 destination = collider.ClosestPoint(origin);
+            Vector3 delta = destination - origin;
+            bool visible = delta.magnitude <= rayRange;
+            foreach (RaycastHit hit in Physics.RaycastAll(origin, delta.normalized, delta.magnitude,
+                Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+                if (!hit.collider.transform.IsChildOf(transform) && !hit.collider.transform.IsChildOf(target.transform))
+                    visible = false;
+            if (visible)
+            {
+                seen.Add(target.GetInstanceID());
+                Memory.Observe(target, kind, target.transform.position, state, collider.bounds);
+            }
+        }
     }
 
     /// <summary>Reads the fixed player-centered map window without scanning or consuming discoveries.</summary>

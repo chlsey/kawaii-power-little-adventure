@@ -7,7 +7,7 @@ public static class QaWaypointPolicyMapping
     public const int ActionSize = 2;
 
     public static float[] Observe(QaObservation observation, ModelSensorPackage sensors,
-        QaNavigationCoordinator navigation, Vector3 position)
+        IQaNavigator navigation, Vector3 position)
     {
         return Observe(observation, sensors, navigation.HasWaypoint, navigation.Waypoint, position);
     }

@@ -142,14 +142,24 @@ public sealed class QaPlayerController : MonoBehaviour
             if (interactable != null && used.Add(interactable))
                 interactable.Interact(this);
 
-            QaLootPickup loot = hit.GetComponentInParent<QaLootPickup>();
-            if (loot != null && loot.TryCollect())
-            {
-                powerupCount++;
-                metrics.PowerupsUsed++;
-                UseItem(loot.Item);
-            }
+            CollectLoot(hit);
         }
+    }
+
+    public bool TryCollectLootInReach(Collider hit)
+    {
+        return hit != null && (hit.ClosestPoint(transform.position) - transform.position).sqrMagnitude <=
+            interactRange * interactRange && CollectLoot(hit);
+    }
+
+    private bool CollectLoot(Collider hit)
+    {
+        QaLootPickup loot = hit.GetComponentInParent<QaLootPickup>();
+        if (loot == null || !loot.TryCollect()) return false;
+        powerupCount++;
+        metrics.PowerupsUsed++;
+        UseItem(loot.Item);
+        return true;
     }
 
     private void UseItem(ItemDefinition item)

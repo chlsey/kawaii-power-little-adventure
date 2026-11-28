@@ -12,6 +12,8 @@ public sealed class QaSingleRoomRlEnvironment : RlEnvironmentBehaviour
     [SerializeField] private bool movementOnly;
     [SerializeField] private bool localVision;
     [SerializeField] private bool waypointNavigation;
+    [SerializeField] private bool navigator3;
+    [SerializeField] private bool navigator4;
     [SerializeField] private bool disableWaypointNavigatorForEvaluation;
     [SerializeField] private bool nearbyExit;
     [SerializeField, Min(0f)] private float minExitDistance = 3f;
@@ -42,9 +44,9 @@ public sealed class QaSingleRoomRlEnvironment : RlEnvironmentBehaviour
     private bool movementRequested;
     private float stuckPenaltyTotal;
     private int stuckPenaltySteps;
-    private readonly QaNavigationCoordinator navigation = new QaNavigationCoordinator();
+    private IQaNavigator navigation = new QaNavigationCoordinator();
     private readonly QaWaypointRewardTracker waypointRewards = new QaWaypointRewardTracker();
-    public QaNavigationCoordinator Navigation => navigation;
+    public IQaNavigator Navigation => navigation;
     public bool NavigatorDisabled => disableWaypointNavigatorForEvaluation;
     public float WaypointCompletionBonus => waypointRewards.CompletionBonus;
     // Optional evaluation observers read actions before movement and before navigation handoff.
@@ -101,6 +103,9 @@ public sealed class QaSingleRoomRlEnvironment : RlEnvironmentBehaviour
     {
         character = player.GetComponent<CharacterController>();
         sensors = player.GetComponent<ModelSensorPackage>();
+        if (navigator4) navigation = new QaNavigator4();
+        else if (navigator3) navigation = new QaNavigator3();
+        sensors.TrackSemanticObjects = navigator4 || navigator3;
         Application.runInBackground = true;
     }
 
@@ -211,6 +216,8 @@ public sealed class QaSingleRoomRlEnvironment : RlEnvironmentBehaviour
                 command = QaLocalMovementPolicyMapping.Decode(action);
             else
                 command = QaPlayerPolicyMapping.Decode(action);
+            if ((navigator4 || navigator3) && waypointNavigation && !navigation.HasWaypoint)
+                command = QaLocalMovementPolicyMapping.Decode(new float[2]);
             movementRequested = new Vector2(command.MoveX, command.MoveY).sqrMagnitude > 0.0001f;
             player.ApplyAction(command);
         }
