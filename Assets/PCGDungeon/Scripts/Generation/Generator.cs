@@ -394,6 +394,8 @@ public class Generator : MonoBehaviour
 
         PlaceFeatures(predungeon);
 
+        PlaceRoomTemplates(predungeon);
+
         SpawnEntities();
 
         SpawnQaPlaceholders();
@@ -1595,6 +1597,39 @@ public class Generator : MonoBehaviour
             foreach (Vector2Int cell in feature.Cells)
             {
                 occupiedTiles.Add(cell);
+            }
+        }
+    }
+
+    // Puts each treasure room's template prefab over the floor and walls the generator
+    // already built for it, so the prefab holds only decor and the chest. Templates are
+    // authored with their doorway on the south (-Z) wall and turned to face the room's
+    // entrance. Chests without a pickup prefab of their own use the settings' one.
+    private void PlaceRoomTemplates(Predungeon predungeon)
+    {
+        for (int i = 0; i < predungeon.Rooms.Count; i++)
+        {
+            PreRoom preRoom = predungeon.Rooms[i];
+            if (preRoom.Role != RoomType.Treasure || preRoom.TreasureTemplate < 0 || preRoom.TreasureTemplate >= treasureRooms.Count)
+                continue;
+
+            GameObject prefab = treasureRooms[preRoom.TreasureTemplate].prefab;
+            if (prefab == null)
+                continue;
+
+            // The rect's true centre: tile centres are whole numbers, so an even-sized room centres on a half.
+            RectInt rect = preRoom.Rect;
+            Vector3 centre = new Vector3(rect.x + (rect.width - 1) / 2f, 0f, rect.y + (rect.height - 1) / 2f);
+            Vector3 entry = new Vector3(preRoom.EntrySide.x, 0f, preRoom.EntrySide.y);
+            Quaternion facing = entry == Vector3.zero ? Quaternion.identity : Quaternion.LookRotation(-entry);
+
+            GameObject template = Instantiate(prefab, centre, facing, parentRooms[i].transform);
+            template.name = prefab.name;
+
+            foreach (TreasureChest chest in template.GetComponentsInChildren<TreasureChest>())
+            {
+                if (chest.FallbackPickup == null)
+                    chest.FallbackPickup = lootPickup;
             }
         }
     }
