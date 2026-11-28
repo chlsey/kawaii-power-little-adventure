@@ -1,0 +1,21 @@
+qa_id: QA-86
+model: ppo
+port: 7784
+seed: 767000
+max_episodes: 1000
+total_timesteps: 2100000
+episode_seconds: [120, 165, 210, 255, 300]
+room_count_range: [2, 6]
+checkpoint_freq: 5000
+output_dir: ../Logs/qa-expansive-exit
+resume_from: ../SavedModels/qa/local-waypoint-v1/qa-waypoint-recovery-20261109-224625-train/final_model.zip
+resume_sha256: acffd0594bb6a03a157e2853688dfc4d7647606d052cb241fe620d9f8eb4db64
+observation_contract: local-waypoint-v1
+parent_learning_rate: 0.00002
+learning_rate: 0.000002
+parent_lineage_episodes: 4700
+gamma: 0.99
+ent_coef: 0.01
+n_steps: 256
+ppo: {batch_size: 64}
+device: cpu

@@ -67,9 +67,9 @@ class MixedEnvironment(TwoRoomTrainingEnvironment):
         return observation, reward, terminal, truncated, info
 
 
-def launch(directory, rewards):
+def launch(directory, rewards, **settings):
     directory.mkdir()
-    save(directory/'session.json',dict(training_rewards=rewards, mixed_rooms=True))
+    save(directory/'session.json',dict(training_rewards=rewards, mixed_rooms=True, **settings))
     process = subprocess.Popen([str(UNITY), '-batchmode', '-nographics', '-projectPath', str(GAME),
         '-executeMethod', 'QaTwoRoomNavigationSession.Run', '-trainingRunDirectory', str(directory),
         '-logFile', str(directory/'unity.log')], cwd=GAME, creationflags=subprocess.CREATE_NO_WINDOW)

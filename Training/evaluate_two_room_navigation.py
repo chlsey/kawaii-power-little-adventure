@@ -53,11 +53,18 @@ def summary(rows):
         away_or_perpendicular_actions=sum(r['away_actions'] for r in rows))
 
 
-def phase(directory, name, seeds, model=None, idle=False, observed=False):
+def phase(directory, name, seeds, model=None, idle=False, observed=False, navigator3=False, navigator4=False,
+          mixed=False, expansive=False):
     output = directory / name
     output.mkdir()
-    if observed:
-        save(output / 'session.json',dict(observed_navigation=True))
+    max_actions = 1800 if expansive else 600
+    if observed or mixed:
+        options = dict(observed_navigation=observed, navigator3=navigator3, navigator4=navigator4)
+        if mixed:
+            options['mixed_rooms'] = True
+        if expansive:
+            options.update(expansive_rooms=True, max_actions=max_actions)
+        save(output / 'session.json', options)
     process = subprocess.Popen([str(UNITY), '-batchmode', '-nographics', '-projectPath', str(GAME),
         '-executeMethod', 'QaTwoRoomNavigationSession.Run', '-trainingRunDirectory', str(output),
         '-logFile', str(output / 'unity.log')], cwd=GAME, creationflags=subprocess.CREATE_NO_WINDOW)
@@ -84,10 +91,10 @@ def phase(directory, name, seeds, model=None, idle=False, observed=False):
                 assert np.all(np.abs(observation) <= 1.00001)
                 done = terminated or truncated
                 steps += 1
-                assert steps <= 600
+                assert steps <= max_actions
             row = records(output / 'episodes.jsonl')[-1]
             assert row['seed'] == seed and row['steps'] == steps
-            assert row['completed'] or steps == 600
+            assert row['completed'] or steps == max_actions
             if observed or i == 0 or (i + 1) % 10 == 0:
                 progress = dict(phase=name, target=len(seeds), **summary(records(output / 'episodes.jsonl')))
                 save(directory / 'progress.json', progress)
@@ -98,7 +105,12 @@ def phase(directory, name, seeds, model=None, idle=False, observed=False):
         rows = records(output / 'episodes.jsonl')
         assert len(rows) == len(seeds) and [r['seed'] for r in rows] == list(seeds)
         layouts = records(output / 'layouts.jsonl')
-        assert all(r['rooms'] == 2 for r in layouts)
+        if expansive:
+            assert all(r['expansive_rooms'] and r['rooms'] == 2 + r['seed'] % 5 for r in layouts)
+        elif mixed:
+            assert all(r['mixed_rooms'] and r['rooms'] == 1 + r['seed'] % 3 for r in layouts)
+        else:
+            assert all(r['rooms'] == 2 for r in layouts)
         save(output / 'result.json', dict(status='complete', initial_route_available=sum(r['route_available'] for r in layouts), **summary(rows)))
         with (output / 'actions.jsonl').open('rb') as src, gzip.open(output / 'actions.jsonl.gz', 'wb') as dst:
             shutil.copyfileobj(src, dst)

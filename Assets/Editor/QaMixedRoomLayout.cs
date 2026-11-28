@@ -10,6 +10,8 @@ public sealed class QaMixedRoomLayout
     public RoomData[] Rooms { get; private set; }
     public Vector3 Spawn { get; private set; }
     public Vector3 Exit { get; private set; }
+    public Connector[] Connectors { get; private set; }
+    public int ShortestPathCells { get; private set; }
     private HashSet<Vector2Int>[] roomCells;
 
     [Serializable] public sealed class RoomData
@@ -19,7 +21,14 @@ public sealed class QaMixedRoomLayout
         public Vector3[] floor_cells;
     }
 
-    public void Build(Generator generator, Room[] rooms, QaPlayerController player, int seed)
+    [Serializable] public sealed class Connector
+    {
+        public int from_room, to_room, length;
+        public bool alternate;
+        public Vector3 from, to, obstacle;
+    }
+
+    public void Build(Generator generator, Room[] rooms, QaPlayerController player, int seed, bool expansive = false)
     {
         // Keep the existing player/exit and Room metadata; replace only generated geometry.
         QaExitZone[] exits = generator.GetComponentsInChildren<QaExitZone>();
@@ -40,15 +49,22 @@ public sealed class QaMixedRoomLayout
         Rooms = new RoomData[rooms.Length];
         var entries = new Vector2Int[rooms.Length];
         var ends = new Vector2Int[rooms.Length];
+        var sidePorts = new Vector2Int[rooms.Length];
+        int centerX = 0;
+        int alternateSide = 1;
+        if (expansive && random.Next(2) == 0) alternateSide = -1;
         for (int i = 0; i < rooms.Length; i++)
         {
             int kind;
             if (i == 0) kind = (seed / 3) % Types.Length;
             else kind = random.Next(Types.Length);
-            Vector2Int center = new Vector2Int(i * 24, random.Next(-4, 5));
+            if (expansive && i > 0) centerX += random.Next(34, 46);
+            if (!expansive) centerX = i * 24;
+            Vector2Int center = new Vector2Int(centerX, random.Next(-4, 5));
             var local = new HashSet<Vector2Int>();
             Vector2Int entry, end;
             CarveRoom(kind, random, local, out entry, out end);
+            if (expansive) sidePorts[i] = center + SidePort(local, alternateSide);
             entries[i] = center + entry; ends[i] = center + end;
             roomCells[i] = new HashSet<Vector2Int>();
             foreach (Vector2Int cell in local)
@@ -61,8 +77,8 @@ public sealed class QaMixedRoomLayout
                 entry = Point(World(entries[i], rotation)), exit = Point(World(ends[i], rotation)),
                 floor_cells = Points(roomCells[i]) };
         }
-        // Each connector stays between adjacent room bounding boxes, so it cannot bypass
-        // the obstacle or turn inside either room. It is three units wide, with open doors.
+        var connectors = new List<Connector>();
+        // Three-cell main connectors stay between adjacent rooms and can turn at the midpoint.
         for (int i = 1; i < rooms.Length; i++)
         {
             int middle = (ends[i - 1].x + entries[i].x) / 2;
@@ -70,10 +86,37 @@ public sealed class QaMixedRoomLayout
             CarveLine(corridor, ends[i - 1], new Vector2Int(middle, ends[i - 1].y), 1);
             CarveLine(corridor, new Vector2Int(middle, ends[i - 1].y), new Vector2Int(middle, entries[i].y), 1);
             CarveLine(corridor, new Vector2Int(middle, entries[i].y), entries[i], 1);
+            if (expansive)
+            {
+                Vector2Int obstacle = new Vector2Int((ends[i - 1].x + middle) / 2, ends[i - 1].y);
+                AddCorridorObstacle(corridor, obstacle);
+                connectors.Add(DescribeConnector(i - 1, i, ends[i - 1], entries[i], obstacle, rotation, false));
+            }
             foreach (Vector2Int cell in corridor) floor.Add(World(cell, rotation));
         }
+        if (expansive)
+        {
+            // Connect nonadjacent rooms when available. Both endpoints get a separate doorway.
+            int skip = Math.Min(2, rooms.Length - 1);
+            int first = random.Next(rooms.Length - skip), last = first + skip;
+            Vector2Int from = sidePorts[first], to = sidePorts[last];
+            int lane = alternateSide * random.Next(20, 28);
+            var fromBend = new Vector2Int(from.x, lane);
+            var toBend = new Vector2Int(to.x, lane);
+            var obstacle = new Vector2Int((from.x + to.x) / 2, lane);
+            var bypass = new HashSet<Vector2Int>();
+            CarveLine(bypass, from, fromBend, 1);
+            CarveLine(bypass, fromBend, toBend, 1);
+            CarveLine(bypass, toBend, to, 1);
+            AddCorridorObstacle(bypass, obstacle);
+            foreach (Vector2Int cell in bypass) floor.Add(World(cell, rotation));
+            Connector connector = DescribeConnector(first, last, from, to, obstacle, rotation, true);
+            connector.length = Math.Abs(from.x - to.x) + Math.Abs(from.y - lane) + Math.Abs(to.y - lane);
+            connectors.Add(connector);
+        }
+        Connectors = connectors.ToArray();
         Spawn = Rooms[0].entry; Exit = Rooms[Rooms.Length - 1].exit;
-        CheckRoute(floor, Cell(Spawn), Cell(Exit));
+        ShortestPathCells = CheckRoute(floor, Cell(Spawn), Cell(Exit), expansive ? 600 : 220);
         var root = new GameObject("Mixed training room geometry");
         root.transform.SetParent(generator.transform);
         foreach (Vector3 point in Points(floor))
@@ -97,6 +140,34 @@ public sealed class QaMixedRoomLayout
         exits[0].transform.position = Exit;
         exits[0].RequireInteract = false;
         if (RoomIndex(Exit) != rooms.Length - 1) throw new InvalidOperationException("Exit outside final room");
+    }
+
+    private static Vector2Int SidePort(HashSet<Vector2Int> cells, int side)
+    {
+        var port = new Vector2Int(0, side * -100);
+        foreach (Vector2Int cell in cells)
+        {
+            if (cell.x < -2 || cell.x > 2) continue;
+            if (side * cell.y > side * port.y || cell.y == port.y && cell.x < port.x)
+                port = cell;
+        }
+        return port;
+    }
+
+    private static void AddCorridorObstacle(HashSet<Vector2Int> corridor, Vector2Int center)
+    {
+        // Leave two cells of floor on either side of the central wall island.
+        CarveLine(corridor, center + Vector2Int.left * 3, center + Vector2Int.right * 3, 2);
+        for (int offset = -1; offset <= 1; offset++) corridor.Remove(center + Vector2Int.right * offset);
+    }
+
+    private static Connector DescribeConnector(int fromRoom, int toRoom, Vector2Int from, Vector2Int to,
+        Vector2Int obstacle, int rotation, bool alternate)
+    {
+        return new Connector { from_room = fromRoom, to_room = toRoom, alternate = alternate,
+            length = Math.Abs(from.x - to.x) + Math.Abs(from.y - to.y),
+            from = Point(World(from, rotation)), to = Point(World(to, rotation)),
+            obstacle = Point(World(obstacle, rotation)) };
     }
 
     private static void CarveRoom(int kind, System.Random random, HashSet<Vector2Int> cells, out Vector2Int entry, out Vector2Int end)
@@ -159,7 +230,7 @@ public sealed class QaMixedRoomLayout
                 for (int z = -radius; z <= radius; z++) cells.Add(start + direction * step + new Vector2Int(x, z));
     }
 
-    private static void CheckRoute(HashSet<Vector2Int> floor, Vector2Int start, Vector2Int goal)
+    private static int CheckRoute(HashSet<Vector2Int> floor, Vector2Int start, Vector2Int goal, int maximumDistance)
     {
         var queue = new Queue<Vector2Int>(); queue.Enqueue(start);
         var distance = new Dictionary<Vector2Int, int> { [start] = 0 };
@@ -168,8 +239,8 @@ public sealed class QaMixedRoomLayout
             Vector2Int cell = queue.Dequeue();
             if (cell == goal)
             {
-                if (distance[cell] > 220) throw new InvalidOperationException("Mixed route exceeds the sixty-second control budget");
-                return;
+                if (distance[cell] > maximumDistance) throw new InvalidOperationException("Mixed route exceeds the control budget");
+                return distance[cell];
             }
             foreach (Vector2Int direction in Directions)
             {

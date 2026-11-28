@@ -85,7 +85,9 @@ public sealed class QaTwoRoomNavigationEnvironment : RlEnvironmentBehaviour
     private CharacterController actor;
     private ModelSensorPackage sensors;
     private QaDungeonExitHeuristic navigation;
-    private QaNavigationCoordinator observed;
+    private IQaNavigator observed;
+    private bool navigator3;
+    private bool navigator4;
     private bool observedNavigation;
     private StreamWriter navigationEvents;
     private readonly HashSet<string> planningSnapshots = new HashSet<string>();
@@ -109,6 +111,9 @@ public sealed class QaTwoRoomNavigationEnvironment : RlEnvironmentBehaviour
     private bool roomThroughput;
     private bool roomSequence;
     private bool mixedRooms;
+    private bool expansiveRooms;
+    private int actionLimit = 600;
+    private int[] roomActionLimits;
     private QaMixedRoomLayout mixedLayout;
     private Vector3 ExitPosition => mixedRooms ? mixedLayout.Exit : manager.ExitPosition;
     private Room[] rooms;
@@ -130,10 +135,25 @@ public sealed class QaTwoRoomNavigationEnvironment : RlEnvironmentBehaviour
             roomThroughput = options.room_throughput;
             roomSequence = options.room_sequence;
             mixedRooms = options.mixed_rooms;
+            expansiveRooms = options.expansive_rooms;
+            if (expansiveRooms)
+            {
+                mixedRooms = true;
+                actionLimit = options.max_actions;
+                roomActionLimits = options.room_action_limits;
+            }
             observedNavigation = options.observed_navigation;
+            navigator4 = options.navigator4;
+            navigator3 = options.navigator3 && !navigator4;
+            if (navigator4 || navigator3) observedNavigation = true;
         }
-        if (observedNavigation && (trainingRewards || roomThroughput || roomSequence || mixedRooms))
-            throw new InvalidOperationException("Observed two-room evaluation must remain frozen and use generated geometry");
+        if (observedNavigation && ((trainingRewards && !expansiveRooms) || roomThroughput || roomSequence))
+            throw new InvalidOperationException("Observed training rewards require the expansive exit task");
+        if (expansiveRooms && (!navigator4 || actionLimit <= 0))
+            throw new InvalidOperationException("Expansive evaluation requires Navigator 4 and a positive action limit");
+        if (roomActionLimits != null && roomActionLimits.Length != 0 &&
+            (roomActionLimits.Length != 5 || Array.Exists(roomActionLimits, limit => limit <= 0)))
+            throw new InvalidOperationException("Expected positive action limits for 2–6 rooms");
         generator = Object.FindFirstObjectByType<Generator>();
         generatorPosition = generator.transform.position;
         generatorRotation = generator.transform.rotation;
@@ -156,6 +176,7 @@ public sealed class QaTwoRoomNavigationEnvironment : RlEnvironmentBehaviour
             // the valid single-room case that has no adjacent room to connect.
             data.amountOfAdjacentRoomsToConnect = 0;
         }
+        if (expansiveRooms) { data.areaWidth = 240; data.minRooms = 2; data.maxRooms = 6; }
         data.minEnemiesPerRoom = data.maxEnemiesPerRoom = data.puzzleRoomCount = 0;
         data.enemies.Clear(); data.bosses.Clear(); data.breakables.Clear();
         data.staticObjects.Clear(); data.wallObjects.Clear(); data.middleObjects.Clear();
@@ -175,10 +196,13 @@ public sealed class QaTwoRoomNavigationEnvironment : RlEnvironmentBehaviour
         if (observedNavigation) generator.transform.SetPositionAndRotation(generatorPosition, generatorRotation);
         int requestedRooms = roomSequence ? 16 : (roomThroughput ? 8 : 2);
         if (mixedRooms) requestedRooms = 1 + seed % 3;
+        if (expansiveRooms) requestedRooms = 2 + seed % 5;
+        if (roomActionLimits != null && roomActionLimits.Length > 0)
+            actionLimit = roomActionLimits[requestedRooms - 2];
         if (!manager.StartPlayerEpisode(new PcgGenerationParameters
         {
             Seed = seed, RoomCount = requestedRooms,
-            AreaWidth = mixedRooms ? 120 : (roomSequence ? 480 : (roomThroughput ? 160 : 100)),
+            AreaWidth = expansiveRooms ? 240 : (mixedRooms ? 120 : (roomSequence ? 480 : (roomThroughput ? 160 : 100))),
             AreaHeight = mixedRooms ? 160 : (roomSequence ? 200 : (roomThroughput ? 160 : 100)),
             MinRoomWidth = 20, MaxRoomWidth = 20, MinRoomHeight = 20, MaxRoomHeight = 20,
             PowerupsPerRoom = 0, TrainingRoomSequence = roomSequence || mixedRooms
@@ -192,25 +216,29 @@ public sealed class QaTwoRoomNavigationEnvironment : RlEnvironmentBehaviour
         {
             Array.Sort(rooms, (a, b) => a.transform.position.x.CompareTo(b.transform.position.x));
             mixedLayout = new QaMixedRoomLayout();
-            mixedLayout.Build(generator, rooms, player, seed);
+            mixedLayout.Build(generator, rooms, player, seed, expansiveRooms);
         }
         // Room throughput keeps running after visiting the boss room; no exit trigger ends it.
         if (roomThroughput)
             foreach (QaExitZone exit in generator.GetComponentsInChildren<QaExitZone>()) exit.gameObject.SetActive(false);
         // Align the controller's feet with the generated floor's 0.1-unit top.
         actor.enabled = false;
-        if (observedNavigation)
+        // Mixed layouts already apply the original benchmark's seeded rotation during construction.
+        if (observedNavigation && !mixedRooms)
             generator.transform.rotation = Quaternion.Euler(0f, (seed % 4) * 90f, 0f) * generatorRotation;
         if (mixedRooms) player.transform.position = mixedLayout.Spawn;
         player.transform.position += Vector3.up * 0.11f;
         actor.enabled = true;
         if (mixedRooms) player.BeginTest();
         Physics.SyncTransforms();
+        sensors.TrackSemanticObjects = navigator4 || navigator3;
         sensors.BeginAttempt();
         planningSnapshots.Clear();
         if (observedNavigation)
         {
-            observed = new QaNavigationCoordinator();
+            if (navigator4) observed = new QaNavigator4();
+            else if (navigator3) observed = new QaNavigator3();
+            else observed = new QaNavigationCoordinator();
             observed.DiagnosticEvent += RecordNavigationEvent;
         }
         else navigation = new QaDungeonExitHeuristic(generator, actor, sensors, ExitPosition, mixedRooms);
@@ -236,7 +264,10 @@ public sealed class QaTwoRoomNavigationEnvironment : RlEnvironmentBehaviour
             room_centers = Array.ConvertAll(rooms, room => room.transform.position),
             initial_route = observedNavigation ? observed.Route.ToArray() : navigation.InitialRoute.ToArray(), route_available = HasWaypoint,
             mixed_rooms = mixedRooms, room_details = mixedRooms ? mixedLayout.Rooms : null,
-            observed_navigation = observedNavigation, orientation = observedNavigation ? seed % 4 : 0,
+            expansive_rooms = expansiveRooms,
+            connectors = expansiveRooms ? mixedLayout.Connectors : null,
+            shortest_path_cells = expansiveRooms ? mixedLayout.ShortestPathCells : 0,
+            observed_navigation = observedNavigation, orientation = observedNavigation && !mixedRooms ? seed % 4 : 0,
             initial_exit_visible = sensors.ExitVisible, actor_radius = actor.radius, actor_skin_width = actor.skinWidth,
             actor_scale = actor.transform.lossyScale, actor_bounds = actor.bounds,
             world_radius = new QaNavigationCapsule(actor).Radius,
@@ -254,6 +285,7 @@ public sealed class QaTwoRoomNavigationEnvironment : RlEnvironmentBehaviour
 
     public override void ApplyAction(float[] action)
     {
+        if ((navigator4 || navigator3) && !HasWaypoint) action = new float[2];
         Vector3 position = player.transform.position;
         pendingAction = new ActionRecord
         {
@@ -266,6 +298,11 @@ public sealed class QaTwoRoomNavigationEnvironment : RlEnvironmentBehaviour
             goal_is_exit = observedNavigation && observed.GoalIsExit,
             navigation_status = observedNavigation ? observed.Status : "oracle"
         };
+        if (observed is QaNavigator4 current)
+        {
+            pendingAction.search_phase = current.SearchPhase; pendingAction.queries = current.LastQueries;
+            pendingAction.expansions = current.LastExpansions; pendingAction.candidate_cursor = current.CandidateCursor;
+        }
         if (!observedNavigation) actions.WriteLine(JsonUtility.ToJson(pendingAction));
         if (HasWaypoint)
         {
@@ -321,7 +358,7 @@ public sealed class QaTwoRoomNavigationEnvironment : RlEnvironmentBehaviour
             bestWaypointDistance = Mathf.Min(bestWaypointDistance, distance);
             if (distance <= QaNavigationCoordinator.AcceptanceRadius) arrivals++;
         }
-        isDone = player.Metrics.Completed || player.Metrics.PlayerDied || player.Metrics.StepCount >= 600;
+        isDone = player.Metrics.Completed || player.Metrics.PlayerDied || player.Metrics.StepCount >= actionLimit;
         if (roomThroughput && player.Metrics.Completed) throw new InvalidOperationException("Exit ended a room-throughput episode");
         if (roomSequence && newRooms == rooms.Length - 1) throw new InvalidOperationException("Prepared room sequence was exhausted");
         // Measure the action against its original instruction before navigation hands off.
@@ -349,10 +386,11 @@ public sealed class QaTwoRoomNavigationEnvironment : RlEnvironmentBehaviour
             string reason = player.Metrics.Completed ? "completed" : "timeout";
             if (roomThroughput) reason = "time_budget";
             if (player.Metrics.PlayerDied) reason = "player_died";
+            var metrics = observed as IQaMeasuredNavigator;
             Append("episodes.jsonl", new Episode
             {
                 seed = seed, completed = player.Metrics.Completed, reason = reason,
-                steps = player.Metrics.StepCount, elapsed_seconds = player.Metrics.ElapsedSeconds,
+                steps = player.Metrics.StepCount, max_actions = actionLimit, elapsed_seconds = player.Metrics.ElapsedSeconds,
                 path_length = pathLength, final_exit_distance = QaNavigationCoordinator.Distance(position, ExitPosition),
                 minimum_exit_distance = minimumExitDistance, waypoint_arrivals = arrivals,
                 assignments = WaypointVersion, replans = NavigationReplans,
@@ -366,7 +404,7 @@ public sealed class QaTwoRoomNavigationEnvironment : RlEnvironmentBehaviour
                 new_rooms = newRooms, room_handoffs = roomHandoffs, room_throughput = roomThroughput,
                 room_count = rooms.Length, room_sequence = roomSequence, mixed_rooms = mixedRooms,
                 room_types = mixedRooms ? Array.ConvertAll(mixedLayout.Rooms, room => room.type) : null,
-                observed_navigation = observedNavigation, orientation = observedNavigation ? seed % 4 : 0,
+                observed_navigation = observedNavigation, orientation = observedNavigation && !mixedRooms ? seed % 4 : 0,
                 exit_discovered = observedNavigation && HasDiscoveredExit(),
                 navigation_status = observedNavigation ? observed.Status : "oracle",
                 planner_builds = observedNavigation ? observed.PlannerBuilds : 0,
@@ -376,7 +414,16 @@ public sealed class QaTwoRoomNavigationEnvironment : RlEnvironmentBehaviour
                 goal_search_skips = observedNavigation ? observed.GoalSearchSkips : 0,
                 refinement_checks = observedNavigation ? observed.RefinementChecks : 0,
                 refined_cells = observedNavigation ? observed.RefinedCells : 0,
-                planning_milliseconds = observedNavigation ? observed.PlanningMilliseconds : 0
+                planning_milliseconds = observedNavigation ? observed.PlanningMilliseconds : 0,
+                navigator3 = navigator3,
+                navigator4 = navigator4,
+                interrupted_waypoints = metrics?.InterruptedWaypoints ?? 0,
+                recovery_attempts = metrics?.RecoveryAttempts ?? 0,
+                max_expansions = metrics?.MaxExpansions ?? 0,
+                max_queries = metrics?.MaxQueries ?? 0,
+                planning_samples = metrics == null ? null : new List<double>(metrics.Timings).ToArray(),
+                remembered_objects = sensors.Memory.Count,
+                actual_waypoint_arrivals = metrics?.WaypointArrivals ?? 0
             });
             actions.Flush();
             navigationEvents?.Flush();
@@ -432,7 +479,7 @@ public sealed class QaTwoRoomNavigationEnvironment : RlEnvironmentBehaviour
             ModelMapCell value = grid.ReadCell(cell);
             if (!value.Observed) continue;
             cells.Add(new PlanningCell { x = cell.x, z = cell.y, wall = value.Wall,
-                exit = value.Exit, visited = value.Visited, planner_state = observed.PlannerSnapshot.CellState(cell) });
+                exit = value.Exit, visited = value.Visited, planner_state = observed.PlannerSnapshot?.CellState(cell) ?? 0 });
         }
         var body = new QaNavigationCapsule(actor);
         if (label == null) label = observed.Status;
@@ -449,7 +496,7 @@ public sealed class QaTwoRoomNavigationEnvironment : RlEnvironmentBehaviour
             }));
     }
 
-    private bool HasDiscoveredExit() => sensors.Grid.ExitDiscoveryVersion > 0;
+    private bool HasDiscoveredExit() => sensors.Grid.ExitDiscoveryVersion > 0 || sensors.Memory.ExitVersion > 0;
 
     // Generated floor and exit positions are measurement data, never navigator inputs.
     private Vector3[] GeneratedFloors()
@@ -488,7 +535,13 @@ public sealed class QaTwoRoomNavigationEnvironment : RlEnvironmentBehaviour
         else { navigation.SetGoal(rooms[goalRoom].transform.position); roomHandoffs++; }
     }
 
-    [Serializable] private class Settings { public bool training_rewards, room_throughput, room_sequence, mixed_rooms, observed_navigation; }
+    [Serializable] private class Settings
+    {
+        public bool training_rewards, room_throughput, room_sequence, mixed_rooms, observed_navigation, navigator3, navigator4;
+        public bool expansive_rooms;
+        public int max_actions;
+        public int[] room_action_limits;
+    }
     [Serializable] private class NavigationEvent
     {
         public int seed, step, waypoint_version, route_points;
@@ -523,6 +576,9 @@ public sealed class QaTwoRoomNavigationEnvironment : RlEnvironmentBehaviour
         public Vector3 spawn, exit;
         public Vector3[] floors, initial_route, room_centers;
         public bool mixed_rooms;
+        public bool expansive_rooms;
+        public QaMixedRoomLayout.Connector[] connectors;
+        public int shortest_path_cells;
         public QaMixedRoomLayout.RoomData[] room_details;
         public bool observed_navigation, initial_exit_visible;
         public int orientation;
@@ -533,6 +589,8 @@ public sealed class QaTwoRoomNavigationEnvironment : RlEnvironmentBehaviour
     }
     [Serializable] private class ActionRecord
     {
+        public string search_phase;
+        public int queries, expansions, candidate_cursor;
         public int seed, step, waypoint_version, new_rooms, goal_room;
         public bool has_waypoint;
         public string phase;
@@ -546,6 +604,7 @@ public sealed class QaTwoRoomNavigationEnvironment : RlEnvironmentBehaviour
     [Serializable] private class Episode
     {
         public int seed, steps, waypoint_arrivals, assignments, replans, no_waypoint_actions, low_movement_actions, away_actions, stuck_events;
+        public int max_actions;
         public bool completed, entered_exit_room;
         public bool training_rewards;
         public string reason, final_phase;
@@ -562,6 +621,10 @@ public sealed class QaTwoRoomNavigationEnvironment : RlEnvironmentBehaviour
         public int orientation, planner_builds, goal_selections, route_searches, abandoned_goals;
         public int goal_search_skips, refinement_checks, refined_cells;
         public double planning_milliseconds;
+        public bool navigator3, navigator4;
+        public int interrupted_waypoints, recovery_attempts, max_expansions, max_queries, remembered_objects;
+        public int actual_waypoint_arrivals;
+        public double[] planning_samples;
         public string navigation_status;
     }
 }
