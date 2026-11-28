@@ -7,12 +7,29 @@
   "model_steps": 656793,
   "optimizer_epochs": 25610,
   "completed_lineage_episodes": 4700,
-  "checkpoint_learning_rate": 0.00002,
+  "checkpoint_learning_rate": 2e-05,
   "parent_evaluation_phase": "after-400-two-room",
   "throughput_phase": "after-400-empty",
   "recorded_two_room_exits": 57,
   "recorded_two_room_cases": 100,
   "new_training_authorized": false,
   "deployment_changed": false,
-  "notes": "Selection reference only. Existing runners still require an explicit run config and episode budget. Preserve QA-59 and QA-60 as alternative experiments."
+  "notes": "QA-50 with restored QA-67 observed navigator is the selected tested two-room pairing. Historical privileged-navigation scores are separate. QA-55 has not been evaluated with this navigator. Runners require an explicit config; this reference does not export or replace the separate game-demo model. Navigator 3 / QA-74 is a separately saved candidate (62/100 matched exits); it is not selected automatically. Shared interface compatibility is checked separately from historical source identity.",
+  "selected_navigator": "QA-67",
+  "navigator_evidence": "../SavedModels/qa/local-waypoint-v1/diagnostics/qa67-navigation-20261116-100446-evaluate/campaign.json",
+  "navigator_source_sha256": {
+    "Assets/PCGDungeon/Scripts/QA/ModelSensorPackage.cs": "da018f0d30bbeb41d061eb1c051362bb5b30bd9c11f4d9d005e7d4d8bce01ed7",
+    "Assets/PCGDungeon/Scripts/QA/QaMapNavigation.cs": "c37672ce7bc50e06ad8d913535a9ded4475b86b37990aba93dd4535a38368d28",
+    "Assets/PCGDungeon/Scripts/QA/QaPlayerController.cs": "447fe9c37a0d6ef5ac299c48ee6ce4ff8bdf5288f706dac7da25bd062210dc46",
+    "Assets/PCGDungeon/Scripts/QA/QaExitZone.cs": "7a0a2200e11b37d17b39b5f197fb71626de3373773f7c8b1b0735bea65c98d34",
+    "Assets/PCGDungeon/Scripts/QA/QaNavigationCoordinator.cs": "c678e2a4f09d3932ad449a05edc098644cb76a2f842774431e847a2acf0052fa",
+    "Assets/PCGDungeon/Scripts/QA/ModelSensorGrid.cs": "a696c627427644c853be9209aae7973998275b206b6b5e01db9305c0ef8b39ed"
+  },
+  "selected_pair_observed_two_room_exits": 49,
+  "selected_pair_observed_two_room_cases": 100,
+  "selected_pairing": "Navigator 1",
+  "selected_pairing_manifest": "../SavedModels/qa/local-waypoint-v1/pairings/navigator-1/pairing.json",
+  "alternative_pairing_manifest": "../SavedModels/qa/local-waypoint-v1/pairings/navigator-2/pairing.json",
+  "candidate_pairing_manifest": "../SavedModels/qa/local-waypoint-v1/pairings/navigator-3/pairing.json",
+  "navigator_source_sha256_scope": "Historical QA-67 evaluation and saved Navigator 1 pairing. Current shared sensing/interface code also supports Navigator 3; these hashes identify the archived evaluated source."
 }
