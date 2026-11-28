@@ -7,6 +7,7 @@ internal sealed class QaWaypointMapSearch
 {
     public const int Budget = 256;
     public bool ForExit { get; }
+    public bool ForCoverage { get; }
     public bool Finished { get; private set; }
     public int LastExpansions { get; private set; }
     public int ReachedCells => cost.Count;
@@ -42,7 +43,8 @@ internal sealed class QaWaypointMapSearch
     }
 
     public QaWaypointMapSearch(ModelSensorGrid grid, Vector3 origin, bool forExit, Bounds exitBounds, Vector2Int preferredCell,
-        Func<Vector2Int, bool> excluded, Func<Vector3, bool> freshFrontier, Func<Vector3, Vector3, bool> allowsApproach)
+        Func<Vector2Int, bool> excluded, Func<Vector3, bool> freshFrontier, Func<Vector3, Vector3, bool> allowsApproach,
+        bool forCoverage = false)
     {
         this.grid = grid;
         this.excluded = excluded;
@@ -50,6 +52,7 @@ internal sealed class QaWaypointMapSearch
         this.allowsApproach = allowsApproach;
         this.exitBounds = exitBounds;
         ForExit = forExit;
+        ForCoverage = forCoverage;
         start = grid.CellAt(origin);
         this.preferredCell = preferredCell;
         closest = start; closestDistance = (preferredCell - start).sqrMagnitude;
@@ -134,6 +137,7 @@ internal sealed class QaWaypointMapSearch
             Vector3 closest = exitBounds.ClosestPoint(point);
             return Mathf.Abs(closest.x - point.x) < 0.01f && Mathf.Abs(closest.z - point.z) < 0.01f;
         }
+        if (ForCoverage) return freshFrontier(point);
         bool frontier = !grid.ReadCell(cell + Vector2Int.right).Observed ||
             !grid.ReadCell(cell + Vector2Int.left).Observed || !grid.ReadCell(cell + Vector2Int.up).Observed ||
             !grid.ReadCell(cell + Vector2Int.down).Observed;

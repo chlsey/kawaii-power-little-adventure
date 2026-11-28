@@ -22,6 +22,8 @@ public sealed class QaNavigator4 : IQaMeasuredNavigator
     private readonly Dictionary<(Leg, Vector2Int), Vector3> failedDoorApproaches = new();
     public bool SteeringDoor => HasWaypoint && (leg == Leg.DoorLineUp || leg == Leg.DoorCross);
     public bool AssistStalledWaypoints { get; set; }
+    public bool ExploreKnownFloor { get; set; }
+    public int CoverageSearches { get; private set; }
     public bool CollectBlockingLoot { get; set; }
     public Collider WaypointLoot { get; private set; }
     public bool AssistingWaypoint { get; private set; }
@@ -64,6 +66,7 @@ public sealed class QaNavigator4 : IQaMeasuredNavigator
     private int discoveryCursor;
     private Vector2Int? approachedFrontier;
     private (int map, int objects, Vector2Int cell)? failedExit, failedFrontier, searchOrigin, choicesOrigin;
+    private (int map, int objects, Vector2Int cell)? failedCoverage;
     private (int, int, Vector2Int) Here => (grid.NavigationVersion, objectVersion, grid.CellAt(position));
     private float bestDistance, tolerance;
     private float lastRadius;
@@ -120,7 +123,8 @@ public sealed class QaNavigator4 : IQaMeasuredNavigator
     public int LastQueries => clearance.Queries;
     public int LastExpansions { get; private set; }
     public int CandidateCursor => choiceIndex;
-    public string SearchPhase => search == null ? "idle" : search.ForExit ? "exit_route" : "frontier_route";
+    public string SearchPhase => search == null ? "idle" : search.ForExit ? "exit_route" :
+        search.ForCoverage ? "coverage_route" : "frontier_route";
     private float Range => Mathf.Min(MaxWaypointDistance, sensors.RayRange);
     private static bool IsExitLeg(Leg value) => value == Leg.Exit || value == Leg.MapExit;
     private static float Distance(Vector3 a, Vector3 b) => QaNavigationCoordinator.Distance(a, b);
@@ -137,6 +141,8 @@ public sealed class QaNavigator4 : IQaMeasuredNavigator
         leg = Leg.Explore; lastRadius = 0f; wallCount = rayExitJournal = choiceIndex = routeIndex = routeScan = stalled = 0;
         WaypointVersion = Replans = AbandonedGoals = PlannerBuilds = GoalSelections = RouteSearches = 0;
         DoorwayAssignments = 0;
+        CoverageSearches = 0;
+        failedCoverage = null;
         AssistingWaypoint = false;
         WaypointLoot = null;
         AssistAttempts = 0;
@@ -176,6 +182,7 @@ public sealed class QaNavigator4 : IQaMeasuredNavigator
             int removed = stalls.RemoveAll(s => completedActions - s.recordedAction >= StallMemoryActions);
             // Routes that previously failed may now have a usable first edge, even at the same position.
             failedExit = failedFrontier = null;
+            failedCoverage = null;
             search = null;
             choices.Clear();
             DiagnosticEvent?.Invoke($"stall_memory_expired count={removed}");
@@ -277,10 +284,17 @@ public sealed class QaNavigator4 : IQaMeasuredNavigator
         {
             Status = "checking_route_legs"; return;
         }
-        if (escapeOrigin.HasValue && search != null) { Status = SearchPhase; return; }
+        if (search != null && (escapeOrigin.HasValue || search.ForCoverage)) { Status = SearchPhase; return; }
 
         if (FailedHere(false) && search == null)
         {
+            // A new viewpoint on mapped floor can reveal space that the current rays cannot see.
+            if (ExploreKnownFloor && (!failedCoverage.HasValue || failedCoverage.Value != Here))
+            {
+                StartSearch(false, grid.CellAt(position), forCoverage: true);
+                Status = SearchPhase;
+                return;
+            }
             GoalSearchSkips++; Status = "observed_space_exhausted"; return;
         }
         // During escape, reserve the action budget for the route to another frontier.
@@ -693,10 +707,16 @@ public sealed class QaNavigator4 : IQaMeasuredNavigator
         return failure.HasValue && failure.Value.Equals(Here);
     }
 
-    private void StartSearch(bool forExit, Vector2Int preferred = default)
+    private void StartSearch(bool forExit, Vector2Int preferred = default, bool forCoverage = false)
     {
         if (forExit) preferred = grid.CellAt(exitBounds.center);
-        search = new QaWaypointMapSearch(grid, position, forExit, exitBounds, preferred, rejected.Contains, FreshFrontier, AllowsApproach);
+        Func<Vector3, bool> destination = FreshFrontier;
+        if (forCoverage)
+        {
+            CoverageSearches++;
+            destination = point => VisitDistance(point) >= 1f;
+        }
+        search = new QaWaypointMapSearch(grid, position, forExit, exitBounds, preferred, rejected.Contains, destination, AllowsApproach, forCoverage);
         RouteSearches++; searchOrigin = Here;
     }
 
@@ -722,13 +742,15 @@ public sealed class QaNavigator4 : IQaMeasuredNavigator
             if (HasWaypoint && (!finished.ForExit || IsExitLeg(leg) || leg == Leg.Retreat)) return;
             if (TryRouteLeg(routePurpose) || routeIndex < mapRoute.Count) return;
             // The first leg was rejected. Search around it before declaring the map exhausted.
-            if (escapeOrigin.HasValue)
+            if (escapeOrigin.HasValue && !finished.ForCoverage)
             {
                 StartSearch(finished.ForExit, grid.CellAt(finished.Path[finished.Path.Count - 1]));
                 return;
             }
         }
-        if (finished.ForExit) failedExit = searchOrigin; else failedFrontier = searchOrigin;
+        if (finished.ForExit) failedExit = searchOrigin;
+        else if (finished.ForCoverage) failedCoverage = searchOrigin;
+        else failedFrontier = searchOrigin;
         DiagnosticEvent?.Invoke(finished.ForExit ? "exit_route_unavailable" : "frontier_route_unavailable");
     }
 
