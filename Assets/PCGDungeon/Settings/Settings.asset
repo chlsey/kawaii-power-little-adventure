@@ -81,5 +81,8 @@ MonoBehaviour:
       size: {x: 4, y: 4}
     treasureRoomCount: 2
     minTreasureSeparation: 2
+    exitRequiresKey: 1
+    exitKey: {fileID: 11400000, guid: 15b05782cd64a4b22ba9101902926e5a, type: 2}
+    minKeyDistanceFromExit: 3
     exitPrefab: {fileID: 0}
-    exitRequiresInteract: 0
+    exitRequiresInteract: 1

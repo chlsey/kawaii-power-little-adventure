@@ -18,6 +18,8 @@ public sealed class PlayerHud : MonoBehaviour
 
     private QaPlayerController player;
     private QaExitZone exit;
+    // Any one exit door; they lock and unlock together. Refreshed with the enemy list.
+    private ExitLock exitLock;
     private GUIStyle style;
     private EnemyBrain[] enemies = new EnemyBrain[0];
     private float nextEnemyRefresh;
@@ -79,6 +81,13 @@ public sealed class PlayerHud : MonoBehaviour
             return "Exit: none";
 
         float distance = Vector3.Distance(player.transform.position, exit.transform.position);
+        if (exitLock != null && exitLock.IsLocked)
+        {
+            return player.Equipment.HasExitKey
+                ? $"Exit: {distance:0} m (locked - press E on its door, you have the key)"
+                : $"Exit: {distance:0} m (locked - find the key)";
+        }
+
         return exit.RequireInteract ? $"Exit: {distance:0} m (press E on it)" : $"Exit: {distance:0} m";
     }
 
@@ -88,6 +97,8 @@ public sealed class PlayerHud : MonoBehaviour
         if (Time.unscaledTime >= nextEnemyRefresh)
         {
             enemies = FindObjectsByType<EnemyBrain>(FindObjectsSortMode.None);
+            if (exitLock == null)
+                exitLock = FindFirstObjectByType<ExitLock>();
             nextEnemyRefresh = Time.unscaledTime + EnemyRefreshSeconds;
         }
 

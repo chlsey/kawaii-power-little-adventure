@@ -101,6 +101,15 @@ public class Data
     [Min(0)]
     [SerializeField] public int minTreasureSeparation = 2;
 
+    // Places a key in a room far from the exit; the exit room stays shut without it.
+    // Off for QA and training, since the trained models cannot pick up keys or open doors.
+    [SerializeField] public bool exitRequiresKey;
+    // The key item. Empty spawns a gold placeholder key.
+    [SerializeField] public KeyDefinition exitKey;
+    // Rooms walked through between the key room and the exit room.
+    [Min(0)]
+    [SerializeField] public int minKeyDistanceFromExit = 3;
+
     // Level exit model. Empty builds a glowing pillar and light as a placeholder.
     [SerializeField] public GameObject exitPrefab;
     // Off: touching the exit completes the level (what the QA bot and trained models do).

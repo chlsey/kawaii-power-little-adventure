@@ -70,6 +70,12 @@ public class Generator : MonoBehaviour
     private List<RoomTemplate> treasureRooms;
     private int treasureRoomCount;
     private int minTreasureSeparation;
+    private bool exitRequiresKey;
+    private int minKeyDistanceFromExit;
+    private KeyDefinition exitKey;
+    private Room keyRoom;
+    private List<ExitLock> exitLocks = new List<ExitLock>();
+    private KeyDefinition placeholderKey;
 
     private GameObject boss;
     private GameObject player;
@@ -101,6 +107,9 @@ public class Generator : MonoBehaviour
     public GenerationSettings GenerationSettings { get => generationSettings; }
     public List<Room> PuzzleRooms { get => puzzleRooms; }
     public int RequestedPuzzleRoomCount { get => puzzleRoomCount; }
+    public bool ExitRequiresKey { get => exitRequiresKey; }
+    public Room KeyRoom { get => keyRoom; }
+    public List<ExitLock> ExitLocks { get => exitLocks; }
 
     
     public bool RunProgram(PcgGenerationParameters parameters)
@@ -143,6 +152,8 @@ public class Generator : MonoBehaviour
         doorGameObjects.Clear();
         puzzleRooms.Clear();
         occupiedTiles.Clear();
+        exitLocks.Clear();
+        keyRoom = null;
 
         if(transform.childCount > 0)
         {
@@ -272,6 +283,9 @@ public class Generator : MonoBehaviour
         treasureRooms = settings.treasureRooms ?? new List<RoomTemplate>();
         treasureRoomCount = settings.treasureRoomCount;
         minTreasureSeparation = settings.minTreasureSeparation;
+        exitRequiresKey = settings.exitRequiresKey;
+        minKeyDistanceFromExit = settings.minKeyDistanceFromExit;
+        exitKey = settings.exitKey;
 
         enemies = settings.enemies;
         if (!CheckListObject(Enemies))
@@ -374,6 +388,8 @@ public class Generator : MonoBehaviour
 
         RoomRoleAssigner.Assign(predungeon, new RoomRoleParameters
         {
+            PlaceExitKey = exitRequiresKey,
+            MinKeyDistanceFromExit = minKeyDistanceFromExit,
             TreasureRoomCount = treasureRoomCount,
             MinTreasureSeparation = minTreasureSeparation,
             PuzzleRoomCount = puzzleRoomCount,
@@ -398,6 +414,8 @@ public class Generator : MonoBehaviour
         PlaceRoomTemplates(predungeon);
 
         SpawnEntities();
+
+        LockExitAndPlaceKey(predungeon);
 
         SpawnQaPlaceholders();
 
@@ -532,8 +550,9 @@ public class Generator : MonoBehaviour
             List<DungeonDoor> roomDoors = new List<DungeonDoor>();
             foreach (GameObject doorObject in doorGameObjects)
             {
+                // An exit door next to a puzzle room stays locked until the key is used.
                 DungeonDoor door = doorObject != null ? doorObject.GetComponent<DungeonDoor>() : null;
-                if (door != null && doorSearch.Contains(door.transform.position))
+                if (door != null && doorSearch.Contains(door.transform.position) && door.GetComponent<ExitLock>() == null)
                     roomDoors.Add(door);
             }
 
@@ -1633,6 +1652,150 @@ public class Generator : MonoBehaviour
                     chest.FallbackPickup = lootPickup;
             }
         }
+    }
+
+    // Shuts the exit room behind locked doors and puts the key in the key room. Doors
+    // the door pass already placed on an entrance are reused; entrances without one
+    // get a door of their own, so the lock never depends on that pass spotting a doorway.
+    private void LockExitAndPlaceKey(Predungeon predungeon)
+    {
+        int keyIndex = predungeon.Rooms.FindIndex(room => room.Role == RoomType.Key);
+        // Without a key room or an entrance there is nothing to lock; the validator rejects the dungeon.
+        if (!exitRequiresKey || keyIndex < 0 || predungeon.ExitEntrances.Count == 0)
+            return;
+
+        RectInt exitRect = predungeon.Rooms[predungeon.BossRoom].Rect;
+        foreach (Vector2Int cell in predungeon.ExitEntrances)
+        {
+            List<DungeonDoor> entranceDoors = DoorsAt(cell);
+            if (entranceDoors.Count == 0)
+                entranceDoors.Add(CreateExitDoor(cell, exitRect));
+
+            foreach (DungeonDoor door in entranceDoors)
+                exitLocks.Add(door.gameObject.AddComponent<ExitLock>());
+        }
+
+        KeyDefinition keyItem = exitKey;
+        if (keyItem == null)
+        {
+            if (placeholderKey == null)
+            {
+                placeholderKey = ScriptableObject.CreateInstance<KeyDefinition>();
+                placeholderKey.name = "Exit Key";
+            }
+            keyItem = placeholderKey;
+        }
+
+        keyRoom = parentRooms[keyIndex];
+        Vector3 floor = FloorPositionAwayFromWalls(predungeon.Rooms[keyIndex].Rect, KeyWallDistance);
+        QaLootPickup key = QaLootPickup.Spawn(keyItem, null, floor, keyRoom.transform);
+        if (exitKey == null)
+            key.GetComponent<Renderer>().material.color = new Color(1f, 0.8f, 0.1f);
+        else
+            FitToSize(key.transform, floor, KeySize, KeyHoverHeight);
+    }
+
+    // Key models come at any scale (store assets are often real-world size, a few
+    // centimetres), so the key is scaled to a size the player can spot and set hovering
+    // above the floor tile instead of buried in it.
+    private const float KeySize = 0.6f;
+    private const float KeyHoverHeight = 0.4f;
+    // Tiles between the key and the nearest wall, so a wall between it and the camera can't hide it.
+    private const int KeyWallDistance = 2;
+
+    // A random free floor tile with at least minDistance tiles between it and the room's
+    // walls. Rooms too small for that give their most central tiles instead.
+    private Vector3 FloorPositionAwayFromWalls(RectInt rect, int minDistance)
+    {
+        List<Vector2Int> best = new List<Vector2Int>();
+        int bestDistance = -1;
+
+        foreach (Vector2Int cell in rect.allPositionsWithin)
+        {
+            if (area[cell.x, cell.y] == null || occupiedTiles.Contains(cell))
+                continue;
+
+            // Edge tiles have no tiles between them and the wall. Anything past the
+            // minimum is equally good, so the key isn't always dead centre.
+            int distance = Mathf.Min(Mathf.Min(cell.x - rect.xMin, rect.xMax - 1 - cell.x), Mathf.Min(cell.y - rect.yMin, rect.yMax - 1 - cell.y));
+            distance = Mathf.Min(distance, minDistance);
+
+            if (distance > bestDistance)
+            {
+                bestDistance = distance;
+                best.Clear();
+            }
+            if (distance == bestDistance)
+                best.Add(cell);
+        }
+
+        if (best.Count == 0)
+            return new Vector3(rect.center.x - 0.5f, 0f, rect.center.y - 0.5f);
+
+        Vector2Int pick = best[Random.Range(0, best.Count)];
+        return area[pick.x, pick.y].transform.position;
+    }
+
+    private static void FitToSize(Transform model, Vector3 floor, float size, float hoverHeight)
+    {
+        Renderer[] renderers = model.GetComponentsInChildren<Renderer>();
+        if (renderers.Length == 0)
+            return;
+
+        Bounds bounds = CombinedBounds(renderers);
+        float largest = Mathf.Max(bounds.size.x, bounds.size.y, bounds.size.z);
+        if (largest > 0f)
+            model.localScale *= size / largest;
+
+        bounds = CombinedBounds(renderers);
+        model.position += new Vector3(floor.x - bounds.center.x, floor.y + hoverHeight - bounds.min.y, floor.z - bounds.center.z);
+    }
+
+    private List<DungeonDoor> DoorsAt(Vector2Int cell)
+    {
+        List<DungeonDoor> found = new List<DungeonDoor>();
+        foreach (GameObject doorObject in doorGameObjects)
+        {
+            DungeonDoor door = doorObject != null ? doorObject.GetComponent<DungeonDoor>() : null;
+            if (door == null)
+                continue;
+
+            Vector3 doorway = door.ClosedWorldPosition;
+            if (Mathf.Abs(doorway.x - cell.x) < 0.5f && Mathf.Abs(doorway.z - cell.y) < 0.5f)
+                found.Add(door);
+        }
+
+        return found;
+    }
+
+    // A door across the entrance tile, facing the exit room. Uses the settings' first
+    // door prefab, or a plain slab when there is none.
+    private DungeonDoor CreateExitDoor(Vector2Int cell, RectInt exitRect)
+    {
+        // A door spans x by default, which blocks a doorway entered along y.
+        bool enteredAlongY = exitRect.Contains(cell + Vector2Int.up) || exitRect.Contains(cell + Vector2Int.down);
+        Quaternion rotation = enteredAlongY ? Quaternion.identity : Quaternion.Euler(0f, 90f, 0f);
+        Transform parent = area[cell.x, cell.y] != null ? area[cell.x, cell.y].transform.parent : transform;
+
+        GameObject doorObject;
+        if (doors.Count > 0 && doors[0].gameObject != null)
+        {
+            GameObject prefab = doors[0].gameObject;
+            doorObject = Instantiate(prefab, new Vector3(cell.x, prefab.transform.position.y, cell.y), rotation, parent);
+        }
+        else
+        {
+            doorObject = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            doorObject.name = "Exit Door (Placeholder)";
+            doorObject.transform.SetParent(parent);
+            doorObject.transform.SetPositionAndRotation(new Vector3(cell.x, 1f, cell.y), rotation);
+            doorObject.transform.localScale = new Vector3(1f, 2f, 0.15f);
+            doorObject.GetComponent<Renderer>().material.color = new Color(0.45f, 0.1f, 0.1f);
+        }
+
+        doorGameObjects.Add(doorObject);
+        DungeonDoor door = doorObject.GetComponent<DungeonDoor>();
+        return door != null ? door : doorObject.AddComponent<DungeonDoor>();
     }
 
     // The arch model can be authored at any size and orientation, so it is scaled and

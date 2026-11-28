@@ -19,12 +19,14 @@ public sealed class PlayerEquipment : MonoBehaviour
 
     public WeaponDefinition Weapon { get; private set; }
     public ShieldDefinition Shield { get; private set; }
+    public bool HasExitKey { get; private set; }
 
     // Restores the starting loadout at the start of each episode.
     public void ResetLoadout()
     {
         Weapon = startingWeapon;
         Shield = startingShield;
+        HasExitKey = false;
         activePowerups.Clear();
     }
 
@@ -39,6 +41,9 @@ public sealed class PlayerEquipment : MonoBehaviour
                 break;
             case ShieldDefinition shield:
                 Shield = shield;
+                break;
+            case KeyDefinition:
+                HasExitKey = true;
                 break;
             case PowerupDefinition powerup when !powerup.IsInstant:
                 activePowerups.Add(new ActivePowerup { Definition = powerup, RemainingSeconds = powerup.DurationSeconds });
