@@ -13,6 +13,8 @@ MonoBehaviour:
   m_Name: Settings
   m_EditorClassIdentifier: 
   generation:
+    dungeonType: 1
+    cathedral: {fileID: 11400000, guid: 071a783436d6e4f508a675e1a624861b, type: 2}
     minRooms: 10
     maxRooms: 15
     amountOfAdjacentRoomsToConnect: 3
@@ -74,3 +76,13 @@ MonoBehaviour:
       weight: 2
     puzzleRoomCount: 2
     puzzles: []
+    treasureRooms:
+    - prefab: {fileID: 8190412859328889282, guid: 7fe4390891fe0495b80fee03b7022fc5, type: 3}
+      size: {x: 4, y: 4}
+    treasureRoomCount: 2
+    minTreasureSeparation: 2
+    exitRequiresKey: 1
+    exitKey: {fileID: 11400000, guid: 15b05782cd64a4b22ba9101902926e5a, type: 2}
+    minKeyDistanceFromExit: 3
+    exitPrefab: {fileID: 0}
+    exitRequiresInteract: 1

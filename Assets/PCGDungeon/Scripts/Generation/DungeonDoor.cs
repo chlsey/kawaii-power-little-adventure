@@ -17,6 +17,8 @@ public sealed class DungeonDoor : MonoBehaviour
     public bool IsOpen { get => isOpen; }
     public bool IsLocked { get; private set; }
     public bool IsMoving { get => transform.localPosition != TargetPosition; }
+    // Where the door stands when shut, i.e. its doorway, wherever it has slid to.
+    public Vector3 ClosedWorldPosition { get => transform.parent != null ? transform.parent.TransformPoint(closedPosition) : closedPosition; }
 
     private Vector3 TargetPosition { get => isOpen ? openPosition : closedPosition; }
 

@@ -1,6 +1,6 @@
 // Checks a generated dungeon and decides whether it should be accepted.
-// Checks that something was generated and that every puzzle room can trap
-// and then release the player.
+// Checks that something was generated, that every puzzle room can trap
+// and then release the player, and that a locked exit has a key and a door.
 
 using UnityEngine;
 
@@ -26,7 +26,26 @@ public class DungeonValidator : MonoBehaviour
         if (generator.PlayerSpawnRoom == null)
             return ValidationResult.Fail("No spawn room was selected.");
 
-        return ValidatePuzzleRooms(generator);
+        ValidationResult puzzles = ValidatePuzzleRooms(generator);
+        if (!puzzles.IsValid)
+            return puzzles;
+
+        return ValidateExitKey(generator);
+    }
+
+    // A locked exit needs a key to open it and at least one door to lock.
+    private static ValidationResult ValidateExitKey(Generator generator)
+    {
+        if (!generator.ExitRequiresKey)
+            return ValidationResult.Pass();
+
+        if (generator.KeyRoom == null)
+            return ValidationResult.Fail("The exit needs a key but no key room could be placed.");
+
+        if (generator.ExitLocks.Count == 0)
+            return ValidationResult.Fail("The exit needs a key but has no doors to lock.");
+
+        return ValidationResult.Pass();
     }
 
     private static ValidationResult ValidatePuzzleRooms(Generator generator)

@@ -8,6 +8,10 @@ public sealed class PlayerHud : MonoBehaviour
 {
     private const float PickupMessageSeconds = 3f;
     private const float EnemyRefreshSeconds = 0.5f;
+    // The HUD is laid out for this screen height and scaled up past it.
+    private const float ReferenceScreenHeight = 720f;
+
+    [SerializeField] private float hudScale = 1.25f;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     private static void Install()
@@ -18,6 +22,8 @@ public sealed class PlayerHud : MonoBehaviour
 
     private QaPlayerController player;
     private QaExitZone exit;
+    // Any one exit door; they lock and unlock together. Refreshed with the enemy list.
+    private ExitLock exitLock;
     private GUIStyle style;
     private EnemyBrain[] enemies = new EnemyBrain[0];
     private float nextEnemyRefresh;
@@ -36,8 +42,12 @@ public sealed class PlayerHud : MonoBehaviour
         string text = player == null ? "HUD: no QaPlayerController in the scene (press R)" : Describe();
         int lines = text.Split('\n').Length;
 
-        GUI.Box(new Rect(10, 10, 520, 14 + lines * 26), GUIContent.none);
-        GUI.Label(new Rect(20, 16, 500, lines * 26), text, style);
+        // Grows with the window, so the HUD stays readable on large or high-DPI screens.
+        float scale = Mathf.Max(1f, Screen.height / ReferenceScreenHeight) * hudScale;
+        GUI.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1f));
+
+        GUI.Box(new Rect(10, 10, 580, 14 + lines * 26), GUIContent.none);
+        GUI.Label(new Rect(20, 16, 560, lines * 26), text, style);
     }
 
     private string Describe()
@@ -46,7 +56,8 @@ public sealed class PlayerHud : MonoBehaviour
 
         string status = player.IsDead ? "   DEAD - press R"
             : player.Metrics.Completed ? "   LEVEL CLEARED - press R"
-            : player.EpisodeActive ? "" : "   (no QA episode - press R)";
+            : !player.EpisodeActive ? "   (no QA episode - press R)"
+            : player.IsBlocking ? "   BLOCKING" : "";
         text.AppendLine($"HP {player.Health:0.#} / {player.MaxHealth:0.#}{status}");
 
         PlayerEquipment equipment = player.Equipment;
@@ -57,7 +68,7 @@ public sealed class PlayerHud : MonoBehaviour
 
         ShieldDefinition shield = equipment.Shield;
         text.AppendLine(shield != null
-            ? $"Shield: {shield.DisplayName} (-{shield.DamageReduction * 100f:0}% damage)"
+            ? $"Shield: {shield.DisplayName} (-{shield.DamageReduction * 100f:0}% dmg, Q block {equipment.ShieldDurability:0.#}/{shield.BlockCapacity:0.#})"
             : "Shield: none");
 
         string powerups = string.Join(", ", equipment.DescribeActivePowerups());
@@ -79,6 +90,13 @@ public sealed class PlayerHud : MonoBehaviour
             return "Exit: none";
 
         float distance = Vector3.Distance(player.transform.position, exit.transform.position);
+        if (exitLock != null && exitLock.IsLocked)
+        {
+            return player.Equipment.HasExitKey
+                ? $"Exit: {distance:0} m (locked - press E on its door, you have the key)"
+                : $"Exit: {distance:0} m (locked - find the key)";
+        }
+
         return exit.RequireInteract ? $"Exit: {distance:0} m (press E on it)" : $"Exit: {distance:0} m";
     }
 
@@ -88,6 +106,8 @@ public sealed class PlayerHud : MonoBehaviour
         if (Time.unscaledTime >= nextEnemyRefresh)
         {
             enemies = FindObjectsByType<EnemyBrain>(FindObjectsSortMode.None);
+            if (exitLock == null)
+                exitLock = FindFirstObjectByType<ExitLock>();
             nextEnemyRefresh = Time.unscaledTime + EnemyRefreshSeconds;
         }
 

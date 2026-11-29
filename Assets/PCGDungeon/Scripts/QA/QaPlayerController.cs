@@ -42,6 +42,9 @@ public sealed class QaPlayerController : MonoBehaviour
     public float Health => health;
     public float MaxHealth => maxHealth;
     public bool IsDead => health <= 0f;
+    // Held with the block ability while a shield is equipped. Stops incoming damage until
+    // the shield breaks, but the player can't attack.
+    public bool IsBlocking { get; private set; }
 
     private void Awake()
     {
@@ -49,6 +52,8 @@ public sealed class QaPlayerController : MonoBehaviour
         equipment = GetComponent<PlayerEquipment>();
         if (equipment == null)
             equipment = gameObject.AddComponent<PlayerEquipment>();
+        if (GetComponent<PlayerShieldBubble>() == null)
+            gameObject.AddComponent<PlayerShieldBubble>();
 
         // Health is live from spawn, not only during a QA episode; BeginTest refills it.
         health = maxHealth;
@@ -65,6 +70,7 @@ public sealed class QaPlayerController : MonoBehaviour
         stuckCheckPosition = transform.position;
         stepsSinceStuckCheck = 0;
         attackCooldownRemaining = 0f;
+        IsBlocking = false;
         equipment.ResetLoadout();
         episodeActive = true;
     }
@@ -87,7 +93,8 @@ public sealed class QaPlayerController : MonoBehaviour
 
         Move(action);
 
-        if (action.Attack && attackCooldownRemaining <= 0f)
+        IsBlocking = action.Block && equipment.CanBlock;
+        if (action.Attack && !IsBlocking && attackCooldownRemaining <= 0f)
             PerformAttack();
 
         if (action.Interact)
@@ -168,10 +175,18 @@ public sealed class QaPlayerController : MonoBehaviour
             equipment.Equip(item);
     }
 
-    // Called by enemy attacks. Shields and powerups reduce the damage first.
-    // Marks player death once health reaches zero.
+    // Called by enemy attacks. A raised shield soaks the hit first, and whatever breaks
+    // through is reduced by shields and powerups. Marks player death once health reaches zero.
     public void ReportDamage(float amount)
     {
+        if (IsBlocking)
+        {
+            amount = equipment.Block(amount);
+            IsBlocking = equipment.CanBlock;
+            if (amount <= 0f)
+                return;
+        }
+
         amount = equipment.DamageTaken(amount);
         if (IsDead || amount <= 0f)
             return;
