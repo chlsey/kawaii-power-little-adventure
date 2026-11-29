@@ -11,6 +11,8 @@ public partial class Generator : MonoBehaviour
     //[SerializeField] private GameObject m_wall;
 
     [SerializeField] private GenerationSettings generationSettings;
+    // Prints each stage-one map to the console as ASCII, for checking a layout by eye.
+    [SerializeField] private bool logPredungeon;
 
     private DungeonType dungeonType;
     private CathedralParameters cathedralParameters;
@@ -389,6 +391,9 @@ public partial class Generator : MonoBehaviour
             return false;
         }
 
+        if (logPredungeon)
+            Debug.Log($"{dungeonType} predungeon ({predungeon.Width}x{predungeon.Height}, {predungeon.CountFloor()} floor tiles):\n{predungeon.ToAscii()}");
+
         RoomRoleAssigner.Assign(predungeon, new RoomRoleParameters
         {
             PlaceExitKey = exitRequiresKey,
@@ -512,6 +517,34 @@ public partial class Generator : MonoBehaviour
             foreach (Vector2Int cell in preCorridor.Cells)
             {
                 CreateFloor(cell.x, cell.y, corridor.transform);
+            }
+        }
+
+        BuildLooseFloor(predungeon);
+    }
+
+    // Floor in the grid that no room or corridor listed, e.g. hallways a generator
+    // drew straight into the grid. Built as one extra corridor so nothing carved is
+    // lost. The existing generators list all their floor, so they never get here and
+    // keep generating the same dungeons.
+    private void BuildLooseFloor(Predungeon predungeon)
+    {
+        GameObject loose = null;
+        for (int x = 0; x < predungeon.Width; x++)
+        {
+            for (int y = 0; y < predungeon.Height; y++)
+            {
+                if (area[x, y] != null || !predungeon.IsFloor(new Vector2Int(x, y)))
+                    continue;
+
+                if (loose == null)
+                {
+                    loose = Instantiate(emptyObject, transform);
+                    loose.name = "Corridor " + corridors.Count;
+                    corridors.Add(loose);
+                }
+
+                CreateFloor(x, y, loose.transform);
             }
         }
     }

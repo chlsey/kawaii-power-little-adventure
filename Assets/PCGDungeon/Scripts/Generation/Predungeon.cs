@@ -1,13 +1,19 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// Stage one's output: which tiles are walkable, before any tile prefab is chosen.
+// Stage one's output: what each tile is, before any tile prefab is chosen.
 // The grid starts entirely solid and generators carve floor out of it;
 // Generator.BuildTiles then turns the result into room and corridor objects.
 public enum PreTile : byte
 {
+    // Untouched rock.
     Solid,
-    Floor
+    Floor,
+    // Rock a generator has marked as a room's or hallway's wall, for layouts whose
+    // rules need to know where walls are (e.g. gluing new rooms onto an existing
+    // wall). Not walkable, like Solid. Generators that never write it get the same
+    // walls as before, since stage two still puts walls next to every floor tile.
+    Wall
 }
 
 public class PreRoom
@@ -119,13 +125,34 @@ public class Predungeon
         tiles = new PreTile[width, height];
     }
 
-    public bool IsFloor(Vector2Int cell)
+    public bool InBounds(Vector2Int cell)
     {
-        return cell.x >= 0 && cell.x < Width && cell.y >= 0 && cell.y < Height
-            && tiles[cell.x, cell.y] == PreTile.Floor;
+        return cell.x >= 0 && cell.x < Width && cell.y >= 0 && cell.y < Height;
     }
 
-    // True if no tile of the rect (the part inside the grid) is floor yet.
+    // Outside the grid reads as Solid.
+    public PreTile Get(Vector2Int cell)
+    {
+        return InBounds(cell) ? tiles[cell.x, cell.y] : PreTile.Solid;
+    }
+
+    public void Set(Vector2Int cell, PreTile tile)
+    {
+        tiles[cell.x, cell.y] = tile;
+    }
+
+    public bool IsFloor(Vector2Int cell)
+    {
+        return Get(cell) == PreTile.Floor;
+    }
+
+    public bool IsWall(Vector2Int cell)
+    {
+        return Get(cell) == PreTile.Wall;
+    }
+
+    // True if every tile of the rect (the part inside the grid) is untouched rock:
+    // nothing carved or walled there yet.
     public bool IsSolid(RectInt rect)
     {
         for (int x = Mathf.Max(rect.xMin, 0); x < Mathf.Min(rect.xMax, Width); x++)
@@ -151,14 +178,129 @@ public class Predungeon
 
     public int CountFloor()
     {
+        return Count(PreTile.Floor);
+    }
+
+    public int Count(PreTile kind)
+    {
         int count = 0;
         foreach (PreTile tile in tiles)
         {
-            if (tile == PreTile.Floor)
+            if (tile == kind)
                 count++;
         }
 
         return count;
+    }
+
+    // Marks the ring of tiles around rect as wall, leaving floor alone so an existing
+    // opening through the ring stays open.
+    public void WallAround(RectInt rect)
+    {
+        for (int x = rect.xMin - 1; x <= rect.xMax; x++)
+        {
+            for (int y = rect.yMin - 1; y <= rect.yMax; y++)
+            {
+                Vector2Int cell = new Vector2Int(x, y);
+                bool ring = x == rect.xMin - 1 || x == rect.xMax || y == rect.yMin - 1 || y == rect.yMax;
+                if (ring && InBounds(cell) && tiles[x, y] == PreTile.Solid)
+                    tiles[x, y] = PreTile.Wall;
+            }
+        }
+    }
+
+    // Marks every solid tile touching floor, diagonals included, as wall: the same
+    // tiles stage two puts wall models on.
+    public void WallOffFloor()
+    {
+        List<Vector2Int> walls = new List<Vector2Int>();
+        for (int x = 0; x < Width; x++)
+        {
+            for (int y = 0; y < Height; y++)
+            {
+                if (tiles[x, y] == PreTile.Solid && TouchesFloor(new Vector2Int(x, y)))
+                    walls.Add(new Vector2Int(x, y));
+            }
+        }
+
+        foreach (Vector2Int cell in walls)
+            tiles[cell.x, cell.y] = PreTile.Wall;
+    }
+
+    private bool TouchesFloor(Vector2Int cell)
+    {
+        for (int dx = -1; dx <= 1; dx++)
+        {
+            for (int dy = -1; dy <= 1; dy++)
+            {
+                if ((dx != 0 || dy != 0) && IsFloor(cell + new Vector2Int(dx, dy)))
+                    return true;
+            }
+        }
+
+        return false;
+    }
+
+    // One character per tile, in the classic roguelike style: ' ' solid, '.' floor,
+    // '#' wall. The first line is the top of the map (highest y), so it reads like the
+    // scene seen from above. For logs and tests; the grid stays the real data.
+    public const char SolidChar = ' ';
+    public const char FloorChar = '.';
+    public const char WallChar = '#';
+
+    public string ToAscii()
+    {
+        var text = new System.Text.StringBuilder((Width + 1) * Height);
+        for (int y = Height - 1; y >= 0; y--)
+        {
+            for (int x = 0; x < Width; x++)
+                text.Append(ToChar(tiles[x, y]));
+            if (y > 0)
+                text.Append('\n');
+        }
+
+        return text.ToString();
+    }
+
+    // Reads a map written by ToAscii. Short lines are padded with solid rock; rooms,
+    // corridors and roles are not part of the text and start empty.
+    public static Predungeon FromAscii(string ascii)
+    {
+        string[] lines = ascii.Replace("\r", "").Split('\n');
+        int width = 0;
+        foreach (string line in lines)
+            width = Mathf.Max(width, line.Length);
+
+        Predungeon predungeon = new Predungeon(width, lines.Length);
+        for (int row = 0; row < lines.Length; row++)
+        {
+            int y = lines.Length - 1 - row;
+            for (int x = 0; x < lines[row].Length; x++)
+                predungeon.tiles[x, y] = FromChar(lines[row][x]);
+        }
+
+        return predungeon;
+    }
+
+    private static char ToChar(PreTile tile)
+    {
+        switch (tile)
+        {
+            case PreTile.Floor: return FloorChar;
+            case PreTile.Wall: return WallChar;
+            default: return SolidChar;
+        }
+    }
+
+    private static PreTile FromChar(char c)
+    {
+        switch (c)
+        {
+            case FloorChar: return PreTile.Floor;
+            case WallChar: return PreTile.Wall;
+            case SolidChar: return PreTile.Solid;
+            default: throw new System.FormatException($"'{c}' is not a predungeon tile.");
+        }
     }
 
     // The room whose centre is farthest from the given room's, or -1 if there is no other room.
@@ -180,7 +322,8 @@ public class Predungeon
         return farthest;
     }
 
-    // Returns whether the tile was solid, i.e. whether carving it changed anything.
+    // Returns whether the tile was solid or wall, i.e. whether carving it changed
+    // anything. Carving a wall opens a way through it.
     public bool Carve(Vector2Int cell)
     {
         if (tiles[cell.x, cell.y] == PreTile.Floor)
