@@ -20,6 +20,16 @@ public enum DungeonType
 [Serializable]
 public class Data
 {
+    public enum LevelStyle { Cathedral, Caves }
+    [Header("Level theme")]
+    public LevelStyle levelStyle;
+    [Header("Caves only")]
+    [Range(1, 4)] public int caveLavaPools = 2;
+    [Range(1, 3)] public int caveLavaRivers = 1;
+    public Material caveFloorMaterial;
+    public Material caveRockMaterial;
+    public Material caveLavaMaterial;
+    public Material caveWoodMaterial;
     [SerializeField] public DungeonType dungeonType;
     // Parameters for the Cathedral dungeon type. Empty uses the CathedralParameters defaults.
     [SerializeField] public CathedralSettings cathedral;
