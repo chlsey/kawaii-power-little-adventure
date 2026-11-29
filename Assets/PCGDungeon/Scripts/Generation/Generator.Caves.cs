@@ -28,11 +28,6 @@ public partial class Generator
         }
         playerSpawnRoom = parentRooms[0];
         bossSpawnRoom = parentRooms[1];
-        for (int i = 1; i < rooms; i++)
-        {
-            parentRooms[0].ConnectedRooms.Add(parentRooms[i]);
-            parentRooms[i].ConnectedRooms.Add(parentRooms[0]);
-        }
         var visualRoot = new GameObject("Cave rock and lava");
         visualRoot.transform.SetParent(transform, false);
         CaveVisuals visuals = visualRoot.AddComponent<CaveVisuals>();
@@ -75,6 +70,7 @@ public partial class Generator
         }
         foreach (Vector2Int pool in plan.Pools) visuals.PoolLight(new Vector3(pool.x + 0.5f, 1f, pool.y + 1f));
         puzzleRoomCount = 0; // This open cave has no artificial door-locked rooms.
+        exitRequiresKey = false; // Nor doors to lock the exit behind, so the validator must not expect a key.
         SpawnEntities();
         SpawnQaPlaceholders();
         // Pickups must not turn a validated one-tile bridge/passage into an obstacle.
