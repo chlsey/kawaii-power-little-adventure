@@ -9,9 +9,21 @@ public class GenerationSettings : ScriptableObject
     [SerializeField] public Data generation;
 }
 
+// Which predungeon generator lays out the level. Add a value here and a case in
+// Generator.CreatePredungeonGenerator for each new dungeon type.
+public enum DungeonType
+{
+    RoomsAndCorridors,
+    Cathedral
+}
+
 [Serializable]
 public class Data
 {
+    [SerializeField] public DungeonType dungeonType;
+    // Parameters for the Cathedral dungeon type. Empty uses the CathedralParameters defaults.
+    [SerializeField] public CathedralSettings cathedral;
+
     [SerializeField] public int minRooms;
     [SerializeField] public int maxRooms;
 
@@ -80,11 +92,40 @@ public class Data
     // Puzzle prefabs (each with a RoomPuzzle component). Empty uses a placeholder lever.
     [SerializeField] public List<ObjectList> puzzles = new List<ObjectList>();
 
+    // Fixed-shape loot rooms. The cathedral carves some budded rooms to these shapes
+    // and treasureRoomCount of them, spread apart, become treasure rooms.
+    [SerializeField] public List<RoomTemplate> treasureRooms = new List<RoomTemplate>();
+    [Min(0)]
+    [SerializeField] public int treasureRoomCount;
+    // Rooms walked through between any two treasure rooms.
+    [Min(0)]
+    [SerializeField] public int minTreasureSeparation = 2;
+
+    // Places a key in a room far from the exit; the exit room stays shut without it.
+    // Off for QA and training, since the trained models cannot pick up keys or open doors.
+    [SerializeField] public bool exitRequiresKey;
+    // The key item. Empty spawns a gold placeholder key.
+    [SerializeField] public KeyDefinition exitKey;
+    // Rooms walked through between the key room and the exit room.
+    [Min(0)]
+    [SerializeField] public int minKeyDistanceFromExit = 3;
+
     // Level exit model. Empty builds a glowing pillar and light as a placeholder.
     [SerializeField] public GameObject exitPrefab;
     // Off: touching the exit completes the level (what the QA bot and trained models do).
     // On: the player must also press Interact next to it.
     [SerializeField] public bool exitRequiresInteract;
+}
+
+// A room with a fixed shape and its own decor, built from a prefab. Author the
+// prefab with its doorway in the middle of its south (-Z) wall; the generator
+// turns it to face the room it budded from.
+[System.Serializable]
+public class RoomTemplate
+{
+    public GameObject prefab;
+    // Floor size in tiles: x along the doorway wall, y away from it.
+    public Vector2Int size = new Vector2Int(4, 4);
 }
 
 [System.Serializable]

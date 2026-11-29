@@ -12,6 +12,11 @@ public struct QaAction
     public readonly bool Interact;
     public readonly int Ability;
 
+    // Ability slot 1 holds the shield up. The QA host still advertises no ability
+    // slots, so trained models always send 0 and never block.
+    public const int BlockAbility = 1;
+    public bool Block => Ability == BlockAbility;
+
     public QaAction(float moveX, float moveY, bool attack, bool interact, int ability)
     {
         MoveX = Mathf.Clamp(moveX, -1f, 1f);
