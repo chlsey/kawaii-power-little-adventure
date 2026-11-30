@@ -144,7 +144,7 @@ public partial class Generator : MonoBehaviour
         //     parameters.AdjacentRoomConnections;
 
         InitialiseEmptyObjects();
-        if (generationSettings.generation.levelStyle == Data.LevelStyle.Caves)
+        if (dungeonType == DungeonType.Caves)
             return GenerateCaves(parameters);
         return Generate();
     }
