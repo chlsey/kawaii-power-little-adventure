@@ -17,6 +17,7 @@ public partial class Generator : MonoBehaviour
     private DungeonType dungeonType;
     private CathedralParameters cathedralParameters;
     private CathedralSettings cathedralSettings;
+    private CatacombsParameters catacombsParameters;
     private bool deleteInnerCorners;
 
     private int rooms;
@@ -124,6 +125,8 @@ public partial class Generator : MonoBehaviour
 
         if (parameters.Cathedral != null)
             cathedralParameters = parameters.Cathedral;
+        if (parameters.Catacombs != null)
+            catacombsParameters = parameters.Catacombs;
 
         rooms = parameters.RoomCount;
         areaWidth = parameters.AreaWidth;
@@ -177,6 +180,7 @@ public partial class Generator : MonoBehaviour
         dungeonType = settings.dungeonType;
         cathedralSettings = settings.cathedral;
         cathedralParameters = cathedralSettings != null ? cathedralSettings.parameters : new CathedralParameters();
+        catacombsParameters = settings.catacombs ?? new CatacombsParameters();
 
         minRooms = settings.minRooms;
         maxRooms = settings.maxRooms;
@@ -394,6 +398,15 @@ public partial class Generator : MonoBehaviour
         if (logPredungeon)
             Debug.Log($"{dungeonType} predungeon ({predungeon.Width}x{predungeon.Height}, {predungeon.CountFloor()} floor tiles):\n{predungeon.ToAscii()}");
 
+        // The catacombs leave every opening open. Puzzle rooms trap the player behind
+        // doors, so they have nothing to lock and are skipped, as in the caves.
+        bool openLayout = dungeonType == DungeonType.Catacombs;
+        if (openLayout && puzzleRoomCount > 0)
+        {
+            Debug.Log($"The catacombs have no doors, so the {puzzleRoomCount} requested puzzle rooms are skipped.");
+            puzzleRoomCount = 0;
+        }
+
         RoomRoleAssigner.Assign(predungeon, new RoomRoleParameters
         {
             PlaceExitKey = exitRequiresKey,
@@ -409,7 +422,8 @@ public partial class Generator : MonoBehaviour
 
         DoubleCheckCorners();
 
-        GenerateDoors();
+        if (!openLayout)
+            GenerateDoors();
 
         AssignRoomTypes(predungeon);
         
@@ -455,6 +469,8 @@ public partial class Generator : MonoBehaviour
                 };
             case DungeonType.Cathedral:
                 return new CathedralGenerator(cathedralParameters, treasureRooms.Select(template => template.size).ToList(), treasureRoomCount);
+            case DungeonType.Catacombs:
+                return new CatacombsGenerator(catacombsParameters, treasureRooms.Select(template => template.size).ToList(), treasureRoomCount);
             default:
                 throw new System.NotSupportedException($"No predungeon generator for dungeon type {dungeonType}.");
         }
