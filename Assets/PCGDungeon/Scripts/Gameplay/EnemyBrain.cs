@@ -11,7 +11,11 @@ public sealed class EnemyBrain : MonoBehaviour
     private enum State { Idle, Chase, Attack, Return }
 
     [Header("Senses")]
+    // Enemies see all the way around them, up to this far, when no wall is in the way.
     [SerializeField] private float aggroRange = 6f;
+    // How far past the walls of its own room an enemy still notices and chases the
+    // player. Zero keeps it to its room.
+    [SerializeField] private float leashPadding = 0f;
     [SerializeField] private float eyeHeight = 0.6f;
     [SerializeField] private LayerMask obstacleMask = ~0;
 
@@ -60,9 +64,18 @@ public sealed class EnemyBrain : MonoBehaviour
         Room room = GetComponentInParent<Room>();
         if (room != null && room.GeneratedSize != Vector2Int.zero)
         {
-            leash = new Bounds(room.transform.position, new Vector3(room.GeneratedSize.x - 1, 4f, room.GeneratedSize.y - 1));
+            float padding = 2f * Mathf.Max(0f, leashPadding);
+            leash = new Bounds(room.transform.position, new Vector3(room.GeneratedSize.x - 1 + padding, 4f, room.GeneratedSize.y - 1 + padding));
             hasLeash = true;
         }
+    }
+
+    // Lets a level make its enemies more aggressive. Call before the enemy's first
+    // frame, since the leash is built in Start.
+    public void ConfigureSenses(float sightRange, float chasePastRoom)
+    {
+        aggroRange = sightRange;
+        leashPadding = chasePastRoom;
     }
 
     private void FixedUpdate()
@@ -131,7 +144,7 @@ public sealed class EnemyBrain : MonoBehaviour
         nextPlayerSearch = Time.fixedTime + PlayerSearchInterval;
     }
 
-    // In range, inside this enemy's room, and not behind a wall.
+    // In range, inside this enemy's room (plus its leash padding), and not behind a wall.
     private bool CanSeePlayer()
     {
         if (player == null)

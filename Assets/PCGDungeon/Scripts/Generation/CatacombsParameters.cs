@@ -33,6 +33,12 @@ public class CatacombsParameters
     // Such rooms become dead ends; only some of them become treasure rooms.
     [Range(0f, 1f)] public float TreasureRoomChance = 0.2f;
 
+    // Enemies here are meant to be the level's main challenge: they spot the player from
+    // farther away (other levels use 6) and keep chasing this many tiles past their own
+    // room's walls (other levels stop at the wall), out into the hallways.
+    public float EnemySightRange = 10f;
+    public float EnemyChasePastRoom = 6f;
+
     // The layout restarts until fill voids reaches this many floor tiles. Diablo asks
     // for 700 of its 38x38 interior; this is the same share of our 44x44 one.
     public int MinFloorTiles = 900;

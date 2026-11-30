@@ -399,13 +399,16 @@ public partial class Generator : MonoBehaviour
             Debug.Log($"{dungeonType} predungeon ({predungeon.Width}x{predungeon.Height}, {predungeon.CountFloor()} floor tiles):\n{predungeon.ToAscii()}");
 
         // The catacombs leave every opening open. Puzzle rooms trap the player behind
-        // doors, so they have nothing to lock and are skipped, as in the caves.
+        // doors, so they have nothing to lock and are skipped, as in the caves. The exit
+        // is not locked either: the level's challenge is its enemies, not finding a key.
         bool openLayout = dungeonType == DungeonType.Catacombs;
         if (openLayout && puzzleRoomCount > 0)
         {
             Debug.Log($"The catacombs have no doors, so the {puzzleRoomCount} requested puzzle rooms are skipped.");
             puzzleRoomCount = 0;
         }
+        if (openLayout)
+            exitRequiresKey = false;
 
         RoomRoleAssigner.Assign(predungeon, new RoomRoleParameters
         {
@@ -437,6 +440,9 @@ public partial class Generator : MonoBehaviour
 
         SpawnEntities();
 
+        if (dungeonType == DungeonType.Catacombs)
+            SharpenEnemySenses(catacombsParameters.EnemySightRange, catacombsParameters.EnemyChasePastRoom);
+
         LockExitAndPlaceKey(predungeon);
 
         SpawnQaPlaceholders();
@@ -444,6 +450,13 @@ public partial class Generator : MonoBehaviour
         SpawnPuzzles();
 
         return true;
+    }
+
+    // Runs before the enemies' first frame, so their leashes are built with the new padding.
+    private void SharpenEnemySenses(float sightRange, float chasePastRoom)
+    {
+        foreach (EnemyBrain enemy in GetComponentsInChildren<EnemyBrain>(true))
+            enemy.ConfigureSenses(sightRange, chasePastRoom);
     }
 
     private IPredungeonGenerator CreatePredungeonGenerator()
