@@ -18,6 +18,7 @@ public sealed class QaNavigator4 : IQaMeasuredNavigator
     public float MinArrivalRadius { get; set; }
     public Func<Vector3?> VisibleDoorwayTarget { get; set; }
     public Func<Vector3?, bool, (Vector3 near, Vector3 far)?> VisiblePassage { get; set; }
+    public Func<(Bounds? Target, bool ExitAvailable, float SearchSeparation)> InteractionObjective { get; set; }
     private Vector3 farDoorPoint;
     private readonly Dictionary<(Leg, Vector2Int), Vector3> failedDoorApproaches = new();
     public bool SteeringDoor => HasWaypoint && (leg == Leg.DoorLineUp || leg == Leg.DoorCross);
@@ -57,6 +58,8 @@ public sealed class QaNavigator4 : IQaMeasuredNavigator
     private ModelSensorGrid grid;
     private Vector3 position, heading, rejectionOrigin;
     private Bounds exitBounds;
+    private Bounds? interactionBounds;
+    private float interactionSearchSeparation;
     private bool knowsExit, usedRetreat, mapRouteIsPrefix, issuedPrefix, repositionNeeded;
     private Vector3 stallDirection, repositionOrigin;
     private Vector3? escapeOrigin;
@@ -88,7 +91,8 @@ public sealed class QaNavigator4 : IQaMeasuredNavigator
     public string Status { get; private set; } = "reset";
     public float MaxWaypointDistance { get; set; } = 10f;
     public bool HasGoal => HasWaypoint || search != null;
-    public bool GoalIsExit => HasWaypoint ? IsExitLeg(leg) : search != null && search.ForExit;
+    public bool GoalIsExit => !interactionBounds.HasValue &&
+        (HasWaypoint ? IsExitLeg(leg) : search != null && search.ForExit);
     public Vector2Int GoalCell => grid == null ? default : grid.CellAt(GoalIsExit ? exitBounds.center :
         Route.Count > 0 ? Route[Route.Count - 1] : Waypoint);
     public List<Vector3> Route { get; } = new List<Vector3>();
@@ -137,6 +141,8 @@ public sealed class QaNavigator4 : IQaMeasuredNavigator
         recentRepositions.Clear(); issuedPrefix = repositionNeeded = false;
         position = Waypoint = heading = Vector3.zero;
         HasWaypoint = knowsExit = usedRetreat = mapRouteIsPrefix = false;
+        interactionBounds = null;
+        interactionSearchSeparation = 0f;
         Status = "reset"; failedExit = failedFrontier = searchOrigin = choicesOrigin = null; objectVersion = -1;
         leg = Leg.Explore; lastRadius = 0f; wallCount = rayExitJournal = choiceIndex = routeIndex = routeScan = stalled = 0;
         WaypointVersion = Replans = AbandonedGoals = PlannerBuilds = GoalSelections = RouteSearches = 0;
@@ -194,7 +200,7 @@ public sealed class QaNavigator4 : IQaMeasuredNavigator
             RefreshFrontier(changed); RefreshFrontier(changed + Vector2Int.left); RefreshFrontier(changed + Vector2Int.right);
             RefreshFrontier(changed + Vector2Int.up); RefreshFrontier(changed + Vector2Int.down);
         }
-        RememberExit();
+        RememberObjective();
         if (Mathf.Abs(clearance.Radius - lastRadius) > 0.0001f)
         {
             lastRadius = clearance.Radius; failedExit = failedFrontier = null;
@@ -286,6 +292,16 @@ public sealed class QaNavigator4 : IQaMeasuredNavigator
         }
         if (search != null && (escapeOrigin.HasValue || search.ForCoverage)) { Status = SearchPhase; return; }
 
+        // A key hunt can request a new viewpoint when nearby exploration stops revealing space.
+        if (interactionSearchSeparation > 0f && search == null && routeIndex >= mapRoute.Count &&
+            (!failedCoverage.HasValue || failedCoverage.Value != Here))
+        {
+            StartSearch(false, grid.CellAt(position), forCoverage: true, coverageSeparation: interactionSearchSeparation);
+            if (LastExpansions == 0) AdvanceSearch();
+            if (HasWaypoint) return;
+            if (search != null) { Status = SearchPhase; return; }
+        }
+
         if (FailedHere(false) && search == null)
         {
             // A new viewpoint on mapped floor can reveal space that the current rays cannot see.
@@ -326,6 +342,36 @@ public sealed class QaNavigator4 : IQaMeasuredNavigator
              !grid.ReadCell(cell + Vector2Int.up).Observed || !grid.ReadCell(cell + Vector2Int.down).Observed);
         if (boundary) frontiers.Add(cell); else frontiers.Remove(cell);
         triedFrontiers.Remove(cell);
+    }
+
+    private void RememberObjective()
+    {
+        if (InteractionObjective == null)
+        {
+            RememberExit();
+            return;
+        }
+
+        var (target, exitAvailable, searchSeparation) = InteractionObjective();
+        interactionSearchSeparation = !target.HasValue && !exitAvailable ? searchSeparation : 0f;
+        if (target != interactionBounds || (!target.HasValue && !exitAvailable && knowsExit))
+        {
+            if (HasWaypoint && IsExitLeg(leg)) EndLeg(false, "interaction_objective_changed");
+            if (search != null && search.ForExit) search = null;
+            if (routePurpose == Leg.MapExit) { mapRoute.Clear(); routeIndex = 0; }
+            failedExit = null;
+            knowsExit = false;
+            interactionBounds = target;
+        }
+
+        // Reuse the existing route to an observed objective's interaction area.
+        if (target.HasValue)
+        {
+            exitBounds = target.Value;
+            knowsExit = true;
+        }
+        else if (exitAvailable)
+            RememberExit();
     }
 
     private void RememberExit()
@@ -525,7 +571,8 @@ public sealed class QaNavigator4 : IQaMeasuredNavigator
             usedRetreat = false;
             heading = (target - position).normalized;
         }
-        Status = IsExitLeg(purpose) ? "exit" : purpose == Leg.Retreat ? "recovering" : "exploring";
+        Status = IsExitLeg(purpose) ? (interactionBounds.HasValue ? "interaction" : "exit") :
+            purpose == Leg.Retreat ? "recovering" : "exploring";
         Route.Clear(); Route.Add(target);
         if (purpose == Leg.MapExit || purpose == Leg.MapFrontier)
             for (int i = routeIndex; i < mapRoute.Count; i++) Route.Add(mapRoute[i]);
@@ -707,14 +754,15 @@ public sealed class QaNavigator4 : IQaMeasuredNavigator
         return failure.HasValue && failure.Value.Equals(Here);
     }
 
-    private void StartSearch(bool forExit, Vector2Int preferred = default, bool forCoverage = false)
+    private void StartSearch(bool forExit, Vector2Int preferred = default, bool forCoverage = false,
+        float coverageSeparation = 1f)
     {
         if (forExit) preferred = grid.CellAt(exitBounds.center);
         Func<Vector3, bool> destination = FreshFrontier;
         if (forCoverage)
         {
             CoverageSearches++;
-            destination = point => VisitDistance(point) >= 1f;
+            destination = point => VisitDistance(point) >= coverageSeparation;
         }
         search = new QaWaypointMapSearch(grid, position, forExit, exitBounds, preferred, rejected.Contains, destination, AllowsApproach, forCoverage);
         RouteSearches++; searchOrigin = Here;
