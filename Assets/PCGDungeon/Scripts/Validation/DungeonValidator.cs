@@ -42,8 +42,8 @@ public class DungeonValidator : MonoBehaviour
         if (generator.KeyRoom == null)
             return ValidationResult.Fail("The exit needs a key but no key room could be placed.");
 
-        if (generator.ExitLocks.Count == 0)
-            return ValidationResult.Fail("The exit needs a key but has no doors to lock.");
+        if (generator.ExitLocks.Count == 0 && generator.ExitGate == null)
+            return ValidationResult.Fail("The exit needs a key but has no doors or gate to lock.");
 
         return ValidationResult.Pass();
     }

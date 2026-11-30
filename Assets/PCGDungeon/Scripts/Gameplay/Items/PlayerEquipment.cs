@@ -19,7 +19,9 @@ public sealed class PlayerEquipment : MonoBehaviour
 
     public WeaponDefinition Weapon { get; private set; }
     public ShieldDefinition Shield { get; private set; }
-    public bool HasExitKey { get; private set; }
+    // Exit keys picked up this episode. Most levels have one; the catacombs need several.
+    public int ExitKeys { get; private set; }
+    public bool HasExitKey { get => ExitKeys > 0; }
     // Damage the current shield can still block before it breaks.
     public float ShieldDurability { get; private set; }
     public bool CanBlock { get => Shield != null && ShieldDurability > 0f; }
@@ -30,7 +32,7 @@ public sealed class PlayerEquipment : MonoBehaviour
         Weapon = startingWeapon;
         Shield = startingShield;
         ShieldDurability = startingShield != null ? startingShield.BlockCapacity : 0f;
-        HasExitKey = false;
+        ExitKeys = 0;
         activePowerups.Clear();
     }
 
@@ -48,7 +50,7 @@ public sealed class PlayerEquipment : MonoBehaviour
                 ShieldDurability = shield.BlockCapacity;
                 break;
             case KeyDefinition:
-                HasExitKey = true;
+                ExitKeys++;
                 break;
             case PowerupDefinition powerup when !powerup.IsInstant:
                 activePowerups.Add(new ActivePowerup { Definition = powerup, RemainingSeconds = powerup.DurationSeconds });

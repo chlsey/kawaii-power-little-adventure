@@ -8,7 +8,9 @@ using Random = UnityEngine.Random;
 public class RoomRoleParameters
 {
     public bool PlaceExitKey;
-    // Rooms walked through between the key and the exit room.
+    // How many keys the exit needs, each in its own room, spread apart.
+    public int KeyCount = 1;
+    // Rooms walked through between each key and the exit room.
     public int MinKeyDistanceFromExit;
     public int TreasureRoomCount;
     // Rooms walked through between any two treasure rooms.
@@ -37,16 +39,18 @@ public static class RoomRoleAssigner
         predungeon.LinkRooms();
 
         if (parameters.PlaceExitKey)
-            AssignKey(predungeon, parameters.MinKeyDistanceFromExit);
+            AssignKeys(predungeon, Math.Max(1, parameters.KeyCount), parameters.MinKeyDistanceFromExit);
 
         AssignTreasure(predungeon, parameters.TreasureRoomCount, parameters.MinTreasureSeparation);
         AssignPuzzles(predungeon, parameters.PuzzleRoomCount);
     }
 
-    // As far from spawn as possible while at least minDistanceFromExit rooms from the
-    // exit. Paths may not pass through the exit room, so the key is never behind its
-    // own locked door.
-    private static void AssignKey(Predungeon predungeon, int minDistanceFromExit)
+    // The first key goes as far from spawn as possible while at least minDistanceFromExit
+    // rooms from the exit. Paths may not pass through the exit room, so no key is ever
+    // behind its own locked exit. With more than one key, the first is a random far-enough
+    // room instead, and each further key goes in the room farthest (straight-line, centre
+    // to centre) from every key placed so far, so they spread across the level.
+    private static void AssignKeys(Predungeon predungeon, int count, int minDistanceFromExit)
     {
         if (predungeon.SpawnRoom < 0)
         {
@@ -70,10 +74,38 @@ public static class RoomRoleAssigner
 
         // Keep fixed-shape rooms free for treasure when any other room will do.
         List<int> choices = Prefer(farEnough.Count > 0 ? farEnough : pool, i => predungeon.Rooms[i].TreasureTemplate < 0);
-        int key = farEnough.Count > 0 ? PickBest(choices, i => fromSpawn[i]) : PickBest(choices, i => fromExit[i]);
+        int key;
+        if (count == 1)
+            key = farEnough.Count > 0 ? PickBest(choices, i => fromSpawn[i]) : PickBest(choices, i => fromExit[i]);
+        else
+            key = choices[Random.Range(0, choices.Count)];
         predungeon.Rooms[key].Role = RoomType.Key;
 
+        List<int> keys = new List<int> { key };
+        while (keys.Count < count)
+        {
+            choices.RemoveAll(i => predungeon.Rooms[i].Role != RoomType.Normal);
+            // Out of rooms far enough from the exit: any room reachable without passing it will do.
+            if (choices.Count == 0)
+                choices = Prefer(pool.Where(i => predungeon.Rooms[i].Role == RoomType.Normal).ToList(), i => predungeon.Rooms[i].TreasureTemplate < 0);
+            if (choices.Count == 0)
+                break;
+
+            int next = PickBest(choices, i => keys.Min(placed => SquaredDistance(predungeon, i, placed)));
+            predungeon.Rooms[next].Role = RoomType.Key;
+            keys.Add(next);
+        }
+
+        if (keys.Count < count)
+            UnityEngine.Debug.LogWarning($"Only {keys.Count} of {count} key rooms could be placed.");
+
         predungeon.ExitEntrances.AddRange(predungeon.OuterEntrances(predungeon.BossRoom, predungeon.SpawnRoom));
+    }
+
+    private static int SquaredDistance(Predungeon predungeon, int a, int b)
+    {
+        UnityEngine.Vector2 offset = predungeon.Rooms[a].Rect.center - predungeon.Rooms[b].Rect.center;
+        return UnityEngine.Mathf.RoundToInt(offset.sqrMagnitude);
     }
 
     // Farthest-point sampling over the fixed-shape rooms: each pick is the one farthest

@@ -78,6 +78,9 @@ public partial class Generator : MonoBehaviour
     private KeyDefinition exitKey;
     private Room keyRoom;
     private List<ExitLock> exitLocks = new List<ExitLock>();
+    private QaExitZone exitZone;
+    // Shuts the exit in levels without doors; null otherwise.
+    private ExitKeyGate exitGate;
     private KeyDefinition placeholderKey;
 
     private GameObject boss;
@@ -113,6 +116,7 @@ public partial class Generator : MonoBehaviour
     public bool ExitRequiresKey { get => exitRequiresKey; }
     public Room KeyRoom { get => keyRoom; }
     public List<ExitLock> ExitLocks { get => exitLocks; }
+    public ExitKeyGate ExitGate { get => exitGate; }
 
     
     public bool RunProgram(PcgGenerationParameters parameters)
@@ -162,6 +166,8 @@ public partial class Generator : MonoBehaviour
         occupiedTiles.Clear();
         exitLocks.Clear();
         keyRoom = null;
+        exitZone = null;
+        exitGate = null;
 
         if(transform.childCount > 0)
         {
@@ -399,20 +405,19 @@ public partial class Generator : MonoBehaviour
             Debug.Log($"{dungeonType} predungeon ({predungeon.Width}x{predungeon.Height}, {predungeon.CountFloor()} floor tiles):\n{predungeon.ToAscii()}");
 
         // The catacombs leave every opening open. Puzzle rooms trap the player behind
-        // doors, so they have nothing to lock and are skipped, as in the caves. The exit
-        // is not locked either: the level's challenge is its enemies, not finding a key.
+        // doors, so they have nothing to lock and are skipped, as in the caves. A locked
+        // exit is shut by an ExitKeyGate on the exit itself rather than by doors.
         bool openLayout = dungeonType == DungeonType.Catacombs;
         if (openLayout && puzzleRoomCount > 0)
         {
             Debug.Log($"The catacombs have no doors, so the {puzzleRoomCount} requested puzzle rooms are skipped.");
             puzzleRoomCount = 0;
         }
-        if (openLayout)
-            exitRequiresKey = false;
 
         RoomRoleAssigner.Assign(predungeon, new RoomRoleParameters
         {
             PlaceExitKey = exitRequiresKey,
+            KeyCount = openLayout ? catacombsParameters.ExitKeyCount : 1,
             MinKeyDistanceFromExit = minKeyDistanceFromExit,
             TreasureRoomCount = treasureRoomCount,
             MinTreasureSeparation = minTreasureSeparation,
@@ -1722,22 +1727,38 @@ public partial class Generator : MonoBehaviour
     // Shuts the exit room behind locked doors and puts the key in the key room. Doors
     // the door pass already placed on an entrance are reused; entrances without one
     // get a door of their own, so the lock never depends on that pass spotting a doorway.
+    // Levels without doors (the catacombs) instead gate the exit itself until the player
+    // holds one key per key room.
     private void LockExitAndPlaceKey(Predungeon predungeon)
     {
-        int keyIndex = predungeon.Rooms.FindIndex(room => room.Role == RoomType.Key);
-        // Without a key room or an entrance there is nothing to lock; the validator rejects the dungeon.
-        if (!exitRequiresKey || keyIndex < 0 || predungeon.ExitEntrances.Count == 0)
+        List<int> keyIndices = Enumerable.Range(0, predungeon.Rooms.Count).Where(i => predungeon.Rooms[i].Role == RoomType.Key).ToList();
+        // Without a key room or anything to lock there is no lock; the validator rejects the dungeon.
+        if (!exitRequiresKey || keyIndices.Count == 0)
             return;
 
-        RectInt exitRect = predungeon.Rooms[predungeon.BossRoom].Rect;
-        foreach (Vector2Int cell in predungeon.ExitEntrances)
+        if (dungeonType == DungeonType.Catacombs)
         {
-            List<DungeonDoor> entranceDoors = DoorsAt(cell);
-            if (entranceDoors.Count == 0)
-                entranceDoors.Add(CreateExitDoor(cell, exitRect));
+            if (exitZone == null)
+                return;
 
-            foreach (DungeonDoor door in entranceDoors)
-                exitLocks.Add(door.gameObject.AddComponent<ExitLock>());
+            exitGate = exitZone.gameObject.AddComponent<ExitKeyGate>();
+            exitGate.RequiredKeys = keyIndices.Count;
+        }
+        else
+        {
+            if (predungeon.ExitEntrances.Count == 0)
+                return;
+
+            RectInt exitRect = predungeon.Rooms[predungeon.BossRoom].Rect;
+            foreach (Vector2Int cell in predungeon.ExitEntrances)
+            {
+                List<DungeonDoor> entranceDoors = DoorsAt(cell);
+                if (entranceDoors.Count == 0)
+                    entranceDoors.Add(CreateExitDoor(cell, exitRect));
+
+                foreach (DungeonDoor door in entranceDoors)
+                    exitLocks.Add(door.gameObject.AddComponent<ExitLock>());
+            }
         }
 
         KeyDefinition keyItem = exitKey;
@@ -1751,13 +1772,16 @@ public partial class Generator : MonoBehaviour
             keyItem = placeholderKey;
         }
 
-        keyRoom = parentRooms[keyIndex];
-        Vector3 floor = FloorPositionAwayFromWalls(predungeon.Rooms[keyIndex].Rect, KeyWallDistance);
-        QaLootPickup key = QaLootPickup.Spawn(keyItem, null, floor, keyRoom.transform);
-        if (exitKey == null)
-            key.GetComponent<Renderer>().material.color = new Color(1f, 0.8f, 0.1f);
-        else
-            FitToSize(key.transform, floor, KeySize, KeyHoverHeight);
+        keyRoom = parentRooms[keyIndices[0]];
+        foreach (int keyIndex in keyIndices)
+        {
+            Vector3 floor = FloorPositionAwayFromWalls(predungeon.Rooms[keyIndex].Rect, KeyWallDistance);
+            QaLootPickup key = QaLootPickup.Spawn(keyItem, null, floor, parentRooms[keyIndex].transform);
+            if (exitKey == null)
+                key.GetComponent<Renderer>().material.color = new Color(1f, 0.8f, 0.1f);
+            else
+                FitToSize(key.transform, floor, KeySize, KeyHoverHeight);
+        }
     }
 
     // Key models come at any scale (store assets are often real-world size, a few
@@ -1959,6 +1983,7 @@ public partial class Generator : MonoBehaviour
         if (exit == null)
             exit = exitZone.AddComponent<QaExitZone>();
         exit.RequireInteract = exitRequiresInteract;
+        this.exitZone = exit;
     }
 
     // A bright pillar over a floor disc with a cyan light, visible from across a room.

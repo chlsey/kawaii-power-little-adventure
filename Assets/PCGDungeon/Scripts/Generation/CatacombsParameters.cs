@@ -39,6 +39,10 @@ public class CatacombsParameters
     public float EnemySightRange = 10f;
     public float EnemyChasePastRoom = 6f;
 
+    // With the settings' Exit Requires Key on, this many keys are spread across the
+    // level, and the exit stays red and shut until the player holds all of them.
+    [Min(1)] public int ExitKeyCount = 3;
+
     // The layout restarts until fill voids reaches this many floor tiles. Diablo asks
     // for 700 of its 38x38 interior; this is the same share of our 44x44 one.
     public int MinFloorTiles = 900;
