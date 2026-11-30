@@ -55,7 +55,7 @@ public static class CaveLevelVerification
                 if (manager == null || manager.ActivePlayer == null) return;
                 manager.RemoteControlActive = true; // Freeze the dummy policy while exercising the real controller.
                 Generator generator = UnityEngine.Object.FindFirstObjectByType<Generator>();
-                Check(manager.GenerationSettings.generation.levelStyle == Data.LevelStyle.Caves, "Wrong theme.");
+                Check(manager.GenerationSettings.generation.dungeonType == DungeonType.Caves, "Wrong dungeon type.");
                 Check(UnityEngine.Object.FindFirstObjectByType<QaTcpHost>() != null, "QA TCP host missing.");
                 ValidationResult result = UnityEngine.Object.FindFirstObjectByType<DungeonValidator>().Validate(generator);
                 Check(result.IsValid, "Cave rejected: " + result.Message);
@@ -177,7 +177,7 @@ public static class CaveLevelVerification
         Generator generator = host.AddComponent<Generator>();
         GenerationSettings settings = AssetDatabase.LoadAssetAtPath<GenerationSettings>("Assets/PCGDungeon/Settings/Settings.asset");
         CaveLevelSetup.Set(generator, "generationSettings", settings);
-        Check(settings.generation.levelStyle == Data.LevelStyle.Cathedral, "Cathedral settings were modified.");
+        Check(settings.generation.dungeonType == DungeonType.Cathedral, "Cathedral settings were modified.");
         Check(generator.RunProgram(PcgPolicyMapping.Parameters(42, 10, settings)), "Cathedral stopped generating.");
         Check(generator.CurrentCaveLayout == null, "Cathedral took the cave generation path.");
         UnityEngine.Object.DestroyImmediate(host);
