@@ -90,6 +90,10 @@ public sealed class PlayerHud : MonoBehaviour
             return "Exit: none";
 
         float distance = Vector3.Distance(player.transform.position, exit.transform.position);
+        ExitKeyGate gate = exit.GetComponent<ExitKeyGate>();
+        if (gate != null && gate.IsLocked)
+            return $"Exit: {distance:0} m (locked - keys {gate.KeysHeld}/{gate.RequiredKeys})";
+
         if (exitLock != null && exitLock.IsLocked)
         {
             return player.Equipment.HasExitKey

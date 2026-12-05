@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: CavesSettings
   m_EditorClassIdentifier: 
   generation:
-    levelStyle: 1
+    dungeonType: 3
     caveLavaPools: 2
     caveLavaRivers: 1
     caveFloorMaterial: {fileID: 2100000, guid: 0e2b67d4ea6ba324dbf42231aeb1c0aa, type: 2}

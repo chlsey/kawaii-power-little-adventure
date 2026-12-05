@@ -29,7 +29,7 @@ public static class CaveLevelSetup
                 AssetDatabase.CreateAsset(settings, SettingsPath);
             }
             Data data = settings.generation;
-            data.levelStyle = Data.LevelStyle.Caves;
+            data.dungeonType = DungeonType.Caves;
             data.areaWidth = data.areaHeight = 64;
             data.puzzleRoomCount = 0;
             data.caveLavaPools = 2;

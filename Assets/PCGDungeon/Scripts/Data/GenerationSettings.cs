@@ -9,20 +9,23 @@ public class GenerationSettings : ScriptableObject
     [SerializeField] public Data generation;
 }
 
-// Which predungeon generator lays out the level. Add a value here and a case in
-// Generator.CreatePredungeonGenerator for each new dungeon type.
+// Which generator lays out the level. Add a value here and a case in
+// Generator.CreatePredungeonGenerator for each new predungeon-based type; Caves
+// is the exception, sent to Generator.GenerateCaves by RunProgram instead.
 public enum DungeonType
 {
     RoomsAndCorridors,
-    Cathedral
+    Cathedral,
+    Catacombs,
+    // Built by Generator.GenerateCaves from a CaveLayout, not from a predungeon.
+    Caves
 }
 
 [Serializable]
 public class Data
 {
-    public enum LevelStyle { Cathedral, Caves }
-    [Header("Level theme")]
-    public LevelStyle levelStyle;
+    [Header("Level type")]
+    [SerializeField] public DungeonType dungeonType;
     [Header("Caves only")]
     [Range(1, 4)] public int caveLavaPools = 2;
     [Range(1, 3)] public int caveLavaRivers = 1;
@@ -30,9 +33,10 @@ public class Data
     public Material caveRockMaterial;
     public Material caveLavaMaterial;
     public Material caveWoodMaterial;
-    [SerializeField] public DungeonType dungeonType;
     // Parameters for the Cathedral dungeon type. Empty uses the CathedralParameters defaults.
     [SerializeField] public CathedralSettings cathedral;
+    // Parameters for the Catacombs dungeon type.
+    [SerializeField] public CatacombsParameters catacombs = new CatacombsParameters();
 
     [SerializeField] public int minRooms;
     [SerializeField] public int maxRooms;
