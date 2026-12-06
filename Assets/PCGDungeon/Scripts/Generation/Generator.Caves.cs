@@ -14,6 +14,10 @@ public partial class Generator
             return false;
         }
         CaveLayout plan = CurrentCaveLayout;
+        // Caves skip the predungeon, so BuildTiles never allocates these for them.
+        area = new GameObject[plan.Width, plan.Height];
+        parents = new GameObject[rooms];
+        parentRooms = new Room[rooms];
         // Cave 'rooms' are encounter regions for existing metrics/enemy leashes, not boxed rooms.
         for (int i = 0; i < rooms; i++)
         {
