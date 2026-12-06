@@ -13,7 +13,7 @@ import torch
 from stable_baselines3 import PPO
 from run_local_movement import GAME, save, checkpoint_hash
 from run_waypoint_chain import ready, finish, records
-from test_waypoint_reach import UNITY
+from unity_editor import UNITY, NO_WINDOW
 from unity_env import UnityGymEnv
 
 PAIR = GAME/'SavedModels/qa/local-waypoint-v1/pairings/navigator-3'
@@ -68,7 +68,7 @@ def phase(directory, destination, name, suite, seeds, model=None, layout_referen
     save(output/'session.json', options)
     process=subprocess.Popen([str(UNITY),'-batchmode','-nographics','-projectPath',str(GAME),
         '-executeMethod','QaCornerNavigationSession.Run','-trainingRunDirectory',str(output),
-        '-logFile',str(output/'unity.log')],cwd=GAME,creationflags=subprocess.CREATE_NO_WINDOW)
+        '-logFile',str(output/'unity.log')],cwd=GAME,creationflags=NO_WINDOW)
     save(output/'process.json',dict(unity_pid=process.pid))
     environment=None
     try:

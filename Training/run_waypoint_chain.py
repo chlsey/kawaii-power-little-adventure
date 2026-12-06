@@ -19,7 +19,7 @@ from stable_baselines3.common.monitor import Monitor
 from stable_baselines3.common.vec_env import DummyVecEnv
 
 from run_local_movement import GAME, checkpoint_hash, load_config, save, save_checkpoint_manifest
-from test_waypoint_reach import UNITY
+from unity_editor import UNITY, NO_WINDOW
 from unity_env import UnityGymEnv
 
 
@@ -87,7 +87,7 @@ def launch(directory, stage, training_rewards, trace_actions, continuous=False):
         twisting=stage.get('twisting', False)))
     process = subprocess.Popen([str(UNITY), '-batchmode', '-nographics', '-projectPath', str(GAME),
         '-executeMethod', 'QaWaypointChainSession.Run', '-trainingRunDirectory', str(directory),
-        '-logFile', str(directory / 'unity.log')], cwd=GAME, creationflags=subprocess.CREATE_NO_WINDOW)
+        '-logFile', str(directory / 'unity.log')], cwd=GAME, creationflags=NO_WINDOW)
     save(directory / 'process.json', dict(unity_pid=process.pid))
     return process
 

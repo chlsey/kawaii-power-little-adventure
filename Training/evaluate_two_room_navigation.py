@@ -12,7 +12,7 @@ import subprocess
 
 from run_local_movement import GAME, checkpoint_hash, save
 from run_waypoint_chain import ready, finish, records
-from test_waypoint_reach import UNITY
+from unity_editor import UNITY, NO_WINDOW
 from unity_env import UnityGymEnv
 import numpy as np
 import torch
@@ -67,7 +67,7 @@ def phase(directory, name, seeds, model=None, idle=False, observed=False, naviga
         save(output / 'session.json', options)
     process = subprocess.Popen([str(UNITY), '-batchmode', '-nographics', '-projectPath', str(GAME),
         '-executeMethod', 'QaTwoRoomNavigationSession.Run', '-trainingRunDirectory', str(output),
-        '-logFile', str(output / 'unity.log')], cwd=GAME, creationflags=subprocess.CREATE_NO_WINDOW)
+        '-logFile', str(output / 'unity.log')], cwd=GAME, creationflags=NO_WINDOW)
     save(output / 'process.json', dict(unity_pid=process.pid))
     environment = None
     try:

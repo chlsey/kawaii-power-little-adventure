@@ -14,7 +14,7 @@ from stable_baselines3 import PPO
 
 GAME = Path(__file__).resolve().parents[1]
 CHECKPOINT = GAME / 'SavedModels/qa/local-waypoint-v1/qa-waypoint-20261104-170721-train/final_model.zip'
-UNITY = Path('C:/Program Files/Unity/Hub/Editor/6000.3.2f1/Editor/Unity.exe')
+from unity_editor import UNITY, NO_WINDOW
 
 
 def save(path, value):
@@ -50,7 +50,7 @@ def run():
          source_sha256={name: hashlib.sha256((GAME / name).read_bytes()).hexdigest() for name in sources}))
     process = subprocess.Popen([str(UNITY), '-batchmode', '-nographics', '-projectPath', str(GAME),
         '-executeMethod', 'QaWaypointReachSession.Run', '-trainingRunDirectory', str(directory),
-        '-logFile', str(directory / 'unity.log')], cwd=GAME, creationflags=subprocess.CREATE_NO_WINDOW)
+        '-logFile', str(directory / 'unity.log')], cwd=GAME, creationflags=NO_WINDOW)
     save(directory / 'process.json', dict(unity_pid=process.pid))
     trace = []
     try:

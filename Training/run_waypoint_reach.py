@@ -18,7 +18,7 @@ from stable_baselines3.common.monitor import Monitor
 from stable_baselines3.common.vec_env import DummyVecEnv
 
 from run_local_movement import GAME, checkpoint_hash, load_config, prepare_waypoint_transfer, save, save_checkpoint_manifest, wait_record
-from test_waypoint_reach import UNITY
+from unity_editor import UNITY, NO_WINDOW
 from test_waypoint_reach_batch import summary
 from unity_env import UnityGymEnv
 
@@ -29,7 +29,7 @@ def launch(directory, episodes, mode, distance_range, verify=False):
         min_distance=distance_range[0], max_distance=distance_range[1]))
     process = subprocess.Popen([str(UNITY), '-batchmode', '-nographics', '-projectPath', str(GAME),
         '-executeMethod', 'QaWaypointReachTrainingSession.Run', '-trainingRunDirectory', str(directory),
-        '-logFile', str(directory / 'unity.log')], cwd=GAME, creationflags=subprocess.CREATE_NO_WINDOW)
+        '-logFile', str(directory / 'unity.log')], cwd=GAME, creationflags=NO_WINDOW)
     save(directory / 'process.json', dict(unity_pid=process.pid))
     return process
 
@@ -101,7 +101,7 @@ def run(config_path, mode):
         if not (GAME / config['unity_scene']).exists():
             process = subprocess.Popen([str(UNITY), '-batchmode', '-nographics', '-projectPath', str(GAME),
                 '-executeMethod', 'QaWaypointReachTrainingSession.Prepare', '-logFile', str(directory / 'prepare.log')],
-                cwd=GAME, creationflags=subprocess.CREATE_NO_WINDOW)
+                cwd=GAME, creationflags=NO_WINDOW)
             process.wait(timeout=300)
             assert process.returncode == 0 and (GAME / config['unity_scene']).exists(), 'Scene preparation failed; see prepare.log'
         sources = [config['unity_scene'], 'Assets/Editor/QaWaypointReachTrainingSession.cs',

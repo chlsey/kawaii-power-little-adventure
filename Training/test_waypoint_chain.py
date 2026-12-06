@@ -18,7 +18,8 @@ from stable_baselines3 import PPO
 GAME = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(GAME.parent / 'unity-reinforcement-learning/PythonEnv'))
 from unity_env import UnityGymEnv
-from test_waypoint_reach import UNITY, save
+from test_waypoint_reach import save
+from unity_editor import UNITY, NO_WINDOW
 
 CHECKPOINT = GAME / 'SavedModels/qa/local-waypoint-v1/qa-waypoint-reach-20261108-145257-train/final_model.zip'
 DIGEST = 'a90f3a238b4d6e6b236db357467edafd97b89c5b2dc57bccba50263c72102d2f'
@@ -62,7 +63,7 @@ def run():
         target.write_bytes(content)
     process = subprocess.Popen([str(UNITY), '-batchmode', '-nographics', '-projectPath', str(GAME),
         '-executeMethod', 'QaWaypointChainSession.Run', '-trainingRunDirectory', str(directory),
-        '-logFile', str(directory / 'unity.log')], cwd=GAME, creationflags=subprocess.CREATE_NO_WINDOW)
+        '-logFile', str(directory / 'unity.log')], cwd=GAME, creationflags=NO_WINDOW)
     save(directory / 'process.json', dict(unity_pid=process.pid))
     environment = None
     started = time.monotonic()

@@ -12,7 +12,7 @@ import torch
 from stable_baselines3 import PPO
 from run_local_movement import GAME, save, checkpoint_hash
 from run_waypoint_chain import records
-from test_waypoint_reach import UNITY
+from unity_editor import UNITY, NO_WINDOW
 from evaluate_navigator3_room_scale import phase as room_phase, summary as room_summary
 from evaluate_navigator3_corners import phase as corner_phase, summary as corner_summary
 
@@ -30,7 +30,7 @@ def verify(directory,destination,name,method):
     output=directory/name; output.mkdir()
     process=subprocess.Popen([str(UNITY),'-batchmode','-nographics','-projectPath',str(GAME),
         '-executeMethod',method,'-trainingRunDirectory',str(output),'-logFile',str(output/'unity.log')],
-        cwd=GAME,creationflags=subprocess.CREATE_NO_WINDOW)
+        cwd=GAME,creationflags=NO_WINDOW)
     save(output/'process.json',dict(unity_pid=process.pid))
     try:
         process.wait(timeout=300)

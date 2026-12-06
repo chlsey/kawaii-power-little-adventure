@@ -22,6 +22,7 @@ from stable_baselines3.common.monitor import Monitor
 from stable_baselines3.common.vec_env import DummyVecEnv
 from train import load_config
 from unity_env import UnityGymEnv
+from unity_editor import UNITY, NO_WINDOW
 
 
 def save(path, value):
@@ -70,7 +71,7 @@ def launch_unity(executable, directory, config, episodes, verify, mode="train"):
         str(executable), '-batchmode', '-nographics', '-projectPath', str(GAME),
         '-executeMethod', 'QaLocalMovementSession.Run', '-trainingRunDirectory', str(directory),
         '-logFile', str(directory / 'unity.log'),
-    ], cwd=GAME, creationflags=subprocess.CREATE_NO_WINDOW)
+    ], cwd=GAME, creationflags=NO_WINDOW)
     save(directory / 'process.json', {'unity_pid': process.pid})
     return process
 
@@ -547,7 +548,7 @@ def run_waypoints(config_path, unity, mode, episodes, without_waypoint=False):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--config', type=Path, default=GAME / 'Training/qa-player-waypoint-20x20.yaml')
-    parser.add_argument('--unity', type=Path, default=Path('C:/Program Files/Unity/Hub/Editor/6000.3.2f1/Editor/Unity.exe'))
+    parser.add_argument('--unity', type=Path, default=UNITY)
     parser.add_argument('--mode', choices=['prepare', 'verify', 'evaluate', 'train'], default='verify')
     parser.add_argument('--episodes', type=int, help='Evaluation-only override (e.g. 10 frozen smoke episodes)')
     parser.add_argument('--without-waypoint', action='store_true', help='Evaluation control: mask only waypoint inputs 130-133')

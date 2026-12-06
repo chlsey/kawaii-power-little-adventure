@@ -17,7 +17,8 @@ from stable_baselines3 import PPO
 GAME = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(GAME.parent / 'unity-reinforcement-learning/PythonEnv'))
 from unity_env import UnityGymEnv
-from test_waypoint_reach import CHECKPOINT, UNITY, save
+from test_waypoint_reach import CHECKPOINT, save
+from unity_editor import UNITY, NO_WINDOW
 
 
 def summary(records):
@@ -58,7 +59,7 @@ def run():
          source_sha256={name: hashlib.sha256((GAME / name).read_bytes()).hexdigest() for name in source_names}))
     process = subprocess.Popen([str(UNITY), '-batchmode', '-nographics', '-projectPath', str(GAME),
         '-executeMethod', 'QaWaypointReachBatchSession.Run', '-trainingRunDirectory', str(directory),
-        '-logFile', str(directory / 'unity.log')], cwd=GAME, creationflags=subprocess.CREATE_NO_WINDOW)
+        '-logFile', str(directory / 'unity.log')], cwd=GAME, creationflags=NO_WINDOW)
     save(directory / 'process.json', dict(unity_pid=process.pid))
     environment = None
     records = []

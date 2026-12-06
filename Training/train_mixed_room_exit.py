@@ -13,7 +13,7 @@ from run_waypoint_chain import ready, finish, retain, records, launch as launch_
 from run_waypoint_throughput import ThroughputEnvironment, summary as waypoint_summary
 from train_two_room_navigation import TwoRoomTrainingEnvironment, LineageCallback, frozen_phase
 from evaluate_two_room_navigation import SOURCES, summary as exit_summary
-from test_waypoint_reach import UNITY
+from unity_editor import UNITY, NO_WINDOW
 from unity_env import UnityGymEnv
 import numpy as np
 import torch
@@ -72,7 +72,7 @@ def launch(directory, rewards, **settings):
     save(directory/'session.json',dict(training_rewards=rewards, mixed_rooms=True, **settings))
     process = subprocess.Popen([str(UNITY), '-batchmode', '-nographics', '-projectPath', str(GAME),
         '-executeMethod', 'QaTwoRoomNavigationSession.Run', '-trainingRunDirectory', str(directory),
-        '-logFile', str(directory/'unity.log')], cwd=GAME, creationflags=subprocess.CREATE_NO_WINDOW)
+        '-logFile', str(directory/'unity.log')], cwd=GAME, creationflags=NO_WINDOW)
     save(directory/'process.json',dict(unity_pid=process.pid))
     return process
 
