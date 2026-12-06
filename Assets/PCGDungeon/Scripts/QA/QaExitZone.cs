@@ -12,9 +12,19 @@ public sealed class QaExitZone : MonoBehaviour, IInteractable
 {
     public bool RequireInteract { get; set; }
 
+    // Shut while an ExitKeyGate on this exit is waiting for keys.
+    public bool IsOpen
+    {
+        get
+        {
+            ExitKeyGate gate = GetComponent<ExitKeyGate>();
+            return gate == null || !gate.IsLocked;
+        }
+    }
+
     public bool Interact(QaPlayerController player)
     {
-        if (!player.EpisodeActive)
+        if (!player.EpisodeActive || !IsOpen)
             return false;
 
         player.ReportExitReached();
@@ -30,7 +40,7 @@ public sealed class QaExitZone : MonoBehaviour, IInteractable
     private void OnTriggerEnter(Collider other)
     {
         QaPlayerController player = other.GetComponentInParent<QaPlayerController>();
-        if (player != null && !RequireInteract)
+        if (player != null && !RequireInteract && IsOpen)
             player.ReportExitReached();
     }
 }

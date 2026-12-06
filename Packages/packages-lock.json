@@ -4,7 +4,10 @@
       "version": "file:../../rein-powered-QA-framework/Unity",
       "depth": 0,
       "source": "local",
-      "dependencies": {}
+      "dependencies": {
+        "com.unity.ai.inference": "2.4.1",
+        "com.unity.modules.jsonserialize": "1.0.0"
+      }
     },
     "com.kcccr.unity-reinforcement-learning": {
       "version": "file:../../unity-reinforcement-learning",

@@ -26,6 +26,11 @@ public class PcgGenerationParameters
 
     public int PowerupsPerRoom;
 
+    // Only used by the cathedral dungeon type. Null uses the CathedralSettings asset.
+    public CathedralParameters Cathedral;
+    // Only used by the catacombs dungeon type. Null uses the GenerationSettings asset.
+    public CatacombsParameters Catacombs;
+
     public int Seed;
 
     // Training-only ordered room chain; ordinary PCG layouts leave this false.

@@ -19,12 +19,20 @@ public sealed class PlayerEquipment : MonoBehaviour
 
     public WeaponDefinition Weapon { get; private set; }
     public ShieldDefinition Shield { get; private set; }
+    // Exit keys picked up this episode. Most levels have one; the catacombs need several.
+    public int ExitKeys { get; private set; }
+    public bool HasExitKey { get => ExitKeys > 0; }
+    // Damage the current shield can still block before it breaks.
+    public float ShieldDurability { get; private set; }
+    public bool CanBlock { get => Shield != null && ShieldDurability > 0f; }
 
     // Restores the starting loadout at the start of each episode.
     public void ResetLoadout()
     {
         Weapon = startingWeapon;
         Shield = startingShield;
+        ShieldDurability = startingShield != null ? startingShield.BlockCapacity : 0f;
+        ExitKeys = 0;
         activePowerups.Clear();
     }
 
@@ -39,6 +47,10 @@ public sealed class PlayerEquipment : MonoBehaviour
                 break;
             case ShieldDefinition shield:
                 Shield = shield;
+                ShieldDurability = shield.BlockCapacity;
+                break;
+            case KeyDefinition:
+                ExitKeys++;
                 break;
             case PowerupDefinition powerup when !powerup.IsInstant:
                 activePowerups.Add(new ActivePowerup { Definition = powerup, RemainingSeconds = powerup.DurationSeconds });
@@ -83,6 +95,21 @@ public sealed class PlayerEquipment : MonoBehaviour
     }
 
     // Shield and damage-reduction powerups stack multiplicatively.
+    // Soaks a hit with the raised shield and returns whatever gets past it. A shield
+    // that runs out breaks and is gone, along with its passive damage reduction.
+    public float Block(float amount)
+    {
+        float blocked = Mathf.Min(amount, ShieldDurability);
+        ShieldDurability -= blocked;
+        if (ShieldDurability <= 0f)
+        {
+            Shield = null;
+            ShieldDurability = 0f;
+        }
+
+        return amount - blocked;
+    }
+
     public float DamageTaken(float amount)
     {
         float kept = Shield != null ? 1f - Shield.DamageReduction : 1f;
