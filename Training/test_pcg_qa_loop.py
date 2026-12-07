@@ -34,6 +34,8 @@ def test_step_band(steps, expected):
 def test_score_components():
     weights = loop.RewardWeights()
     assert loop.score(evidence(failed=True), weights)[0] == -1.0
+    short_keys = {**evidence(exit=False, keys=0, steps=0), "end_reason": "invalid_key_layout"}
+    assert loop.score(short_keys, weights)[0] == -1.0
     paced, parts = loop.score(evidence(), weights)
     assert parts == {"clear": 1.0, "time": 1.0, "keys": 1.0}
     assert paced == pytest.approx(2.25)

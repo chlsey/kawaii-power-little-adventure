@@ -1,5 +1,5 @@
 # Preliminary Catacombs PCG policy (pcg_qa_loop.py). Relative paths resolve from this file.
-run_root: ../../rein-powered-QA-framework/examples/dungeon-navigation/runs/pcg-catacombs
+run_root: ../../rein-powered-QA-framework/examples/dungeon-navigation/runs/pcg   # keep short: Windows path limit
 framework: ../../rein-powered-QA-framework            # its .venv runs each suite
 rl_package: ../../unity-reinforcement-learning        # PythonEnv/export_onnx.py
 image: qa-catacombs:current                           # fixtures/catacombs/build.ps1 -Image qa-catacombs:current

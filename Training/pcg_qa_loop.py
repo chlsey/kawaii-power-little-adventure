@@ -63,9 +63,14 @@ def step_band(steps: float, full: Sequence[float], zero: Sequence[float]) -> flo
     return 1.0
 
 
+def generation_failed(evidence: dict) -> bool:
+    """The level could not be built as asked: generation threw, or it placed fewer exit keys than required."""
+    return bool(evidence.get("generation_failed")) or evidence.get("end_reason") == "invalid_key_layout"
+
+
 def score(evidence: dict, weights: RewardWeights) -> tuple[float, dict]:
     """Reward one level from its episode evidence, with the components that made it."""
-    if evidence.get("generation_failed"):
+    if generation_failed(evidence):
         return weights.generation_failed, {"generation_failed": 1.0}
     clear = 1.0 if evidence["reached_exit"] else 0.0
     # Steps only count toward pacing when the level was finished.
@@ -125,7 +130,8 @@ class SuiteRunner:
         }
 
     def play(self, candidates: list[dict], update: int) -> list[dict]:
-        directory = self.root / "updates" / f"update-{update:04d}"
+        # short names: the framework nests trial folders deep and Windows rejects paths near 260 chars
+        directory = self.root / f"u{update:04d}"
         directory.mkdir(parents=True)
         suite_path = directory / "suite.yaml"
         suite_path.write_text(yaml.safe_dump(self.suite(candidates, directory), sort_keys=False), encoding="utf-8")
@@ -236,7 +242,7 @@ def summarize(update: int, rewards: np.ndarray, parts: list[dict], evidence: lis
         "clear_rate": sum(record["reached_exit"] for record in evidence) / len(evidence),
         "time_fit_mean": statistics.fmean(part.get("time", 0.0) for part in parts),
         "keys_mean": statistics.fmean(part.get("keys", 0.0) for part in parts),
-        "generation_failed": sum(bool(record.get("generation_failed")) for record in evidence),
+        "generation_failed": sum(generation_failed(record) for record in evidence),
         "median_steps_cleared": statistics.median(cleared) if cleared else None,
         "action_mean": [round(float(value), 3) for value in actions.mean(axis=0)],
         "action_std": [round(float(value), 3) for value in actions.std(axis=0)],
@@ -258,7 +264,7 @@ def export(checkpoint: Path, output: Path, rl_package: Path) -> None:
 
 def train(config: dict, base: Path, updates: int, resume: Path | None,
           play: Callable[[list[dict], int], list[dict]] | None = None) -> Path:
-    root = (base / config["run_root"]).resolve() / time.strftime("%Y%m%d-%H%M%S")
+    root = (base / config["run_root"]).resolve() / time.strftime("%m%d-%H%M%S")
     root.mkdir(parents=True)
     (root / "config.yaml").write_text(yaml.safe_dump(config, sort_keys=False), encoding="utf-8")
     play = play or SuiteRunner(config, root, base).play
