@@ -29,6 +29,8 @@ public sealed class TreasureChest : MonoBehaviour, IInteractable
 
     public bool IsOpen { get; private set; }
     public GameObject FallbackPickup { get => fallbackPickup; set => fallbackPickup = value; }
+    // How many pickups opening the chest spills, for loot-collection rates.
+    public int ItemCount => contents.FindAll(item => item != null).Count;
 
     private void Awake()
     {
