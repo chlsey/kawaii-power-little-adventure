@@ -8,6 +8,7 @@ using UnityEngine;
 [RequireComponent(typeof(QaEnemy), typeof(Rigidbody))]
 public sealed class EnemyBrain : MonoBehaviour
 {
+    public enum AttackType { Melee, Projectile }
     private enum State { Idle, Chase, Attack, Return }
 
     [Header("Senses")]
@@ -28,8 +29,12 @@ public sealed class EnemyBrain : MonoBehaviour
     [Header("Attack")]
     [SerializeField] private float attackRange = 1.1f;
     [SerializeField] private float attackDamage = 1f;
+    [SerializeField, Min(0f)] private float coverDamage = 1f;
     [SerializeField] private float windupTime = 0.4f;
     [SerializeField] private float cooldownTime = 1f;
+    [SerializeField] private AttackType attackType;
+    [SerializeField] private EnemyProjectile projectilePrefab;
+    [SerializeField] private GameObject attackIndicator;
 
     // Rotations tried, in order, when the straight path is blocked.
     private static readonly float[] SteerAngles = { 0f, 45f, -45f, 90f, -90f };
@@ -44,8 +49,12 @@ public sealed class EnemyBrain : MonoBehaviour
     private float stateTimer;
     private float strikeTimer = -1f;
     private float nextPlayerSearch;
+    private Vector3 aimedPosition;
 
     public string StateName { get => state.ToString(); }
+    public AttackType AttackStyle => attackType;
+    public float MoveSpeed => moveSpeed;
+    public float CoverDamage => coverDamage;
 
     private void Awake()
     {
@@ -91,12 +100,13 @@ public sealed class EnemyBrain : MonoBehaviour
                 break;
 
             case State.Chase:
+                BreakableCover cover = CoverBetweenPlayer();
                 if (!CanSeePlayer())
                     state = State.Return;
-                else if (FlatDistanceTo(player.transform.position) <= attackRange)
+                else if ((cover != null ? cover.DistanceFrom(transform.position) : FlatDistanceTo(player.transform.position)) <= attackRange)
                     BeginAttack();
                 else
-                    MoveTowards(player.transform.position);
+                    MoveTowards(cover != null ? cover.transform.position : player.transform.position);
                 break;
 
             case State.Attack:
@@ -126,11 +136,32 @@ public sealed class EnemyBrain : MonoBehaviour
         state = State.Attack;
         stateTimer = windupTime + cooldownTime;
         strikeTimer = windupTime;
+        aimedPosition = player != null ? player.transform.position : transform.position + transform.forward;
+        if (attackIndicator != null) attackIndicator.SetActive(true);
     }
 
     // Lands at the end of the windup, so the player can dodge by stepping out of range.
     private void Strike()
     {
+        if (attackIndicator != null) attackIndicator.SetActive(false);
+        if (attackType == AttackType.Projectile)
+        {
+            if (projectilePrefab != null && player != null && !player.IsDead && CanSeePlayer())
+            {
+                Vector3 direction = Flat(aimedPosition - transform.position).normalized;
+                if (direction.sqrMagnitude < 0.001f) direction = transform.forward;
+                Vector3 origin = transform.position + Vector3.up * eyeHeight;
+                EnemyProjectile projectile = Instantiate(projectilePrefab, origin, Quaternion.LookRotation(direction), transform.parent);
+                projectile.Launch(direction, attackDamage, coverDamage);
+            }
+            return;
+        }
+        BreakableCover cover = CoverBetweenPlayer();
+        if (cover != null)
+        {
+            if (cover.DistanceFrom(transform.position) <= attackRange) cover.TakeDamage(coverDamage);
+            return; // A melee strike cannot hit the player through intact cover.
+        }
         if (player != null && FlatDistanceTo(player.transform.position) <= attackRange)
             player.ReportDamage(attackDamage);
     }
@@ -161,7 +192,19 @@ public sealed class EnemyBrain : MonoBehaviour
         if (!Physics.Raycast(eye, toPlayer.normalized, out RaycastHit hit, toPlayer.magnitude, obstacleMask, QueryTriggerInteraction.Ignore))
             return true;
 
-        return hit.collider.GetComponentInParent<QaPlayerController>() != null;
+        // A crate buys time but does not make enemies abandon the encounter forever.
+        return hit.collider.GetComponentInParent<QaPlayerController>() != null
+            || (coverDamage > 0f && hit.collider.GetComponentInParent<BreakableCover>() != null);
+    }
+
+    private BreakableCover CoverBetweenPlayer()
+    {
+        if (player == null) return null;
+        Vector3 eye = transform.position + Vector3.up * eyeHeight;
+        Vector3 delta = Flat(player.transform.position - transform.position);
+        if (Physics.Raycast(eye, delta.normalized, out RaycastHit hit, delta.magnitude, obstacleMask, QueryTriggerInteraction.Ignore))
+            return hit.collider.GetComponentInParent<BreakableCover>();
+        return null;
     }
 
     private void MoveTowards(Vector3 target)
@@ -228,5 +271,10 @@ public sealed class EnemyBrain : MonoBehaviour
         Gizmos.DrawWireSphere(transform.position, aggroRange);
         Gizmos.color = Color.red;
         Gizmos.DrawWireSphere(transform.position, attackRange);
+    }
+
+    private void OnDisable()
+    {
+        if (attackIndicator != null) attackIndicator.SetActive(false);
     }
 }

@@ -1,10 +1,10 @@
 # Dungeon Types and Settings Guide
 
-How the four dungeon types are chosen and configured. For how each one is generated, see [DungeonGenerationInternals.md](DungeonGenerationInternals.md).
+How the five dungeon types are chosen and configured. For how each one is generated, see [DungeonGenerationInternals.md](DungeonGenerationInternals.md).
 
 ## Overview
 
-One setting picks the level: **Dungeon Type** at the top of a `GenerationSettings` asset. It has four values, and everything else in the asset tunes that type.
+One setting picks the level: **Dungeon Type** at the top of a `GenerationSettings` asset. It has five values, and everything else in the asset tunes that type.
 
 | Dungeon Type | Looks like | Layout comes from | Room count decided by |
 | --- | --- | --- | --- |
@@ -12,8 +12,9 @@ One setting picks the level: **Dungeon Type** at the top of a `GenerationSetting
 | Cathedral | A dumbbell spine (two big rooms and a colonnaded hall) with smaller rooms budded off it | `CathedralGenerator` | The layout itself (budding stops when it runs out of space) |
 | Catacombs | Many rooms from recursive subdivision, 1 to 3-wide hallways, extra rooms glued onto walls, no doors | `CatacombsGenerator` | The layout itself (about 19 rooms at the defaults) |
 | Caves | Organic cave floor with lava pools, lava rivers and bridges | `CaveLayout` and `Generator.GenerateCaves` | The policy (number of encounter areas) |
+| Hell | Large boss arenas linked by short passages | `HellGenerator`, shared tile/room pipeline | Room Count (default 4) |
 
-The first three share one pipeline: a pure-data layout (the predungeon) is planned first, then built into GameObjects. Caves take a separate path that never builds a predungeon, so several shared features do not apply to them (see the [feature support matrix](#feature-support-matrix)).
+Rooms And Corridors, Cathedral, Catacombs and Hell share one pipeline: a pure-data layout (the predungeon) is planned first, then built into GameObjects. Caves take a separate path that never builds a predungeon, so several shared features do not apply to them (see the [feature support matrix](#feature-support-matrix)).
 
 `Generator.RunProgram` makes the choice: `Caves` goes to `GenerateCaves`, and every other type goes to `Generate`, which asks `CreatePredungeonGenerator` for the matching layout generator.
 
@@ -27,7 +28,7 @@ flowchart LR
     policy -- parameters --> generator["Generator<br/>RunProgram(), reads settings asset"]
     generator -- built level --> validator["DungeonValidator<br/>Accepts or rejects the built level"]
     subgraph asset["GenerationSettings asset (Settings.asset, or CavesSettings.asset for caves)"]
-        type["Dungeon Type<br/>Picks one of four level types"]
+        type["Dungeon Type<br/>Picks one of five level types"]
         shared["Shared fields<br/>Rooms, prefabs, enemies, loot, exit"]
         cathedral["Cathedral<br/>Cathedral Settings asset, with decor"]
         catacombs["Catacombs<br/>CatacombsParameters, inline"]
@@ -36,9 +37,10 @@ flowchart LR
 ```
 
 - `Settings.asset` drives `InitialGenerationScene`; `CavesSettings.asset` drives `CavesQaTraining`.
+- **Hell** uses `HellGenerationSettings.asset` for common prefabs/spawn counts and `Hell Settings.asset` for layout parameters and the sigil prefab. Monster stats live on prefabs under `Prefabs/Enemies/Hell`.
 - **Cathedral** points at a separate `Cathedral Settings` asset, which also holds the column and arch prefabs. **Catacombs** parameters are stored inline.
 - The **Generator** component itself has one option, **Log Predungeon**, which prints each layout as ASCII.
-- `PcgGenerationParameters.Cathedral` and `.Catacombs` are optional per-level overrides, for a policy that wants to set layout parameters itself.
+- `PcgGenerationParameters.Cathedral`, `.Catacombs` and `.Hell` are optional per-level overrides, for a policy that wants to set layout parameters itself.
 
 ## Shared settings reference
 
@@ -48,12 +50,12 @@ These fields live in the `generation` block of a `GenerationSettings` asset. Mos
 
 | Field | What it does | Ignored by |
 | --- | --- | --- |
-| Area Width / Area Height | Grid size in tiles. Copied into the policy's parameters by `PcgPolicyMapping.Parameters` | Cathedral and Catacombs (they use their own Grid Width / Grid Height) |
-| Min Rooms / Max Rooms | Fallback bounds; the room count actually used is the policy's `RoomCount` | Cathedral and Catacombs |
-| Min/Max Room Width, Min/Max Room Height | Size range for ordinary rooms | Cathedral, Catacombs, Caves |
-| Min/Max Boss Room Width and Height | Size range for the boss (exit) room | Cathedral, Catacombs, Caves |
-| Min Distance Between Rooms | Tiles of rock kept between rooms | Cathedral, Catacombs, Caves |
-| Amount Of Adjacent Rooms To Connect | How many nearby rooms each room digs a corridor to | Cathedral, Catacombs, Caves |
+| Area Width / Area Height | Grid size in tiles. Copied into the policy's parameters by `PcgPolicyMapping.Parameters` | Cathedral, Catacombs and Hell (they use their own grid settings) |
+| Min Rooms / Max Rooms | Fallback bounds; the room count actually used is the policy's `RoomCount` | Cathedral, Catacombs and Hell |
+| Min/Max Room Width, Min/Max Room Height | Size range for ordinary rooms | Cathedral, Catacombs, Caves, Hell |
+| Min/Max Boss Room Width and Height | Size range for the boss (exit) room | Cathedral, Catacombs, Caves, Hell |
+| Min Distance Between Rooms | Tiles of rock kept between rooms | Cathedral, Catacombs, Caves, Hell |
+| Amount Of Adjacent Rooms To Connect | How many nearby rooms each room digs a corridor to | Cathedral, Catacombs, Caves, Hell |
 
 ### Tile and decor prefabs
 
@@ -61,7 +63,7 @@ These fields live in the `generation` block of a `GenerationSettings` asset. Mos
 | --- | --- |
 | Flooring | Floor tile prefabs, one picked at random per tile |
 | Walls, Outer Corners, Inner Corners, U Corners, Square Corners | Wall pieces placed around the floor; Delete Inner Corners drops inner corners |
-| Doors, Doors Displacements | Door prefabs and their offsets from the doorway tile. Not placed in Catacombs |
+| Doors, Doors Displacements | Door prefabs and their offsets from the doorway tile. Not placed in Catacombs or Hell |
 | Breakables, Static Objects, Wall Objects, Middle Objects | Room decor, with Destroyables Rate, Corner Objects Rate, Middle Objects Rate (0 to 100) and Wall Obj Consequitive Distance controlling how much appears |
 
 ### Actors and loot
@@ -69,7 +71,8 @@ These fields live in the `generation` block of a `GenerationSettings` asset. Mos
 | Field | What it does |
 | --- | --- |
 | Player | Player prefab. Empty spawns a capsule placeholder |
-| Enemies, Bosses | Enemy and boss prefabs |
+| Enemies, Bosses | Enemy and boss prefabs; Hell uses the same lists |
+| Distribute Enemy Varieties | Shuffle through Enemies before repeating a type; enabled for Hell, optional elsewhere |
 | Min/Max Enemies Per Room | Enemies spawned in each ordinary room |
 | Loot Pickup | Pickup prefab for items without their own, also used by treasure chests |
 | Loot Table | Weighted items for ground loot. Ground loot is commented out for now, so this is currently unused; chests use their own Contents list |
@@ -78,10 +81,10 @@ These fields live in the `generation` block of a `GenerationSettings` asset. Mos
 
 | Field | What it does | Ignored by |
 | --- | --- | --- |
-| Treasure Rooms | List of room templates: a prefab plus its floor Size (x along the doorway wall, y away from it). Prefab doorway in the middle of its south (-Z) wall | Rooms And Corridors, Caves |
-| Treasure Room Count | How many template-shaped rooms become treasure rooms | Rooms And Corridors, Caves |
-| Min Treasure Separation | Rooms walked through between any two treasure rooms | Rooms And Corridors, Caves |
-| Puzzle Room Count, Puzzles | Rooms that lock the player in until a puzzle is solved, and the puzzle prefabs | Catacombs and Caves (forced to 0, since they have no doors) |
+| Treasure Rooms | List of room templates: a prefab plus its floor Size (x along the doorway wall, y away from it). Prefab doorway in the middle of its south (-Z) wall | Rooms And Corridors, Caves, Hell |
+| Treasure Room Count | How many template-shaped rooms become treasure rooms | Rooms And Corridors, Caves, Hell |
+| Min Treasure Separation | Rooms walked through between any two treasure rooms | Rooms And Corridors, Caves, Hell |
+| Puzzle Room Count, Puzzles | Rooms that lock the player in until a puzzle is solved, and the puzzle prefabs | Catacombs, Caves and Hell (forced to 0, since they have no doors) |
 | Exit Prefab | Exit model. Empty builds a glowing cyan pillar | |
 | Exit Requires Interact | Off: touching the exit completes the level. On: the player also presses E | |
 | Exit Requires Key | Locks the exit until the player finds the key(s). Keep off for QA and training: trained models cannot pick up keys | Caves |
@@ -150,20 +153,72 @@ Caves use their own settings asset, `CavesSettings.asset` (made by `CaveLevelSet
 
 The policy's room count sets the number of encounter areas (2 to 32): area 0 is the entrance, area 1 the exit. Caves ignore puzzles, treasure rooms and the exit key.
 
+### Hell
+
+Open `Assets/Scenes/HellQaTraining.unity`, press Play, then Tab for keyboard mode. The scene includes the existing QA TCP host on `localhost:8800`; run one QA-host scene at a time. R regenerates locally. The existing handshake/reset/step observation contract is reused; reset takes over the current level rather than generating one. No policy is trained by creating this environment.
+
+**Common asset:** `Assets/PCGDungeon/Settings/HellGenerationSettings.asset` (GenerationSettings), with Dungeon Type = Hell. This holds the tile prefab lists, player, Enemies/Bosses lists, enemy counts and existing loot/exit settings. Tiles are material variants of the existing structural prefabs. The shared loose-powerup spawn method is currently disabled in this checkout; Hell does not change that behavior.
+
+**Type asset:** `Assets/PCGDungeon/Settings/Hell Settings.asset` (HellSettings), assigned to the common asset's Hell field. It holds the layout parameters and nonblocking sigil prefab. It follows the CathedralSettings/parameter-data pattern. `PcgGenerationParameters.Hell` can override the layout for one generation.
+
+| Field | Default | Meaning |
+| --- | --- | --- |
+| Grid Size | 32 | Grid containing the compact arena chain |
+| Room Count | 4 | Two to four arenas, visited in order |
+| Min/Max Room Size | 10 / 12 | Large square arenas; one size chosen per layout |
+| Hallway Length | 2 | Short connections only, configurable from one to three tiles |
+| Doorway Width | 2 | Width of each connecting passage |
+
+The current Hell layout is a chain of boss encounters. Four rooms form a compact U-shaped arrangement, with short straight passages between neighboring rooms. There are no long cross hallways or unused corridor branches. Shared ordinary door-locked puzzles remain disabled.
+
+**Arena Barrier Prefab**, **Room Bosses**, and **Min Enemies Per Room / Max Enemies Per Room** are in the Hell Settings type asset. Entering fully inside an arena seals every entrance and spawns the encounter far from the player. Every required boss must die before its barriers reopen. Cleared rooms stay open. The final exit additionally checks that every arena is cleared; standing on its trigger when the last boss dies can complete the level without leaving and reentering it.
+
+The starter encounters use AshImpChampion (5 health), CinderBruteChampion (10), EmberCasterChampion (6), and the final HellWarden (16). Champion assets are variants of the existing monster prefabs, with editable health/scale. Each room independently rolls between Min Enemies Per Room (1) and Max Enemies Per Room (3), inclusive, during seeded generation. All rolled enemies must die before that room opens. The final Warden counts toward its room's total. The common **Bosses** list still supplies the final room's Warden. Shared ordinary enemy spawn counts now default to zero for a boss-focused run.
+
+Use **Tab** for player mode, **Space** to attack (holding it repeats attacks), and **R** to restart. The HUD shows arena-clear progress and remaining bosses. Until the current bosses die, retreat is blocked; death requires restarting the level.
+
+Monster prefabs are under `Assets/PCGDungeon/Prefabs/Enemies/Hell`. Edit **QaEnemy** for health and **EnemyBrain** for speed, senses, attack range/damage, windup, cooldown, projectile prefab and optional attack-warning visual. No runtime script hardcodes the Hell roster stats.
+
+| Prefab | Health | Speed | Attack | Windup / cooldown |
+| --- | --- | --- | --- | --- |
+| AshImp | 2 | 3.2 | Fast melee, 0.6 damage, 0.9 range | 0.25 / 0.7 seconds |
+| CinderBrute | 7 | 1.35 | Heavy melee, 1.5 damage, 1.35 range | 0.85 / 1.25 seconds |
+| EmberCaster | 3 | 1.8 | Non-homing EmberBolt, 0.9 damage, 6 range | 0.65 / 1.6 seconds |
+| HellWarden (Bosses list) | 16 | 1.5 | Wide melee, 2 damage, 2 range | 1 / 1.5 seconds |
+
+The original regular monster prefabs remain available in the common Enemies list. If ordinary enemy spawn counts are enabled, the existing Max Enemies Per Room is exclusive. Distribute Enemy Varieties cycles that list before repeating a type. Existing levels retain their independent random picks by default.
+
+`EmberBolt.prefab` stores projectile speed (4), lifetime (3 seconds) and sweep radius (0.15). Bolts aim at the player's windup-time position, stop at walls, expire and damage at most once. Their sensor colliders report the existing Enemy category; the QA schema and action dimensions do not change. Warning rings have no colliders.
+
+**Destructible cover:** Hell Settings references `HellCoverCrate.prefab` and defaults to four crates per arena (`Cover Crates Per Room`, zero disables). Placement leaves the centre, entrances, wall clearance and enemy spawn sites free. Crates block player/enemy movement and projectiles; QA sensors report them as Obstacle. Boss spawn selection excludes the crates and their immediate clearance.
+
+The crate prefab's **BreakableCover / Health** defaults to 6. **EnemyBrain / Cover Damage** is stored on each monster prefab, independently of player damage, and inherited by champion variants:
+
+| Monster | Cover damage per attack | Attacks to break a 6-health crate |
+| --- | --- | --- |
+| Ash Imp / champion | 1 | 6 |
+| Cinder Brute / champion | 3 | 2 |
+| Ember Caster / champion | 2 | 3 fireballs |
+| Hell Warden | 6 | 1 |
+
+When only a crate obstructs the player, enemies pursue/attack that cover instead of abandoning the encounter; solid walls still stop their sight. Melee blows cannot reach through an intact crate. A fireball damages the first crate it hits and is spent, protecting the player behind it. Broken crates immediately lose collision and scatter temporary splinters. Space can also damage cover; player attacks cannot hit enemies through intact cover. Cover objects are not enemies and are never counted toward arena completion.
+
+`Tools > Dungeon > Create Hell QA level` creates missing assets and preserves existing Hell Inspector customizations. For reproducible checks, run Unity with `-batchmode -projectPath <checkout> -executeMethod HellLevelVerification.Run -logFile <log>` (no `-quit`, graphics required for PNGs). Previews and verification artifacts are under `Logs/Hell/`.
+
 ## Feature support matrix
 
-Catacombs and Caves have no doors, so every door-based feature is either replaced or switched off for them.
+Catacombs, Caves and Hell have no doors, so every door-based feature is either replaced or switched off for them.
 
-| Feature | Rooms And Corridors | Cathedral | Catacombs | Caves |
-| --- | --- | --- | --- | --- |
-| Doors | Yes | Yes | No, openings stay open | No |
-| Puzzle rooms | Yes | Yes | Skipped (count forced to 0, logged) | Skipped |
-| Treasure rooms | No (no template shapes) | Yes, budded rooms | Yes, dead-end subdivided rooms | No |
-| Exit key | 1 key, locked exit doors | 1 key, locked exit doors | Exit Key Count keys, red exit gate | Off |
-| Enemy senses | Sight 6, stop at room walls | Sight 6, stop at room walls | Sight 10, chase 6 tiles past room walls | Sight 6, stop at area edge |
-| Columns and arches | No | Yes, from Cathedral Settings | No | No |
-| Lava and bridges | No | No | No | Yes |
-| Log Predungeon ASCII | Yes | Yes | Yes | No (no predungeon) |
+| Feature | Rooms And Corridors | Cathedral | Catacombs | Caves | Hell |
+| --- | --- | --- | --- | --- | --- |
+| Doors | Yes | Yes | No | No | Boss-controlled entrance barriers |
+| Puzzle rooms | Yes | Yes | Skipped | Skipped | Skipped |
+| Treasure rooms | No | Yes, budded rooms | Yes, dead-end rooms | No | No template carving |
+| Exit key | 1 key, exit doors | 1 key, exit doors | Several keys, exit gate | Off | Off by default; exit also requires every boss arena cleared |
+| Enemy senses | Prefab defaults | Prefab defaults | Type-level sharper senses | Prefab defaults | Per monster prefab; sight 7-8, chase padding 3 |
+| Columns and arches | No | Yes | No | No | Nonblocking sigils instead |
+| Lava and bridges | No | No | No | Yes | No |
+| Log Predungeon ASCII | Yes | Yes | Yes | No | Yes |
 
 ## How-to recipes
 
