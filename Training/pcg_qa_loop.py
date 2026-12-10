@@ -177,9 +177,12 @@ class PlayerBatchEnv(VecEnv):
     little about, as at the start of a real session."""
 
     def __init__(self, players: list[player_state.Player], seeds_per_player: int, session_updates: int,
-                 play: Callable[[list[dict], int], list[dict]], weights: RewardWeights, log: Path, seed: int):
+                 play: Callable[[list[dict], int], list[dict]], weights: RewardWeights, log: Path, seed: int,
+                 trained: Sequence[int] = tuple(range(ACTION_SIZE))):
+        # The model outputs only the `trained` actions; the rest stay at 0 (today's value).
         super().__init__(len(players), spaces.Box(-1.0, 1.0, (player_state.STATE_SIZE,), np.float32),
-                         spaces.Box(-1.0, 1.0, (ACTION_SIZE,), np.float32))
+                         spaces.Box(-1.0, 1.0, (len(trained),), np.float32))
+        self.trained = list(trained)
         self.players = players
         self.seeds_per_player = seeds_per_player
         self.session_updates = session_updates
@@ -197,7 +200,8 @@ class PlayerBatchEnv(VecEnv):
         return self.observations()
 
     def step_async(self, actions: np.ndarray) -> None:
-        self.actions = np.clip(actions, -1.0, 1.0)
+        self.actions = np.zeros((self.num_envs, ACTION_SIZE), dtype=np.float32)
+        self.actions[:, self.trained] = np.clip(actions, -1.0, 1.0)
 
     def candidates(self) -> list[dict]:
         # Fresh seeds every update, far from the 830000+ holdout and smoke seeds.
@@ -320,8 +324,9 @@ def train(config: dict, base: Path, updates: int, resume: Path | None,
     levels = len(players) * setup["seeds_per_player"]
     if levels % config["environments"]:
         raise ValueError(f"{levels} levels per update (players x seeds_per_player) must divide across environments")
+    trained = [ACTION_NAMES.index(name) for name in config.get("trained_actions", ACTION_NAMES)]
     env = PlayerBatchEnv(players, setup["seeds_per_player"], setup.get("session_updates", 0), play, weights, root,
-                         config["seed"])
+                         config["seed"], trained)
     ppo = dict(config["ppo"])
     policy_kwargs = {"log_std_init": ppo.pop("log_std_init", 0.0), "net_arch": ppo.pop("net_arch", [64, 64])}
     if resume:

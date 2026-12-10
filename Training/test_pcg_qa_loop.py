@@ -100,6 +100,9 @@ def test_training_loop_with_fake_suite(tmp_path):
     assert [c["player"]["id"] for c in first] == ["r0-s1-c0"] * 2 + ["r0-s0.5-c0"] * 2 + ["r0-s1-c1"] * 2 + ["r0-s0.5-c1"] * 2
     assert all(first[i]["action"] == first[i + 1]["action"] for i in range(0, 8, 2))  # one setting per player
     assert all(-1.0 <= value <= 1.0 for batch in played for c in batch for value in c["action"])
+    # only the trained actions (grid width, height, room size) vary; the other five stay at today's value
+    assert all(len(c["action"]) == loop.ACTION_SIZE and c["action"][3:] == [0.0] * 5 for c in first)
+    assert len({tuple(c["action"][:3]) for c in first}) == 4
 
     rows = [json.loads(line) for line in (root / "candidates.jsonl").read_text(encoding="utf-8").splitlines()]
     assert len(rows) == 24

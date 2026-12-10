@@ -8,7 +8,11 @@ qa_model: ../../rein-powered-QA-framework/examples/dungeon-navigation/models/cat
 unity_editor: C:/Program Files/Unity/Hub/Editor/6000.3.4f1/Editor/Unity.exe
 conversion_cache: ../../rein-powered-QA-framework/examples/dungeon-navigation/runs/model-cache
 
-updates: 10
+updates: 40
+# Actions the model outputs (CatacombsPolicyMapping names); the rest stay at 0. Only size changes
+# completion time, so the other five only added noise (run 1209-194109). The exported model then has
+# 3 outputs, in this order; deployment must place them into the 8-value action the same way.
+trained_actions: [grid_width, grid_height, max_room_size]
 environments: 6                # containers per suite run; must divide the levels per update
 max_concurrent_containers: 6
 seed: 0
@@ -29,7 +33,7 @@ ppo:
   n_epochs: 10
   gamma: 0.0                   # option B: each level setting is scored on its own
   ent_coef: 0.0
-  log_std_init: -0.5           # initial action spread about 0.6 around today's levels
+  log_std_init: -1.0           # initial action spread about 0.37 around today's levels (0.6 stayed too noisy)
   net_arch: [64, 64]
 
 # Pacing and completion only, with the same target for every player: the state tells the model how
