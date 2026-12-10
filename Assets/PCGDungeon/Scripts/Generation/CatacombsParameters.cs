@@ -43,6 +43,11 @@ public class CatacombsParameters
     // level, and the exit stays red and shut until the player holds all of them.
     [Min(1)] public int ExitKeyCount = 3;
 
+    // Multiplies each room's enemy draw from the settings (min/max enemies per room). 1 keeps the
+    // draw exactly as it is; otherwise the fraction left over becomes one more enemy by chance, so
+    // the expected count scales linearly.
+    [Min(0f)] public float EnemyCountScale = 1f;
+
     // The layout restarts until fill voids reaches this many floor tiles. Diablo asks
     // for 700 of its 38x38 interior; this is the same share of our 44x44 one.
     public int MinFloorTiles = 900;
