@@ -2138,6 +2138,13 @@ public partial class Generator : MonoBehaviour
         }
     }
 
+    private static int ScaleCount(int count, float scale)
+    {
+        float scaled = count * Mathf.Max(0f, scale);
+        int whole = Mathf.FloorToInt(scaled);
+        return whole + (Random.value < scaled - whole ? 1 : 0);
+    }
+
     private void SpawnEnemies()
     {
         if(enemies.Count > 0)
@@ -2163,6 +2170,9 @@ public partial class Generator : MonoBehaviour
                         continue;
 
                     int enem = Random.Range(minEnemiesPerRoom, maxEnemiesPerRoom);
+                    // Only a non-default scale draws again, so today's levels stay identical.
+                    if (dungeonType == DungeonType.Catacombs && catacombsParameters.EnemyCountScale != 1f)
+                        enem = ScaleCount(enem, catacombsParameters.EnemyCountScale);
 
                     for (int a = 0; a < enem; a++)
                     {

@@ -16,7 +16,9 @@ public static class CatacombsPolicyMapping
     public const int TreasureRoomChance = 5;
     public const int EnemySightRange = 6;
     public const int EnemyChasePastRoom = 7;
-    public const int ActionSize = 8;
+    public const int ExitKeyCount = 8;
+    public const int EnemyCount = 9;
+    public const int ActionSize = 10;
 
     // Relative residuals: value = base * (1 + scale * a).
     private const float GridScale = 0.3f;
@@ -24,9 +26,11 @@ public static class CatacombsPolicyMapping
     private const float TreasureChanceScale = 0.75f;
     private const float SightScale = 0.3f;
     private const float ChaseScale = 0.5f;
-    // Absolute residuals in tiles: value = base + scale * a.
+    private const float EnemyCountResidual = 0.75f;
+    // Absolute residuals in tiles (or keys): value = base + scale * a.
     private const float HallwayWidthScale = 1.5f;
     private const float RoomSpacingScale = 1f;
+    private const float ExitKeyScale = 2f;
 
     // Fill voids keeps adding rooms until this share of the interior is floor. The settings'
     // 900 of 44x44 is the same share Diablo asks of its map; keeping the share, rather than
@@ -64,6 +68,8 @@ public static class CatacombsPolicyMapping
         p.TreasureRoomChance = baseline.TreasureRoomChance * (1f + TreasureChanceScale * Clean(action[TreasureRoomChance]));
         p.EnemySightRange = baseline.EnemySightRange * (1f + SightScale * Clean(action[EnemySightRange]));
         p.EnemyChasePastRoom = baseline.EnemyChasePastRoom * (1f + ChaseScale * Clean(action[EnemyChasePastRoom]));
+        p.ExitKeyCount = Mathf.RoundToInt(baseline.ExitKeyCount + ExitKeyScale * Clean(action[ExitKeyCount]));
+        p.EnemyCountScale = baseline.EnemyCountScale * (1f + EnemyCountResidual * Clean(action[EnemyCount]));
 
         // Fixed rules: whatever the action, the generator gets inputs it can build from.
         int border = Predungeon.Border;
@@ -74,6 +80,7 @@ public static class CatacombsPolicyMapping
         p.MaxHallwayWidth = Mathf.Max(1, p.MaxHallwayWidth);
         p.RoomSpacing = Mathf.Max(1, p.RoomSpacing);
         p.TreasureRoomChance = Mathf.Clamp01(p.TreasureRoomChance);
+        p.ExitKeyCount = Mathf.Max(1, p.ExitKeyCount);
         p.MinFloorTiles = Mathf.RoundToInt(MinFloorShare * (p.GridWidth - 2 * border) * (p.GridHeight - 2 * border));
         return p;
     }
