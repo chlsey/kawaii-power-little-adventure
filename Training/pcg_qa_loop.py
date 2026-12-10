@@ -39,20 +39,31 @@ import player_state
 HERE = Path(__file__).resolve().parent
 POLICY_MAPPING = HERE.parent / "Assets/PCGDungeon/Scripts/Policy/CatacombsPolicyMapping.cs"
 # Must equal CatacombsPolicyMapping.ActionSize; test_pcg_qa_loop checks the C# source.
-ACTION_SIZE = 8
-# CatacombsPolicyMapping order, for logs.
+ACTION_SIZE = 10
+# CatacombsPolicyMapping order, for logs and trained_actions.
 ACTION_NAMES = ("grid_width", "grid_height", "max_room_size", "max_hallway_width", "room_spacing",
-                "treasure_room_chance", "enemy_sight_range", "enemy_chase_past_room")
+                "treasure_room_chance", "enemy_sight_range", "enemy_chase_past_room", "exit_key_count",
+                "enemy_count")
 
 
 @dataclass(frozen=True)
 class RewardWeights:
+    """"As much challenge as the player can handle": a level earns credit for clearing it, for putting the
+    player under pressure without killing them, and for its content (rooms, exit keys, enemies), but content
+    only counts when the player cleared it within the time cap."""
     clear: float = 1.0
-    time: float = 1.0
-    keys: float = 0.25
+    death: float = -0.5
     generation_failed: float = -1.0
-    steps_full: tuple[float, float] = (1400.0, 2000.0)
-    steps_zero: tuple[float, float] = (700.0, 3400.0)
+    pressure: float = 1.0
+    damage_full: tuple[float, float] = (2.0, 6.0)   # damage taken (health 10) for full pressure credit
+    damage_zero: tuple[float, float] = (0.0, 9.0)
+    rooms: float = 0.5
+    rooms_max: float = 35.0                          # rooms for full room credit (today's levels: about 19)
+    keys: float = 0.5
+    keys_max: float = 5.0                            # exit keys for full key credit; 1 key earns none
+    enemies: float = 0.5
+    enemies_max: float = 20.0                        # enemies for full enemy credit (today's levels: about 8.5)
+    steps_cap: tuple[float, float] = (3400.0, 5400.0)  # content credit falls from full to 0 across these steps
 
 
 def step_band(steps: float, full: Sequence[float], zero: Sequence[float]) -> float:
@@ -77,14 +88,20 @@ def score(evidence: dict, weights: RewardWeights) -> tuple[float, dict]:
     """Reward one level from its episode evidence, with the components that made it."""
     if generation_failed(evidence):
         return weights.generation_failed, {"generation_failed": 1.0}
-    clear = 1.0 if evidence["reached_exit"] else 0.0
-    # Steps only count toward pacing when the level was finished.
-    time_fit = step_band(evidence["steps"], weights.steps_full, weights.steps_zero) if clear else 0.0
-    required = evidence.get("exit_keys_required") or 0
-    keys = evidence["exit_keys_collected"] / required if required else 0.0
-    parts = {"clear": clear, "time": time_fit, "keys": keys}
-    reward = weights.clear * clear + weights.time * time_fit + weights.keys * keys
-    return reward, parts
+    if evidence["end_reason"] == "death":
+        return weights.death, {"death": 1.0}
+    if not evidence["reached_exit"]:
+        return 0.0, {"clear": 0.0}
+    pressure = step_band(evidence["damage_taken"], weights.damage_full, weights.damage_zero)
+    cap_full, cap_zero = weights.steps_cap
+    in_time = float(np.clip((cap_zero - evidence["steps"]) / (cap_zero - cap_full), 0.0, 1.0))
+    rooms = min(evidence["room_count"] / weights.rooms_max, 1.0)
+    keys = min((evidence["exit_keys_required"] - 1) / (weights.keys_max - 1), 1.0)
+    enemies = min(evidence["enemies_spawned"] / weights.enemies_max, 1.0)
+    content = in_time * (weights.rooms * rooms + weights.keys * keys + weights.enemies * enemies)
+    parts = {"clear": 1.0, "pressure": pressure, "in_time": in_time, "rooms": rooms, "keys": keys,
+             "enemies": enemies, "content": content}
+    return weights.clear + weights.pressure * pressure + content, parts
 
 
 def extended_length(path: Path) -> Path:
@@ -229,6 +246,9 @@ class PlayerBatchEnv(VecEnv):
                                          "parts": part, "end_reason": record["end_reason"],
                                          "steps": record["steps"], "catacombs": record.get("catacombs"),
                                          "keys": record["exit_keys_collected"],
+                                         "keys_required": record.get("exit_keys_required"),
+                                         "rooms": record.get("room_count"),
+                                         "enemies": record.get("enemies_spawned"),
                                          "damage_taken": record["damage_taken"]}) + "\n")
         summary = summarize(self.update, level_rewards, [part for _, part in scored], evidence, candidates,
                             time.monotonic() - started)
@@ -260,11 +280,19 @@ class PlayerBatchEnv(VecEnv):
 
 def level_stats(rewards: Sequence[float], parts: list[dict], evidence: list[dict], actions: np.ndarray) -> dict:
     cleared = [record["steps"] for record in evidence if record["reached_exit"]]
+    built = [record for record in evidence if not generation_failed(record)] or evidence
+    mean = lambda key: round(statistics.fmean(record.get(key) or 0 for record in built), 2)
     return {
         "levels": len(evidence),
         "reward_mean": float(np.mean(rewards)),
         "clear_rate": sum(record["reached_exit"] for record in evidence) / len(evidence),
-        "time_fit_mean": statistics.fmean(part.get("time", 0.0) for part in parts),
+        "death_rate": sum(record["end_reason"] == "death" for record in evidence) / len(evidence),
+        "pressure_mean": statistics.fmean(part.get("pressure", 0.0) for part in parts),
+        "content_mean": statistics.fmean(part.get("content", 0.0) for part in parts),
+        "rooms_mean": mean("room_count"),
+        "keys_mean": mean("exit_keys_required"),
+        "enemies_mean": mean("enemies_spawned"),
+        "damage_mean": mean("damage_taken"),
         "median_steps_cleared": statistics.median(cleared) if cleared else None,
         "action_mean": [round(float(value), 3) for value in actions.mean(axis=0)],
     }
@@ -286,7 +314,6 @@ def summarize(update: int, rewards: np.ndarray, parts: list[dict], evidence: lis
         "update": update,
         "seconds": round(seconds, 1),
         **level_stats(rewards, parts, evidence, actions),
-        "keys_mean": statistics.fmean(part.get("keys", 0.0) for part in parts),
         "generation_failed": sum(generation_failed(record) for record in evidence),
         "action_std": [round(float(value), 3) for value in actions.std(axis=0)],
         "profiles": {key: level_stats(rewards[indices], [parts[i] for i in indices], [evidence[i] for i in indices],
@@ -296,12 +323,13 @@ def summarize(update: int, rewards: np.ndarray, parts: list[dict], evidence: lis
 
 def format_summary(summary: dict) -> str:
     lines = [f"update {summary['update']}: reward {summary['reward_mean']:.3f}, clear {summary['clear_rate']:.2f}, "
-             f"time fit {summary['time_fit_mean']:.2f}, median steps {summary['median_steps_cleared']}, "
+             f"death {summary['death_rate']:.2f}, pressure {summary['pressure_mean']:.2f}, "
+             f"content {summary['content_mean']:.2f}, median steps {summary['median_steps_cleared']}, "
              f"generation failures {summary['generation_failed']}, {summary['seconds']:.0f}s"]
     for key, stats in summary["profiles"].items():
-        grid = stats["action_mean"][:2]
-        lines.append(f"  {key:10s} reward {stats['reward_mean']:.2f}  median steps {stats['median_steps_cleared']}  "
-                     f"grid action {grid}")
+        lines.append(f"  {key:10s} reward {stats['reward_mean']:.2f}  rooms {stats['rooms_mean']:5.1f}  "
+                     f"keys {stats['keys_mean']:.1f}  enemies {stats['enemies_mean']:4.1f}  "
+                     f"damage {stats['damage_mean']:.1f}  death {stats['death_rate']:.2f}")
     return "\n".join(lines)
 
 

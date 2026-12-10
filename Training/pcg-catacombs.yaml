@@ -9,10 +9,11 @@ unity_editor: C:/Program Files/Unity/Hub/Editor/6000.3.4f1/Editor/Unity.exe
 conversion_cache: ../../rein-powered-QA-framework/examples/dungeon-navigation/runs/model-cache
 
 updates: 40
-# Actions the model outputs (CatacombsPolicyMapping names); the rest stay at 0. Only size changes
-# completion time, so the other five only added noise (run 1209-194109). The exported model then has
-# 3 outputs, in this order; deployment must place them into the 8-value action the same way.
-trained_actions: [grid_width, grid_height, max_room_size]
+# Actions the model outputs (CatacombsPolicyMapping names); the rest stay at 0. Hallway, spacing,
+# treasure, enemy sight and chase are left out: treasure chance changes no chest count and sight/chase
+# change no damage (run 1209-194109). The exported model has 5 outputs, in this order; deployment must
+# place them into the 10-value action the same way.
+trained_actions: [grid_width, grid_height, max_room_size, exit_key_count, enemy_count]
 environments: 6                # containers per suite run; must divide the levels per update
 max_concurrent_containers: 6
 seed: 0
@@ -36,16 +37,23 @@ ppo:
   log_std_init: -1.0           # initial action spread about 0.37 around today's levels (0.6 stayed too noisy)
   net_arch: [64, 64]
 
-# Pacing and completion only, with the same target for every player: the state tells the model how
-# fast this player is, so it can size the level to land them in the band. Damage, deaths and loot
-# stay out for now (docs/pcg-train-log.md in the QA framework).
+# "As much challenge as the player can handle" (docs/pcg-train-log.md in the QA framework). A cleared
+# level earns 1, plus pressure (damage taken, health 10) and content (rooms, keys, enemies) that only
+# counts within the time cap. A death costs 0.5; a timeout earns 0. Maximum 1 + 1 + 1.5 = 3.5.
 reward:
   clear: 1.0
-  time: 1.0                    # 1 for 1400-2000 steps (target 1700), 0 at 700 and 3400
-  keys: 0.25
+  death: -0.5
   generation_failed: -1.0
-  steps_full: [1400, 2000]
-  steps_zero: [700, 3400]
+  pressure: 1.0
+  damage_full: [2, 6]          # full pressure credit for 2-6 damage, 0 at none and at 9
+  damage_zero: [0, 9]
+  rooms: 0.5
+  rooms_max: 35                # today's levels: about 19 rooms
+  keys: 0.5
+  keys_max: 5                  # 1 key earns no key credit, 5 earn full
+  enemies: 0.5
+  enemies_max: 20              # today's levels: about 8.5 enemies
+  steps_cap: [3400, 5400]      # content credit falls from full at 3400 steps to 0 at 5400
 
 # Catacombs holdout settings for the frozen QA agent (cathedral-ppo).
 trial:

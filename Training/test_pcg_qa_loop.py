@@ -11,10 +11,13 @@ import pcg_qa_loop as loop
 CONFIG = Path(__file__).with_name("pcg-catacombs.yaml")
 
 
-def evidence(steps=1700, exit=True, keys=3, failed=False, candidate_id="c", step_length=0.4):
+def evidence(steps=1700, exit=True, keys=3, failed=False, candidate_id="c", step_length=0.4, damage=0.0,
+             rooms=19, required=3, enemies=8, died=False):
     return {"candidate_id": candidate_id, "generation_failed": failed, "reached_exit": exit, "steps": steps,
-            "exit_keys_collected": keys, "exit_keys_required": 3, "end_reason": "exit" if exit else "timeout",
-            "damage_taken": 0.0, "enemy_attacks_started": 0, "catacombs": {"GridWidth": 50},
+            "exit_keys_collected": keys, "exit_keys_required": required,
+            "end_reason": "death" if died else "exit" if exit else "timeout", "room_count": rooms,
+            "enemies_spawned": enemies, "damage_taken": damage, "enemy_attacks_started": 0,
+            "catacombs": {"GridWidth": 50},
             "spawn": {"x": 0.0, "y": 0.0, "z": 0.0},
             "movement": [{"position": {"x": step_length * (i + 1), "y": 0.0, "z": 0.0}} for i in range(steps)]}
 
@@ -32,18 +35,27 @@ def test_step_band(steps, expected):
     assert loop.step_band(steps, (1400, 2000), (700, 3400)) == pytest.approx(expected)
 
 
-# generation failure -> fixed penalty; timeouts earn keys but no pacing credit; a paced clear scores highest
+# failures, deaths and timeouts -> fixed scores; a clear earns 1 + pressure + content within the time cap
 def test_score_components():
     weights = loop.RewardWeights()
     assert loop.score(evidence(failed=True), weights)[0] == -1.0
     short_keys = {**evidence(exit=False, keys=0, steps=0), "end_reason": "invalid_key_layout"}
     assert loop.score(short_keys, weights)[0] == -1.0
-    paced, parts = loop.score(evidence(), weights)
-    assert parts == {"clear": 1.0, "time": 1.0, "keys": 1.0}
-    assert paced == pytest.approx(2.25)
-    assert loop.score(evidence(steps=300), weights)[0] == pytest.approx(1.25)
-    timeout, parts = loop.score(evidence(steps=1700, exit=False, keys=2), weights)
-    assert parts["time"] == 0.0 and timeout == pytest.approx(0.25 * 2 / 3)
+    assert loop.score(evidence(exit=False, died=True, damage=10.0), weights)[0] == -0.5
+    assert loop.score(evidence(exit=False, damage=3.0), weights)[0] == 0.0
+
+    full, parts = loop.score(evidence(damage=4.0, rooms=35, required=5, enemies=20), weights)
+    assert parts["pressure"] == 1.0 and parts["content"] == pytest.approx(1.5)
+    assert full == pytest.approx(3.5)
+    # today's level, untouched by enemies: clear + 0.5*(19/35) + 0.5*(2/4) + 0.5*(8/20)
+    plain, parts = loop.score(evidence(), weights)
+    assert parts["pressure"] == 0.0
+    assert plain == pytest.approx(1.0 + 0.5 * 19 / 35 + 0.25 + 0.2)
+    # one key earns no key credit; damage 1 earns half pressure; content halves at 4400 steps, gone by 5400
+    assert loop.score(evidence(required=1), weights)[1]["keys"] == 0.0
+    assert loop.score(evidence(damage=1.0), weights)[1]["pressure"] == pytest.approx(0.5)
+    assert loop.score(evidence(steps=4400), weights)[1]["in_time"] == pytest.approx(0.5)
+    assert loop.score(evidence(steps=6000), weights)[0] == pytest.approx(1.0)
 
 
 # write episodes for two trials -> read back in candidate order -> a missing candidate aborts
@@ -100,9 +112,9 @@ def test_training_loop_with_fake_suite(tmp_path):
     assert [c["player"]["id"] for c in first] == ["r0-s1-c0"] * 2 + ["r0-s0.5-c0"] * 2 + ["r0-s1-c1"] * 2 + ["r0-s0.5-c1"] * 2
     assert all(first[i]["action"] == first[i + 1]["action"] for i in range(0, 8, 2))  # one setting per player
     assert all(-1.0 <= value <= 1.0 for batch in played for c in batch for value in c["action"])
-    # only the trained actions (grid width, height, room size) vary; the other five stay at today's value
-    assert all(len(c["action"]) == loop.ACTION_SIZE and c["action"][3:] == [0.0] * 5 for c in first)
-    assert len({tuple(c["action"][:3]) for c in first}) == 4
+    # only the trained actions (grid, room size, keys, enemy count) vary; the other five stay at today's value
+    assert all(len(c["action"]) == loop.ACTION_SIZE and c["action"][3:8] == [0.0] * 5 for c in first)
+    assert len({(*c["action"][:3], *c["action"][8:]) for c in first}) == 4
 
     rows = [json.loads(line) for line in (root / "candidates.jsonl").read_text(encoding="utf-8").splitlines()]
     assert len(rows) == 24
