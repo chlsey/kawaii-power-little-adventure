@@ -1,9 +1,12 @@
-"""Train a Catacombs PCG policy against the frozen QA agent.
+"""Train a player-conditioned Catacombs PCG policy against the frozen QA agent.
 
-Each PPO update proposes one batch of level candidates (a seed plus an action), plays all
-of them in a single QA framework suite run, and scores each level from its episode
-evidence. The Catacombs trial decodes actions with the game's CatacombsPolicyMapping, so
-this script never duplicates the decoder; evidence reports the parameters actually used.
+A population of persistent simulated players (player_state.py) each has a hidden skill
+profile and a history. Each PPO update, every player's state picks one level setting (an
+action), which that player plays on a few seeds in a single QA framework suite run. The
+player's reward is the mean score of those levels; the levels then join the player's
+history, so the next state, and the next level, follow how the player has been playing.
+The Catacombs trial decodes actions with the game's CatacombsPolicyMapping, so this script
+never duplicates the decoder; evidence reports the parameters actually used.
 
     python pcg_qa_loop.py pcg-catacombs.yaml [--updates N] [--resume CHECKPOINT]
 
@@ -31,13 +34,15 @@ from gymnasium import spaces
 from stable_baselines3 import PPO
 from stable_baselines3.common.vec_env import VecEnv
 
+import player_state
+
 HERE = Path(__file__).resolve().parent
 POLICY_MAPPING = HERE.parent / "Assets/PCGDungeon/Scripts/Policy/CatacombsPolicyMapping.cs"
 # Must equal CatacombsPolicyMapping.ActionSize; test_pcg_qa_loop checks the C# source.
 ACTION_SIZE = 8
-# v0 has no player profile: a constant observation makes this a contextual bandit with
-# one context, i.e. the policy learns a distribution over level parameters.
-OBSERVATION = np.ones(1, dtype=np.float32)
+# CatacombsPolicyMapping order, for logs.
+ACTION_NAMES = ("grid_width", "grid_height", "max_room_size", "max_hallway_width", "room_spacing",
+                "treasure_room_chance", "enemy_sight_range", "enemy_chase_past_room")
 
 
 @dataclass(frozen=True)
@@ -164,14 +169,20 @@ def read_evidence(run: Path, candidates: list[dict]) -> list[dict]:
     return [found[candidate["id"]] for candidate in candidates]
 
 
-class CandidateBatchEnv(VecEnv):
-    """One PPO step per slot: every slot proposes a level, the whole batch is played at once,
-    and every slot ends. With n_steps=1 each rollout is one suite run."""
+class PlayerBatchEnv(VecEnv):
+    """One PPO step per player: the player's state picks a level setting, the setting is played on
+    `seeds_per_player` seeds, and the step ends with the mean score (per-level reward, option B).
+    Every player's levels are played in one suite run, so with n_steps=1 each rollout is one run.
+    Histories restart every `session_updates` updates, so the model also sees players it knows
+    little about, as at the start of a real session."""
 
-    def __init__(self, slots: int, play: Callable[[list[dict], int], list[dict]],
-                 weights: RewardWeights, log: Path, seed: int):
-        super().__init__(slots, spaces.Box(-1.0, 1.0, OBSERVATION.shape, np.float32),
+    def __init__(self, players: list[player_state.Player], seeds_per_player: int, session_updates: int,
+                 play: Callable[[list[dict], int], list[dict]], weights: RewardWeights, log: Path, seed: int):
+        super().__init__(len(players), spaces.Box(-1.0, 1.0, (player_state.STATE_SIZE,), np.float32),
                          spaces.Box(-1.0, 1.0, (ACTION_SIZE,), np.float32))
+        self.players = players
+        self.seeds_per_player = seeds_per_player
+        self.session_updates = session_updates
         self.play = play
         self.weights = weights
         self.log = log
@@ -180,7 +191,7 @@ class CandidateBatchEnv(VecEnv):
         self.actions = None
 
     def observations(self) -> np.ndarray:
-        return np.tile(OBSERVATION, (self.num_envs, 1))
+        return player_state.states(self.players)
 
     def reset(self) -> np.ndarray:
         return self.observations()
@@ -188,33 +199,44 @@ class CandidateBatchEnv(VecEnv):
     def step_async(self, actions: np.ndarray) -> None:
         self.actions = np.clip(actions, -1.0, 1.0)
 
+    def candidates(self) -> list[dict]:
+        # Fresh seeds every update, far from the 830000+ holdout and smoke seeds.
+        seeds = self.random.integers(1_000_000, 2_000_000_000, (self.num_envs, self.seeds_per_player))
+        return [{"id": f"u{self.update:04d}-p{index:03d}-k{k}", "seed": int(seeds[index, k]),
+                 "action": [round(float(value), 6) for value in self.actions[index]], "player": player.profile()}
+                for index, player in enumerate(self.players) for k in range(self.seeds_per_player)]
+
     def step_wait(self):
         self.update += 1
-        # Fresh seeds every update, far from the 830000+ holdout and smoke seeds.
-        seeds = self.random.integers(1_000_000, 2_000_000_000, self.num_envs)
-        candidates = [{"id": f"u{self.update:04d}-{slot:03d}", "seed": int(seed),
-                       "action": [round(float(value), 6) for value in action]}
-                      for slot, (seed, action) in enumerate(zip(seeds, self.actions))]
+        observed = self.observations()
+        candidates = self.candidates()
         started = time.monotonic()
         evidence = self.play(candidates, self.update)
-        rewards = np.zeros(self.num_envs, dtype=np.float32)
-        parts = []
+        scored = [score(record, self.weights) for record in evidence]
+        level_rewards = np.array([reward for reward, _ in scored], dtype=np.float32)
+        rewards = level_rewards.reshape(self.num_envs, self.seeds_per_player).mean(axis=1)
         with (self.log / "candidates.jsonl").open("a", encoding="utf-8") as stream:
-            for slot, (candidate, record) in enumerate(zip(candidates, evidence)):
-                rewards[slot], part = score(record, self.weights)
-                parts.append(part)
-                stream.write(json.dumps({"update": self.update, **candidate, "reward": float(rewards[slot]),
+            for index, (candidate, record, (reward, part)) in enumerate(zip(candidates, evidence, scored)):
+                slot = index // self.seeds_per_player
+                self.players[slot].record(record)
+                stream.write(json.dumps({"update": self.update, **candidate,
+                                         "state": [round(float(v), 4) for v in observed[slot]],
+                                         "reward": float(reward), "player_reward": float(rewards[slot]),
                                          "parts": part, "end_reason": record["end_reason"],
                                          "steps": record["steps"], "catacombs": record.get("catacombs"),
                                          "keys": record["exit_keys_collected"],
                                          "damage_taken": record["damage_taken"]}) + "\n")
-        summary = summarize(self.update, rewards, parts, evidence, self.actions, time.monotonic() - started)
+        summary = summarize(self.update, level_rewards, [part for _, part in scored], evidence, candidates,
+                            time.monotonic() - started)
         with (self.log / "updates.jsonl").open("a", encoding="utf-8") as stream:
             stream.write(json.dumps(summary) + "\n")
         print(format_summary(summary), flush=True)
-        observations = self.observations()
-        infos = [{"terminal_observation": observation} for observation in observations]
-        return observations, rewards, np.ones(self.num_envs, dtype=bool), infos
+        terminal = self.observations()
+        if self.session_updates and self.update % self.session_updates == 0:
+            for player in self.players:
+                player.rounds.clear()
+        infos = [{"terminal_observation": observation} for observation in terminal]
+        return self.observations(), rewards, np.ones(self.num_envs, dtype=bool), infos
 
     def close(self) -> None:
         pass
@@ -232,28 +254,51 @@ class CandidateBatchEnv(VecEnv):
         return [False] * len(self._get_indices(indices))
 
 
-def summarize(update: int, rewards: np.ndarray, parts: list[dict], evidence: list[dict],
-              actions: np.ndarray, seconds: float) -> dict:
+def level_stats(rewards: Sequence[float], parts: list[dict], evidence: list[dict], actions: np.ndarray) -> dict:
     cleared = [record["steps"] for record in evidence if record["reached_exit"]]
+    return {
+        "levels": len(evidence),
+        "reward_mean": float(np.mean(rewards)),
+        "clear_rate": sum(record["reached_exit"] for record in evidence) / len(evidence),
+        "time_fit_mean": statistics.fmean(part.get("time", 0.0) for part in parts),
+        "median_steps_cleared": statistics.median(cleared) if cleared else None,
+        "action_mean": [round(float(value), 3) for value in actions.mean(axis=0)],
+    }
+
+
+def profile_key(candidate: dict) -> str:
+    """Player id without its copy number: one key per skill profile."""
+    return candidate["player"]["id"].rsplit("-c", 1)[0]
+
+
+def summarize(update: int, rewards: np.ndarray, parts: list[dict], evidence: list[dict],
+              candidates: list[dict], seconds: float) -> dict:
+    """Per-level statistics, overall and per skill profile (do slow players get different levels?)."""
+    actions = np.array([candidate["action"] for candidate in candidates])
+    groups: dict[str, list[int]] = {}
+    for index, candidate in enumerate(candidates):
+        groups.setdefault(profile_key(candidate), []).append(index)
     return {
         "update": update,
         "seconds": round(seconds, 1),
-        "reward_mean": float(rewards.mean()),
-        "clear_rate": sum(record["reached_exit"] for record in evidence) / len(evidence),
-        "time_fit_mean": statistics.fmean(part.get("time", 0.0) for part in parts),
+        **level_stats(rewards, parts, evidence, actions),
         "keys_mean": statistics.fmean(part.get("keys", 0.0) for part in parts),
         "generation_failed": sum(generation_failed(record) for record in evidence),
-        "median_steps_cleared": statistics.median(cleared) if cleared else None,
-        "action_mean": [round(float(value), 3) for value in actions.mean(axis=0)],
         "action_std": [round(float(value), 3) for value in actions.std(axis=0)],
+        "profiles": {key: level_stats(rewards[indices], [parts[i] for i in indices], [evidence[i] for i in indices],
+                                      actions[indices]) for key, indices in groups.items()},
     }
 
 
 def format_summary(summary: dict) -> str:
-    return (f"update {summary['update']}: reward {summary['reward_mean']:.3f}, clear {summary['clear_rate']:.2f}, "
-            f"time fit {summary['time_fit_mean']:.2f}, median steps {summary['median_steps_cleared']}, "
-            f"generation failures {summary['generation_failed']}, {summary['seconds']:.0f}s\n"
-            f"  action mean {summary['action_mean']}")
+    lines = [f"update {summary['update']}: reward {summary['reward_mean']:.3f}, clear {summary['clear_rate']:.2f}, "
+             f"time fit {summary['time_fit_mean']:.2f}, median steps {summary['median_steps_cleared']}, "
+             f"generation failures {summary['generation_failed']}, {summary['seconds']:.0f}s"]
+    for key, stats in summary["profiles"].items():
+        grid = stats["action_mean"][:2]
+        lines.append(f"  {key:10s} reward {stats['reward_mean']:.2f}  median steps {stats['median_steps_cleared']}  "
+                     f"grid action {grid}")
+    return "\n".join(lines)
 
 
 def export(checkpoint: Path, output: Path, rl_package: Path) -> None:
@@ -270,7 +315,13 @@ def train(config: dict, base: Path, updates: int, resume: Path | None,
     play = play or SuiteRunner(config, root, base).play
     reward = config.get("reward", {})
     weights = RewardWeights(**{key: tuple(value) if isinstance(value, list) else value for key, value in reward.items()})
-    env = CandidateBatchEnv(config["candidates_per_update"], play, weights, root, config["seed"])
+    setup = config["players"]
+    players = player_state.population(setup)
+    levels = len(players) * setup["seeds_per_player"]
+    if levels % config["environments"]:
+        raise ValueError(f"{levels} levels per update (players x seeds_per_player) must divide across environments")
+    env = PlayerBatchEnv(players, setup["seeds_per_player"], setup.get("session_updates", 0), play, weights, root,
+                         config["seed"])
     ppo = dict(config["ppo"])
     policy_kwargs = {"log_std_init": ppo.pop("log_std_init", 0.0), "net_arch": ppo.pop("net_arch", [64, 64])}
     if resume:
