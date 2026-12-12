@@ -455,6 +455,33 @@ public class Predungeon
 
     // How many rooms away each room is from start along RoomLinks, or -1 if it cannot
     // be reached. Paths may not pass through blocked, e.g. a room behind a locked door.
+    public int[] RoomHops(int start, ICollection<int> blocked)
+    {
+        if (RoomLinks == null)
+            LinkRooms();
+
+        int[] hops = new int[Rooms.Count];
+        for (int i = 0; i < hops.Length; i++)
+            hops[i] = -1;
+
+        Queue<int> open = new Queue<int>();
+        hops[start] = 0;
+        open.Enqueue(start);
+        while (open.Count > 0)
+        {
+            int room = open.Dequeue();
+            foreach (int next in RoomLinks[room])
+            {
+                if (hops[next] >= 0 || blocked.Contains(next))
+                    continue;
+                hops[next] = hops[room] + 1;
+                open.Enqueue(next);
+            }
+        }
+
+        return hops;
+    }
+
     public int[] RoomHops(int start, int blocked = -1)
     {
         if (RoomLinks == null)

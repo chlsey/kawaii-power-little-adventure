@@ -61,7 +61,11 @@ public static class RoomRoleAssigner
             return;
         }
 
-        int[] fromSpawn = predungeon.RoomHops(predungeon.SpawnRoom, predungeon.BossRoom);
+        // Paths may not pass the exit, nor a sealed room: what lies behind one is an optional branch.
+        var sealedRooms = Enumerable.Range(0, predungeon.Rooms.Count).Where(i => predungeon.Rooms[i].Sealed).ToList();
+        int[] fromSpawn = sealedRooms.Count == 0
+            ? predungeon.RoomHops(predungeon.SpawnRoom, predungeon.BossRoom)
+            : predungeon.RoomHops(predungeon.SpawnRoom, new HashSet<int>(sealedRooms) { predungeon.BossRoom });
         int[] fromExit = predungeon.RoomHops(predungeon.BossRoom);
 
         List<int> pool = FreeRooms(predungeon).Where(i => fromSpawn[i] > 0).ToList();

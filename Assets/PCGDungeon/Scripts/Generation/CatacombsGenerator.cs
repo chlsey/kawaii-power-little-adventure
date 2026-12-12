@@ -441,9 +441,9 @@ public class CatacombsGenerator : IPredungeonGenerator
         return runs;
     }
 
-    // Seals up to SealedRoomCount candidates, in random order, keeping only those that leave every
-    // other room reachable from the spawn with all sealed rooms blocked: a sealed room is a side
-    // challenge, never a gate. The spawn and exit rooms are never sealed. Returns the count sealed.
+    // Seals up to SealedRoomCount candidates, two-doorway rooms first, keeping only those the level can be
+    // finished without (Skippable): a sealed room is a side challenge, or the gate to an optional
+    // branch, never on the way to the exit or a key. The spawn and exit are never sealed. Returns the count.
     private int ChooseSealedRooms(Predungeon predungeon)
     {
         if (parameters.SealedRoomCount <= 0)
@@ -456,6 +456,9 @@ public class CatacombsGenerator : IPredungeonGenerator
             room.Sealed = false;
 
         Shuffle(candidates);
+        // Rooms with an entrance and a separate exit first; dead ends only when those run out.
+        // OrderBy is stable, so each group keeps its shuffled order.
+        candidates = candidates.OrderBy(i => Doorways(predungeon, rooms[i].Rect) == 2 ? 0 : 1).ToList();
         predungeon.LinkRooms();
         HashSet<int> chosen = new HashSet<int>();
         foreach (int candidate in candidates)
@@ -463,7 +466,7 @@ public class CatacombsGenerator : IPredungeonGenerator
             if (chosen.Count >= parameters.SealedRoomCount)
                 break;
             chosen.Add(candidate);
-            if (!OthersReachable(predungeon, chosen))
+            if (!Skippable(predungeon, chosen))
                 chosen.Remove(candidate);
         }
 
@@ -472,8 +475,22 @@ public class CatacombsGenerator : IPredungeonGenerator
         return chosen.Count;
     }
 
-    // Every room outside blocked can be reached from the spawn without entering a blocked room.
-    private static bool OthersReachable(Predungeon predungeon, HashSet<int> blocked)
+    // The level can be finished without entering a blocked room: the exit is reachable from the spawn,
+    // and so are enough ordinary rooms for every exit key (RoomRoleAssigner never puts a key in or
+    // behind a sealed room). Rooms behind a sealed room form an optional branch.
+    private bool Skippable(Predungeon predungeon, HashSet<int> blocked)
+    {
+        if (!Reached(predungeon, blocked)[predungeon.BossRoom])
+            return false;
+        // Keys are never placed behind the exit either.
+        bool[] seen = Reached(predungeon, new HashSet<int>(blocked) { predungeon.BossRoom });
+        int keyRooms = Enumerable.Range(0, seen.Length).Count(i => seen[i] && i != predungeon.SpawnRoom
+            && predungeon.Rooms[i].TreasureTemplate < 0);
+        return keyRooms >= parameters.ExitKeyCount;
+    }
+
+    // Rooms reachable from the spawn without entering a blocked room.
+    private static bool[] Reached(Predungeon predungeon, HashSet<int> blocked)
     {
         bool[] seen = new bool[predungeon.Rooms.Count];
         Queue<int> open = new Queue<int>();
@@ -491,13 +508,7 @@ public class CatacombsGenerator : IPredungeonGenerator
             }
         }
 
-        for (int i = 0; i < seen.Length; i++)
-        {
-            if (!seen[i] && !blocked.Contains(i))
-                return false;
-        }
-
-        return true;
+        return seen;
     }
 
     private static RectInt Inflate(RectInt rect, int by)
