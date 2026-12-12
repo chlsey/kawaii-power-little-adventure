@@ -55,6 +55,8 @@ public sealed class EnemyBrain : MonoBehaviour
     public AttackType AttackStyle => attackType;
     public float MoveSpeed => moveSpeed;
     public float CoverDamage => coverDamage;
+    // Damage one attack deals to the player, melee or shot (the player state's damage-threatened measure).
+    public float AttackDamage => attackDamage;
 
     private void Awake()
     {

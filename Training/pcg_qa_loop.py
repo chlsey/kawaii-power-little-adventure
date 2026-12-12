@@ -39,18 +39,20 @@ import player_state
 HERE = Path(__file__).resolve().parent
 POLICY_MAPPING = HERE.parent / "Assets/PCGDungeon/Scripts/Policy/CatacombsPolicyMapping.cs"
 # Must equal CatacombsPolicyMapping.ActionSize; test_pcg_qa_loop checks the C# source.
-ACTION_SIZE = 10
+ACTION_SIZE = 12
 # CatacombsPolicyMapping order, for logs and trained_actions.
 ACTION_NAMES = ("grid_width", "grid_height", "max_room_size", "max_hallway_width", "room_spacing",
                 "treasure_room_chance", "enemy_sight_range", "enemy_chase_past_room", "exit_key_count",
-                "enemy_count")
+                "enemy_count", "arena_room_count", "arena_enemies")
 
 
 @dataclass(frozen=True)
 class RewardWeights:
     """"As much challenge as the player can handle": a level earns credit for clearing it, for putting the
-    player under pressure without killing them, and for its content (rooms, exit keys, enemies), but content
-    only counts when the player cleared it within the time cap."""
+    player under pressure without killing them, and for its content, but content only counts when the player
+    cleared it within the time cap. Content is either what the level held (rooms, exit keys, enemies; reward
+    v2) or the fights the player won (enemies killed, arenas cleared; reward v3, which sets the first three to
+    0 because more rooms or keys are not more challenge)."""
     clear: float = 1.0
     death: float = -0.5
     generation_failed: float = -1.0
@@ -63,6 +65,10 @@ class RewardWeights:
     keys_max: float = 5.0                            # exit keys for full key credit; 1 key earns none
     enemies: float = 0.5
     enemies_max: float = 20.0                        # enemies for full enemy credit (today's levels: about 8.5)
+    kills: float = 0.0
+    kills_max: float = 15.0                          # enemies killed for full kill credit
+    arenas: float = 0.0
+    arenas_max: float = 2.0                          # arenas cleared for full arena credit
     steps_cap: tuple[float, float] = (3400.0, 5400.0)  # content credit falls from full to 0 across these steps
 
 
@@ -98,9 +104,12 @@ def score(evidence: dict, weights: RewardWeights) -> tuple[float, dict]:
     rooms = min(evidence["room_count"] / weights.rooms_max, 1.0)
     keys = min((evidence["exit_keys_required"] - 1) / (weights.keys_max - 1), 1.0)
     enemies = min(evidence["enemies_spawned"] / weights.enemies_max, 1.0)
-    content = in_time * (weights.rooms * rooms + weights.keys * keys + weights.enemies * enemies)
+    kills = min(evidence.get("enemies_killed", 0) / weights.kills_max, 1.0)
+    arenas = min(evidence.get("arenas_cleared", 0) / weights.arenas_max, 1.0)
+    content = in_time * (weights.rooms * rooms + weights.keys * keys + weights.enemies * enemies
+                         + weights.kills * kills + weights.arenas * arenas)
     parts = {"clear": 1.0, "pressure": pressure, "in_time": in_time, "rooms": rooms, "keys": keys,
-             "enemies": enemies, "content": content}
+             "enemies": enemies, "kills": kills, "arenas": arenas, "content": content}
     return weights.clear + weights.pressure * pressure + content, parts
 
 
@@ -249,6 +258,11 @@ class PlayerBatchEnv(VecEnv):
                                          "keys_required": record.get("exit_keys_required"),
                                          "rooms": record.get("room_count"),
                                          "enemies": record.get("enemies_spawned"),
+                                         "kills": record.get("enemies_killed"),
+                                         "arenas": record.get("arenas"),
+                                         "arenas_entered": record.get("arenas_entered"),
+                                         "arenas_cleared": record.get("arenas_cleared"),
+                                         "rooms_visited": record.get("rooms_visited"),
                                          "damage_taken": record["damage_taken"]}) + "\n")
         summary = summarize(self.update, level_rewards, [part for _, part in scored], evidence, candidates,
                             time.monotonic() - started)
@@ -292,6 +306,10 @@ def level_stats(rewards: Sequence[float], parts: list[dict], evidence: list[dict
         "rooms_mean": mean("room_count"),
         "keys_mean": mean("exit_keys_required"),
         "enemies_mean": mean("enemies_spawned"),
+        "kills_mean": mean("enemies_killed"),
+        "arenas_mean": mean("arenas"),
+        "arenas_entered_mean": mean("arenas_entered"),
+        "arenas_cleared_mean": mean("arenas_cleared"),
         "damage_mean": mean("damage_taken"),
         "median_steps_cleared": statistics.median(cleared) if cleared else None,
         "action_mean": [round(float(value), 3) for value in actions.mean(axis=0)],
@@ -329,6 +347,8 @@ def format_summary(summary: dict) -> str:
     for key, stats in summary["profiles"].items():
         lines.append(f"  {key:10s} reward {stats['reward_mean']:.2f}  rooms {stats['rooms_mean']:5.1f}  "
                      f"keys {stats['keys_mean']:.1f}  enemies {stats['enemies_mean']:4.1f}  "
+                     f"kills {stats['kills_mean']:4.1f}  arenas {stats['arenas_mean']:.1f} "
+                     f"(in {stats['arenas_entered_mean']:.1f}, won {stats['arenas_cleared_mean']:.1f})  "
                      f"damage {stats['damage_mean']:.1f}  death {stats['death_rate']:.2f}")
     return "\n".join(lines)
 

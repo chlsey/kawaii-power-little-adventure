@@ -1,5 +1,10 @@
 # Catacombs player-tailored PCG model
 
+> **Outdated on `pcg-training-loop-mac`.** This branch moved to the phase 1 contract: 20 player-state inputs
+> (`CatacombsPlayerState.Features`) and 7 outputs (`CatacombsPolicyMapping.TrainedActions`, which adds arena
+> count and arena enemies). This model was trained on the 4-input, 5-output contract below, so it does not run
+> with this branch's `CatacombsPolicyRunner`. It still matches `main`. The phase 1 model will replace it.
+
 `pcg_catacombs.onnx` picks Catacombs generation settings from a summary of the player's last few rounds. It was
 trained with PPO against simulated players (the QA agent with slowed reactions and movement) on 2026-12-10, run
 `1210-025706`, update 40 of 40. Training notes: `docs/pcg-train-log.md` in the rein-powered-QA-framework repo,

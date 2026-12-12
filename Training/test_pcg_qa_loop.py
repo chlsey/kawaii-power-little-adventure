@@ -7,8 +7,10 @@ import pytest
 import yaml
 
 import pcg_qa_loop as loop
+import player_state
 
 CONFIG = Path(__file__).with_name("pcg-catacombs.yaml")
+PHASE1 = Path(__file__).with_name("pcg-catacombs-phase1.yaml")
 
 
 def evidence(steps=1700, exit=True, keys=3, failed=False, candidate_id="c", step_length=0.4, damage=0.0,
@@ -56,6 +58,31 @@ def test_score_components():
     assert loop.score(evidence(damage=1.0), weights)[1]["pressure"] == pytest.approx(0.5)
     assert loop.score(evidence(steps=4400), weights)[1]["in_time"] == pytest.approx(0.5)
     assert loop.score(evidence(steps=6000), weights)[0] == pytest.approx(1.0)
+
+
+# reward v3 (phase 1 config): rooms, keys and enemy count earn nothing; kills and cleared arenas do, within the cap
+def test_score_v3_pays_for_fights_won():
+    reward = yaml.safe_load(PHASE1.read_text(encoding="utf-8"))["reward"]
+    weights = loop.RewardWeights(**{k: tuple(v) if isinstance(v, list) else v for k, v in reward.items()})
+    plain, parts = loop.score(evidence(rooms=35, required=5, enemies=20), weights)
+    assert plain == pytest.approx(1.0) and parts["content"] == 0.0
+    fought = {**evidence(damage=4.0), "enemies_killed": 15, "arenas_cleared": 2}
+    assert loop.score(fought, weights)[0] == pytest.approx(1.0 + 1.0 + 0.75 + 0.5)
+    half = {**evidence(), "enemies_killed": 6, "arenas_cleared": 1}
+    assert loop.score(half, weights)[1]["content"] == pytest.approx(0.75 * 6 / 15 + 0.5 * 0.5)
+    assert loop.score({**fought, "steps": 5400}, weights)[0] == pytest.approx(2.0)
+
+
+# the phase 1 config trains exactly the deployed model's outputs and keeps arenas on the basic enemy
+def test_phase1_config_matches_deployed_outputs():
+    config = yaml.safe_load(PHASE1.read_text(encoding="utf-8"))
+    source = loop.POLICY_MAPPING.read_text(encoding="utf-8")
+    trained = source.split("TrainedActions = {")[1].split("}")[0]
+    names = {"GridWidth": "grid_width", "GridHeight": "grid_height", "MaxRoomSize": "max_room_size",
+             "ExitKeyCount": "exit_key_count", "EnemyCount": "enemy_count", "ArenaRoomCount": "arena_room_count",
+             "ArenaEnemies": "arena_enemies"}
+    assert [names[name.strip()] for name in trained.split(",")] == config["trained_actions"]
+    assert config["trial"]["arena_basic_enemies"] is True
 
 
 # write episodes for two trials -> read back in candidate order -> a missing candidate aborts
@@ -118,11 +145,14 @@ def test_training_loop_with_fake_suite(tmp_path):
 
     rows = [json.loads(line) for line in (root / "candidates.jsonl").read_text(encoding="utf-8").splitlines()]
     assert len(rows) == 24
-    states = {(row["update"], row["player"]["id"]): row["state"] for row in rows}
-    assert states[1, "r0-s1-c0"] == [0.0, 0.0, 0.0, -1.0]                                  # fresh player
-    assert states[2, "r0-s1-c0"] == pytest.approx([1.0, 0.0, 1.0, 0.0])                    # 2 of 4 rounds, full speed
-    assert states[2, "r0-s0.5-c0"] == pytest.approx([0.0, 0.0, 1.0, 0.0])                  # half speed
-    assert states[3, "r0-s1-c0"] == [0.0, 0.0, 0.0, -1.0]                                  # session restarted
+    states = {(row["update"], row["player"]["id"]): dict(zip(player_state.STATE_FEATURES, row["state"])) for row in rows}
+    fresh = dict(zip(player_state.STATE_FEATURES, [0.0] * (player_state.STATE_SIZE - 1) + [-1.0]))
+    assert states[1, "r0-s1-c0"] == fresh                                                  # fresh player
+    pick = lambda state: [state[k] for k in ("move_rate", "clear_rate", "history", "exploration", "hit_rate")]
+    # 2 of 4 rounds; the fake levels report no rooms visited (exploration -1) and no attacks (hit rate unknown, 0)
+    assert pick(states[2, "r0-s1-c0"]) == pytest.approx([1.0, 1.0, 0.0, -1.0, 0.0])        # full speed
+    assert pick(states[2, "r0-s0.5-c0"]) == pytest.approx([0.0, 1.0, 0.0, -1.0, 0.0])      # half speed
+    assert states[3, "r0-s1-c0"] == fresh                                                  # session restarted
     pair = [row for row in rows if row["update"] == 1 and row["player"]["id"] == "r0-s1-c0"]
     assert pair[0]["player_reward"] == pytest.approx((pair[0]["reward"] + pair[1]["reward"]) / 2)
 

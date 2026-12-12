@@ -1,0 +1,76 @@
+# Catacombs PCG policy, curriculum phase 1 (pcg_qa_loop.py). Relative paths resolve from this file.
+# The QA agent cannot pull levers or fight the Hell monsters yet, so this phase keeps puzzle rooms at 0,
+# the monster weights at 0 and the windup scale at 1 (the settings asset's values), and arenas spawn the
+# original Enemy at champion health (trial: arena_basic_enemies). Phase 2 resumes from this run's checkpoints.
+run_root: ../../rein-powered-QA-framework/examples/dungeon-navigation/runs/pcg   # keep short: Windows path limit
+framework: ../../rein-powered-QA-framework            # its .venv runs each suite
+rl_package: ../../unity-reinforcement-learning        # PythonEnv/export_onnx.py
+image: qa-catacombs:arenas                            # fixtures/catacombs/build.ps1 -Image qa-catacombs:arenas
+qa_model: ../../rein-powered-QA-framework/examples/dungeon-navigation/models/cathedral-ppo/mean.onnx
+# QA_UNITY_EDITOR overrides this on machines with another Editor path.
+unity_editor: C:/Program Files/Unity/Hub/Editor/6000.3.4f1/Editor/Unity.exe
+conversion_cache: ../../rein-powered-QA-framework/examples/dungeon-navigation/runs/model-cache
+
+updates: 40
+# Actions the model outputs (CatacombsPolicyMapping names, = CatacombsPolicyMapping.TrainedActions); the rest
+# stay at 0. Arena count: 0 and below keep none, then 1 from +0.17, 2 from +0.5, 3 from +0.83. Arena enemies:
+# 1 below -0.5, 2 around 0, 3 above +0.5.
+trained_actions: [grid_width, grid_height, max_room_size, exit_key_count, enemy_count, arena_room_count, arena_enemies]
+environments: 6                # containers per suite run; must divide the levels per update
+max_concurrent_containers: 6
+seed: 0
+
+# Persistent simulated players (player_state.py). Levels per update = players x seeds_per_player.
+players:
+  reaction_seconds: [0.0, 0.3, 0.6, 1.0]
+  move_speed_scale: [1.0, 0.75, 0.5]
+  copies: 4                    # 12 profiles x 4 = 48 players, 48 PPO samples per update
+  seeds_per_player: 2          # 96 levels per update
+  history_rounds: 4            # levels in the state window: the last 2 updates
+  session_updates: 5           # histories restart every 5 updates, so new players stay in the data
+
+ppo:
+  learning_rate: 3.0e-4
+  batch_size: 24
+  n_epochs: 10
+  gamma: 0.0                   # each level setting is scored on its own
+  ent_coef: 0.0
+  log_std_init: -1.0           # initial action spread about 0.37 around today's levels
+  net_arch: [64, 64]
+
+# Reward v3: "as much challenge as the player can handle", paid for fights won rather than for what the level
+# holds. A cleared level earns 1, pressure (damage taken, health 10) and, within the time cap, credit for
+# enemies killed and arenas cleared. Rooms, keys and enemy count earn nothing by themselves. A death costs 0.5;
+# a timeout earns 0. Maximum 1 + 1 + 1.25 = 3.25.
+reward:
+  clear: 1.0
+  death: -0.5
+  generation_failed: -1.0
+  pressure: 1.0
+  damage_full: [2, 6]          # full pressure credit for 2-6 damage, 0 at none and at 9
+  damage_zero: [0, 9]
+  rooms: 0.0
+  keys: 0.0
+  enemies: 0.0
+  kills: 0.75
+  kills_max: 15                # today's levels hold about 8.5 enemies
+  arenas: 0.5
+  arenas_max: 2
+  steps_cap: [3400, 5400]      # content credit falls from full at 3400 steps to 0 at 5400
+
+# Catacombs holdout settings for the frozen QA agent (cathedral-ppo), plus the phase 1 arena enemies.
+trial:
+  action_limit: 7200
+  policy_action_std: [0.6868821978569031, 0.716850221157074]
+  stall_memory_actions: 60
+  use_combat_and_loot: true
+  explore_known_floor: true
+  key_objectives: true
+  widen_key_search: true
+  use_gate_anchor: true
+  use_gate_trail: true
+  max_gate_recovery_attempts: 2
+  late_key_search_separation: 5
+  stalled_key_search_policy_action_std: [0.34344109892845154, 0.358425110578537]
+  arena_basic_enemies: true
+  arena_basic_enemy_health: 7
