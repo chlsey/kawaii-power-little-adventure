@@ -15,6 +15,7 @@ MonoBehaviour:
   generation:
     dungeonType: 1
     cathedral: {fileID: 11400000, guid: 071a783436d6e4f508a675e1a624861b, type: 2}
+    hell: {fileID: 11400000, guid: 780972cb320a13a40a70b07a88116c3e, type: 2}
     minRooms: 10
     maxRooms: 15
     amountOfAdjacentRoomsToConnect: 3
