@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using UnityEditor;
@@ -110,8 +111,82 @@ public static class CatacombsSealedRoomPlayVerification
         Check(GameObject.FindObjectsByType<Transform>(FindObjectsInactive.Include, FindObjectsSortMode.None).All(t => t.name != "Boss Arena Barrier"),
             "a level without sealed rooms has barriers");
 
+        Check(Brains().All(b => b.name == "Enemy"), "a level without monster weights does not use the settings' enemy list");
+
         Debug.Log($"SEALED PLAY PASS: {levels} levels, {arenas} arenas fought and reopened, {puzzles} puzzle rooms locked and solved, plain level has no barriers");
+        VerifyMonsterMix(manager, settings);
     }
+
+    // Weights pick the monsters in ordinary rooms and arenas; EnemyWindupScale scales every windup.
+    private static void VerifyMonsterMix(PcgDungeonManager manager, GenerationSettings settings)
+    {
+        string[] names = { "Ash Imp", "Cinder Brute", "Ember Caster" };
+        string[] champions = { "AshImpChampion", "CinderBruteChampion", "EmberCasterChampion" };
+        var prefabWindup = settings.generation.catacombsMonsters.Take(3)
+            .ToDictionary(m => m.name, m => m.gameObject.GetComponent<EnemyBrain>().WindupTime);
+        HellSettings hell = settings.generation.hell;
+        var championWindup = hell.roomBosses.ToDictionary(p => p.name, p => p.GetComponent<EnemyBrain>().WindupTime);
+
+        for (int only = 0; only < 3; only++)
+        {
+            int monsters = 0, fights = 0;
+            for (int seed = 20; seed < 26; seed++)
+            {
+                PcgGenerationParameters parameters = MixParameters(settings, seed, only == 0 ? 1 : 0, only == 1 ? 1 : 0, only == 2 ? 1 : 0, 0.5f);
+                Check(manager.StartPlayerEpisode(parameters), $"mix seed {seed}: generation failed");
+                foreach (EnemyBrain brain in Brains())
+                {
+                    monsters++;
+                    Check(brain.name == names[only], $"mix seed {seed}: weight on {names[only]} only, but spawned {brain.name}");
+                    Check(Mathf.Abs(brain.WindupTime - prefabWindup[brain.name] * 0.5f) < 1e-4f, $"mix seed {seed}: {brain.name} windup {brain.WindupTime} not halved");
+                }
+                foreach (BossRoomEncounter encounter in UnityEngine.Object.FindObjectsByType<BossRoomEncounter>(FindObjectsSortMode.None))
+                {
+                    Teleport(manager.ActivePlayer, encounter.transform.position);
+                    Check(encounter.TryActivate(manager.ActivePlayer), $"mix seed {seed}: arena did not start");
+                    foreach (QaEnemy boss in encounter.Bosses)
+                    {
+                        fights++;
+                        Check(boss.name == champions[only], $"mix seed {seed}: arena spawned {boss.name}, expected {champions[only]}");
+                        float windup = boss.GetComponent<EnemyBrain>().WindupTime;
+                        Check(Mathf.Abs(windup - championWindup[boss.name] * 0.5f) < 1e-4f, $"mix seed {seed}: {boss.name} windup {windup} not halved");
+                    }
+                }
+            }
+            Check(monsters > 0 && fights > 0, $"{names[only]}: no monsters ({monsters}) or champions ({fights}) to check");
+            Debug.Log($"MIX PASS {names[only]} only: {monsters} room monsters and {fights} arena champions, all that type, windups halved");
+        }
+
+        var counts = new Dictionary<string, int>();
+        for (int seed = 40; seed < 60; seed++)
+        {
+            Check(manager.StartPlayerEpisode(MixParameters(settings, seed, 1, 1, 1, 1f)), $"mix seed {seed}: generation failed");
+            foreach (EnemyBrain brain in Brains())
+            {
+                counts[brain.name] = counts.TryGetValue(brain.name, out int n) ? n + 1 : 1;
+                Check(Mathf.Abs(brain.WindupTime - prefabWindup[brain.name]) < 1e-4f, $"mix seed {seed}: windup changed at scale 1");
+            }
+        }
+        Check(names.All(counts.ContainsKey), "equal weights did not produce all three monsters");
+        Debug.Log("MIX PASS equal weights over 20 levels: " + string.Join(", ", counts.Select(pair => $"{pair.Key} {pair.Value}")));
+    }
+
+    private static PcgGenerationParameters MixParameters(GenerationSettings settings, int seed, float imp, float brute, float caster, float windup)
+    {
+        PcgGenerationParameters parameters = CatacombsPolicyMapping.Parameters(seed, new float[CatacombsPolicyMapping.ActionSize], settings);
+        parameters.Catacombs.SealedRoomCount = 2;
+        parameters.Catacombs.SealedArenaShare = 1f;
+        parameters.Catacombs.ImpWeight = imp;
+        parameters.Catacombs.BruteWeight = brute;
+        parameters.Catacombs.CasterWeight = caster;
+        parameters.Catacombs.EnemyWindupScale = windup;
+        return parameters;
+    }
+
+    // Ordinary-room monsters (arena champions only exist once an arena starts).
+    private static EnemyBrain[] Brains() =>
+        UnityEngine.Object.FindObjectsByType<EnemyBrain>(FindObjectsSortMode.None)
+            .Where(b => b.GetComponentInParent<BossRoomEncounter>() == null).ToArray();
 
     private static void Teleport(QaPlayerController player, Vector3 position)
     {

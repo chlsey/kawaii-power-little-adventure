@@ -81,6 +81,14 @@ public sealed class EnemyBrain : MonoBehaviour
 
     // Lets a level make its enemies more aggressive. Call before the enemy's first
     // frame, since the leash is built in Start.
+    public float WindupTime => windupTime;
+
+    // Level tuning (Catacombs EnemyWindupScale): more or less time to dodge each attack.
+    public void ScaleWindup(float scale)
+    {
+        windupTime *= Mathf.Max(0.05f, scale);
+    }
+
     public void ConfigureSenses(float sightRange, float chasePastRoom)
     {
         aggroRange = sightRange;

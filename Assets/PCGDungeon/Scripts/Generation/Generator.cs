@@ -457,7 +457,10 @@ public partial class Generator : MonoBehaviour
         SpawnEntities();
 
         if (dungeonType == DungeonType.Catacombs)
+        {
             SharpenEnemySenses(catacombsParameters.EnemySightRange, catacombsParameters.EnemyChasePastRoom);
+            ScaleEnemyWindups(catacombsParameters.EnemyWindupScale);
+        }
 
         LockExitAndPlaceKey(predungeon);
 
@@ -475,6 +478,41 @@ public partial class Generator : MonoBehaviour
     {
         foreach (EnemyBrain enemy in GetComponentsInChildren<EnemyBrain>(true))
             enemy.ConfigureSenses(sightRange, chasePastRoom);
+    }
+
+    // Arena champions spawn on entry, so BossRoomEncounter applies the same scale to them.
+    private void ScaleEnemyWindups(float scale)
+    {
+        if (Mathf.Approximately(scale, 1f))
+            return;
+        foreach (EnemyBrain enemy in GetComponentsInChildren<EnemyBrain>(true))
+            enemy.ScaleWindup(scale);
+    }
+
+    // Catacombs only: weights set and the three monster prefabs assigned.
+    private bool UsesCatacombsMonsterMix()
+    {
+        if (dungeonType != DungeonType.Catacombs || !catacombsParameters.UsesMonsterMix)
+            return false;
+        List<ObjectList> monsters = generationSettings.generation.catacombsMonsters;
+        if (monsters != null && monsters.Count >= 3 && monsters.Take(3).All(m => m != null && m.gameObject != null))
+            return true;
+        Debug.LogError("The Catacombs monster weights are set, but Catacombs Monsters needs Ash Imp, Cinder Brute and Ember Caster assigned; using the enemy list.");
+        return false;
+    }
+
+    // 0 Imp, 1 Brute, 2 Caster, drawn by the Catacombs weights. One draw.
+    private int PickCatacombsMonster()
+    {
+        float[] weights = { catacombsParameters.ImpWeight, catacombsParameters.BruteWeight, catacombsParameters.CasterWeight };
+        float roll = Random.Range(0f, weights.Sum());
+        for (int i = 0; i < weights.Length; i++)
+        {
+            if (weights[i] > 0f && roll < weights[i])
+                return i;
+            roll -= weights[i];
+        }
+        return System.Array.FindLastIndex(weights, w => w > 0f);
     }
 
     private IPredungeonGenerator CreatePredungeonGenerator()
@@ -2211,11 +2249,13 @@ public partial class Generator : MonoBehaviour
                             {
                                 Vector3 pos = tempChild.transform.position;
 
-                                int randomEnemy = NextEnemyVariety(varietyDeck);
+                                // The Catacombs monster mix replaces the settings' list only when its weights are set.
+                                bool mixed = UsesCatacombsMonsterMix();
+                                ObjectList pick = mixed ? generationSettings.generation.catacombsMonsters[PickCatacombsMonster()] : Enemies[NextEnemyVariety(varietyDeck)];
                                 int randomRotation = Random.Range(-360, 361);
-                                GameObject tempEnemy = Instantiate(Enemies[randomEnemy].gameObject, new Vector3(pos.x, pos.y + Enemies[randomEnemy].gameObject.transform.position.y, pos.z), Quaternion.Euler(0, randomRotation, 0), parentRooms[i].transform);
-                                tempEnemy.name = Enemies[randomEnemy].name;
-                                if (generationSettings.generation.distributeEnemyVarieties)
+                                GameObject tempEnemy = Instantiate(pick.gameObject, new Vector3(pos.x, pos.y + pick.gameObject.transform.position.y, pos.z), Quaternion.Euler(0, randomRotation, 0), parentRooms[i].transform);
+                                tempEnemy.name = pick.name;
+                                if (mixed || generationSettings.generation.distributeEnemyVarieties)
                                     occupiedTiles.Add(new Vector2Int(Mathf.RoundToInt(pos.x), Mathf.RoundToInt(pos.z)));
                                 
 

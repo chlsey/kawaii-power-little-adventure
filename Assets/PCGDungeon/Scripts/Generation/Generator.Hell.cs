@@ -38,8 +38,9 @@ public partial class Generator
             List<GameObject> barriers = BuildBarriers(plan, i);
             if (barriers.Count == 0) { Debug.LogError($"{parentRooms[i].name} is an arena with no doorway."); return false; }
             PlaceHellCover(parentRooms[i], plan.Rooms[i].Rect, catacombsParameters.ArenaCoverCrates);
+            int count = Random.Range(min, max + 1);
             parentRooms[i].gameObject.AddComponent<BossRoomEncounter>()
-                .Setup(parentRooms[i], Roster(i), Random.Range(min, max + 1), barriers);
+                .Setup(parentRooms[i], ArenaRoster(i, count), count, barriers, catacombsParameters.EnemyWindupScale);
         }
         return true;
     }
@@ -58,6 +59,17 @@ public partial class Generator
                 return false;
             }
         return true;
+    }
+
+    // A Catacombs arena's champions: one per monster, drawn by the monster mix weights from the room
+    // bosses (Imp, Brute, Caster champions, in that order), or the fixed rotation when no mix is set.
+    private GameObject[] ArenaRoster(int room, int count)
+    {
+        if (!catacombsParameters.UsesMonsterMix || hellSettings.roomBosses.Length < 3)
+            return Roster(room);
+        var roster = new GameObject[count];
+        for (int j = 0; j < count; j++) roster[j] = hellSettings.roomBosses[PickCatacombsMonster()];
+        return roster;
     }
 
     // The room bosses starting at a different one per room, so neighbouring arenas differ.
