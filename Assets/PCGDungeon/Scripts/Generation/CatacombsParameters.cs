@@ -5,6 +5,7 @@
 
 using System;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 [Serializable]
 public class CatacombsParameters
@@ -48,19 +49,30 @@ public class CatacombsParameters
     // the expected count scales linearly.
     [Min(0f)] public float EnemyCountScale = 1f;
 
-    // Optional sealed rooms: ordinary rooms with one or two doorways that close behind the player
-    // (the Hell arena barrier) until the room's challenge is beaten. Nothing else lies behind
-    // a sealed room, so every one can be skipped. 0 leaves today's levels unchanged.
-    [Min(0)] public int SealedRoomCount = 0;
-    // Smallest side a sealed room may have, so an arena has space to fight and dodge.
-    [Min(4)] public int SealedRoomMinSize = 6;
-    // Share of sealed rooms that hold a monster arena; the rest hold a puzzle.
-    [Range(0f, 1f)] public float SealedArenaShare = 1f;
+    // Puzzle set rooms: square rooms of PuzzleRoomSize carved while subdividing, each with exactly two
+    // 1-tile doorways (an entrance and an exit straight across from it) and a lever. Both doorways close
+    // behind the player (the Hell arena barrier) until the lever is pulled. They are kept like treasure
+    // templates (no hallway or fill-voids room may open a third way in), and a layout is retried until
+    // it has this many. A pulled lever reopens the room, so keys and the exit may lie beyond one.
+    // 0 leaves today's levels unchanged.
+    [Min(0)] public int PuzzleRoomCount = 0;
+    [Min(5)] public int PuzzleRoomSize = 5;
+
+    // Optional arenas: ordinary rooms with one or two doorways that close behind the player until the
+    // monsters inside are dead. Nothing the level needs lies behind an arena, so every one can be skipped.
+    [FormerlySerializedAs("SealedRoomCount"), Min(0)] public int ArenaRoomCount = 0;
+    // Smallest side an arena may have, so there is space to fight and dodge.
+    [FormerlySerializedAs("SealedRoomMinSize"), Min(4)] public int ArenaRoomMinSize = 6;
     // Monsters per arena, drawn from the Hell Settings' room boss roster.
     [Range(1, 3)] public int ArenaEnemyMin = 1;
     [Range(1, 3)] public int ArenaEnemyMax = 3;
     // Breakable crates per arena, for cover against shots.
     [Range(0, 6)] public int ArenaCoverCrates = 4;
+    // Training curriculum: arenas spawn the settings' basic enemy list (the original Enemy) instead of
+    // the Hell champions, given ArenaBasicEnemyHealth each (the champions average 7: Imp 5, Brute 10,
+    // Caster 6; the basic Enemy prefab has 3). Ignores the monster mix weights for arenas.
+    public bool ArenaBasicEnemies = false;
+    [Min(0.5f)] public float ArenaBasicEnemyHealth = 7f;
 
     // Monster mix: relative weights for the Hell monsters in GenerationSettings' Catacombs Monsters
     // list (Ash Imp, Cinder Brute, Ember Caster, in that order). Ordinary rooms draw each enemy by these
