@@ -16,6 +16,13 @@ MonoBehaviour:
     dungeonType: 1
     cathedral: {fileID: 11400000, guid: 071a783436d6e4f508a675e1a624861b, type: 2}
     hell: {fileID: 11400000, guid: 780972cb320a13a40a70b07a88116c3e, type: 2}
+    catacombsMonsters:
+    - gameObject: {fileID: 6610137783333609417, guid: 7dc037adb66c6e24aad9ef30be7c96e1, type: 3}
+      name: Ash Imp
+    - gameObject: {fileID: 8535331345041037739, guid: 05e074bf7dd3ecc45a11fd254977aa7e, type: 3}
+      name: Cinder Brute
+    - gameObject: {fileID: 7693112347807048522, guid: d1a7fe4b038ea7a43ac7ae8470339bf3, type: 3}
+      name: Ember Caster
     minRooms: 10
     maxRooms: 15
     amountOfAdjacentRoomsToConnect: 3

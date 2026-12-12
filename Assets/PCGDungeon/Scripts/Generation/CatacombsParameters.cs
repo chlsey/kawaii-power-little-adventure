@@ -62,6 +62,21 @@ public class CatacombsParameters
     // Breakable crates per arena, for cover against shots.
     [Range(0, 6)] public int ArenaCoverCrates = 4;
 
+    // Monster mix: relative weights for the Hell monsters in GenerationSettings' Catacombs Monsters
+    // list (Ash Imp, Cinder Brute, Ember Caster, in that order). Ordinary rooms draw each enemy by these
+    // weights, and arenas draw their champions (Hell Settings' room bosses, same order) by them too.
+    // All three 0 keeps the settings' own enemy list and the arenas' fixed rotation, as before.
+    //   Imp: fast, weak, 0.25 s windup - tests reaction.  Brute: slow, hits hard, 0.85 s windup.
+    //   Caster: ranged shots, 0.65 s windup - tests dodging and cover.
+    [Min(0f)] public float ImpWeight = 0f;
+    [Min(0f)] public float BruteWeight = 0f;
+    [Min(0f)] public float CasterWeight = 0f;
+    // Multiplies every Catacombs enemy's attack windup (ordinary rooms and arenas). Below 1 gives the
+    // player less time to step out of a swing or shot; above 1 gives more. 1 keeps each prefab's own.
+    [Range(0.25f, 3f)] public float EnemyWindupScale = 1f;
+
+    public bool UsesMonsterMix => ImpWeight + BruteWeight + CasterWeight > 0f;
+
     // The layout restarts until fill voids reaches this many floor tiles. Diablo asks
     // for 700 of its 38x38 interior; this is the same share of our 44x44 one.
     public int MinFloorTiles = 900;
