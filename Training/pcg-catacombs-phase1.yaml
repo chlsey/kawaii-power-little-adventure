@@ -41,7 +41,7 @@ ppo:
 # Reward v3: "as much challenge as the player can handle", paid for fights won rather than for what the level
 # holds. A cleared level earns 1, pressure (damage taken, health 10) and, within the time cap, credit for
 # enemies killed and arenas cleared. Rooms, keys and enemy count earn nothing by themselves. A death costs 0.5;
-# a timeout earns 0. Maximum 1 + 1 + 1.25 = 3.25.
+# a timeout earns 0. Maximum 1 + 1 + 2.25 = 4.25.
 reward:
   clear: 1.0
   death: -0.5
@@ -54,7 +54,7 @@ reward:
   enemies: 0.0
   kills: 0.75
   kills_max: 15                # today's levels hold about 8.5 enemies
-  arenas: 0.5
+  arenas: 1.5                  # was 0.5: the first phase 1 run (1212-011631) placed almost no arenas
   arenas_max: 2
   steps_cap: [3400, 5400]      # content credit falls from full at 3400 steps to 0 at 5400
 

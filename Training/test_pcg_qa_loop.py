@@ -67,9 +67,9 @@ def test_score_v3_pays_for_fights_won():
     plain, parts = loop.score(evidence(rooms=35, required=5, enemies=20), weights)
     assert plain == pytest.approx(1.0) and parts["content"] == 0.0
     fought = {**evidence(damage=4.0), "enemies_killed": 15, "arenas_cleared": 2}
-    assert loop.score(fought, weights)[0] == pytest.approx(1.0 + 1.0 + 0.75 + 0.5)
+    assert loop.score(fought, weights)[0] == pytest.approx(1.0 + 1.0 + 0.75 + 1.5)
     half = {**evidence(), "enemies_killed": 6, "arenas_cleared": 1}
-    assert loop.score(half, weights)[1]["content"] == pytest.approx(0.75 * 6 / 15 + 0.5 * 0.5)
+    assert loop.score(half, weights)[1]["content"] == pytest.approx(0.75 * 6 / 15 + 1.5 * 0.5)
     assert loop.score({**fought, "steps": 5400}, weights)[0] == pytest.approx(2.0)
 
 
