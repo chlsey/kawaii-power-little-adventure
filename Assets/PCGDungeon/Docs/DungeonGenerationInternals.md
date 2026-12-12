@@ -113,6 +113,17 @@ A "no" at a check throws the whole layout away and starts again, up to Max Attem
 - Fill voids picks wall tiles with floor behind and rock in front, fits a rectangle of 5 x 5 up to 13 x 15 into the rock (shrinking until it fits), carves it as a new room, and knocks out every shared wall tile so it opens straight onto the existing floor. It never touches treasure rooms.
 - The layout restarts unless it reaches Min Floor Tiles and every floor tile is reachable.
 
+### Hell (`HellGenerator`)
+
+- Read `HellParameters` from the separate `HellSettings` asset, or a per-generation `.Hell` override.
+- Place two to four large square arenas in a compact chain, using a U-shaped four-room arrangement. Random horizontal/vertical reflection changes the orientation. Every connector is only Hallway Length tiles long; there are no dangling corridors. The common floor border is retained.
+- Return a standard `Predungeon`, using the shared room-role, floor/wall, actor and exit pipeline. The first room is the player start, the last is the final boss/exit.
+- After entity creation, `Generator.SetupHellArenas` identifies every contiguous opening along each room's boundary and sizes the Hell Settings barrier prefab to cover it. `BossRoomEncounter` activates when the player moves fully inside, seals the entrances, spawns boss-prefab variants away from the player, and reopens the room once its required bosses have died. The existing final-room boss is enrolled in its encounter instead of duplicated.
+- `QaExitZone.RequireEncounters` prevents completion until every arena is cleared. Trigger-stay handling also permits completion if the player is already standing at the exit when it becomes available. Other levels have no required encounters and retain their original exit conditions.
+- Type assets hold the sigil, barrier and boss roster; common GenerationSettings and enemy prefab components retain shared counts and combat stats. The HUD reports arena progress. Dead-room projectiles are cancelled when the encounter clears.
+- `PlaceHellCover` adds the configured destructible-cover prefab in spaced pairs inside each arena, reserving the centre and entrances. Boss spawn candidates exclude cover clearance. `BreakableCover` owns crate health, hit flashes, immediate collision removal and short-lived non-colliding debris. EnemyBrain targets intervening cover; EnemyProjectile carries separate cover damage. Both player and enemy melee respect cover obstruction.
+- The optional regular monster list still supports a shuffled index deck (`Distribute Enemy Varieties`). Default Hell now supplies its combatants through boss encounters, with ordinary spawn counts zero. `EnemyBrain` handles melee/ranged behavior; projectiles keep the existing QA Enemy classification.
+
 ## Room roles
 
 `RoomRoleAssigner.Assign` is stage one's last pass and is shared by every predungeon type. It gives each `PreRoom` exactly one role, in a fixed order, so earlier roles always get first pick. Distances are counted in rooms walked through (`RoomHops`), not tiles.

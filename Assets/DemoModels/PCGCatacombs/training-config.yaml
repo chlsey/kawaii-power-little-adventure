@@ -1,0 +1,78 @@
+run_root: ../../rein-powered-QA-framework/examples/dungeon-navigation/runs/pcg
+framework: ../../rein-powered-QA-framework
+rl_package: ../../unity-reinforcement-learning
+image: qa-catacombs:current
+qa_model: ../../rein-powered-QA-framework/examples/dungeon-navigation/models/cathedral-ppo/mean.onnx
+unity_editor: C:/Program Files/Unity/Hub/Editor/6000.3.4f1/Editor/Unity.exe
+conversion_cache: ../../rein-powered-QA-framework/examples/dungeon-navigation/runs/model-cache
+updates: 40
+trained_actions:
+- grid_width
+- grid_height
+- max_room_size
+- exit_key_count
+- enemy_count
+environments: 6
+max_concurrent_containers: 6
+seed: 0
+players:
+  reaction_seconds:
+  - 0.0
+  - 0.3
+  - 0.6
+  - 1.0
+  move_speed_scale:
+  - 1.0
+  - 0.75
+  - 0.5
+  copies: 4
+  seeds_per_player: 2
+  history_rounds: 4
+  session_updates: 5
+ppo:
+  learning_rate: 0.0003
+  batch_size: 24
+  n_epochs: 10
+  gamma: 0.0
+  ent_coef: 0.0
+  log_std_init: -1.0
+  net_arch:
+  - 64
+  - 64
+reward:
+  clear: 1.0
+  death: -0.5
+  generation_failed: -1.0
+  pressure: 1.0
+  damage_full:
+  - 2
+  - 6
+  damage_zero:
+  - 0
+  - 9
+  rooms: 0.5
+  rooms_max: 35
+  keys: 0.5
+  keys_max: 5
+  enemies: 0.5
+  enemies_max: 20
+  steps_cap:
+  - 3400
+  - 5400
+trial:
+  action_limit: 7200
+  policy_action_std:
+  - 0.6868821978569031
+  - 0.716850221157074
+  stall_memory_actions: 60
+  use_combat_and_loot: true
+  explore_known_floor: true
+  key_objectives: true
+  widen_key_search: true
+  use_gate_anchor: true
+  use_gate_trail: true
+  max_gate_recovery_attempts: 2
+  late_key_search_separation: 5
+  stalled_key_search_policy_action_std:
+  - 0.34344109892845154
+  - 0.358425110578537

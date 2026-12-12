@@ -30,6 +30,8 @@ public class PcgGenerationParameters
     public CathedralParameters Cathedral;
     // Only used by the catacombs dungeon type. Null uses the GenerationSettings asset.
     public CatacombsParameters Catacombs;
+    // Only used by Hell. Null uses its HellSettings asset.
+    public HellParameters Hell;
 
     public int Seed;
 

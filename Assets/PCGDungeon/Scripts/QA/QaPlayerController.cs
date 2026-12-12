@@ -130,11 +130,20 @@ public sealed class QaPlayerController : MonoBehaviour
 
         Vector3 center = transform.position + transform.forward * (range * 0.5f);
         Collider[] hits = Physics.OverlapSphere(center, range);
+        var damaged = new System.Collections.Generic.HashSet<UnityEngine.Object>();
         foreach (Collider hit in hits)
         {
+            Vector3 target = hit.bounds.center;
+            Vector3 origin = transform.position + Vector3.up * 0.6f;
+            Vector3 delta = target - origin;
+            bool blocked = Physics.Raycast(origin, delta.normalized, out RaycastHit obstacle, delta.magnitude, ~0, QueryTriggerInteraction.Ignore)
+                && obstacle.collider != hit;
+            if (blocked) continue;
             QaEnemy enemy = hit.GetComponentInParent<QaEnemy>();
-            if (enemy != null && enemy.TakeDamage(damage))
+            if (enemy != null && damaged.Add(enemy) && enemy.TakeDamage(damage))
                 metrics.EnemiesKilled++;
+            BreakableCover cover = hit.GetComponentInParent<BreakableCover>();
+            if (cover != null && damaged.Add(cover)) cover.TakeDamage(damage);
         }
     }
 

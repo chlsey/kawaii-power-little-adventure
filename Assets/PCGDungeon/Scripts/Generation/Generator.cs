@@ -17,6 +17,8 @@ public partial class Generator : MonoBehaviour
     private DungeonType dungeonType;
     private CathedralParameters cathedralParameters;
     private CathedralSettings cathedralSettings;
+    private HellSettings hellSettings;
+    private HellParameters hellParameters;
     private CatacombsParameters catacombsParameters;
     private bool deleteInnerCorners;
 
@@ -133,6 +135,8 @@ public partial class Generator : MonoBehaviour
             cathedralParameters = parameters.Cathedral;
         if (parameters.Catacombs != null)
             catacombsParameters = parameters.Catacombs;
+        if (parameters.Hell != null)
+            hellParameters = parameters.Hell;
 
         rooms = parameters.RoomCount;
         areaWidth = parameters.AreaWidth;
@@ -188,6 +192,8 @@ public partial class Generator : MonoBehaviour
         dungeonType = settings.dungeonType;
         cathedralSettings = settings.cathedral;
         cathedralParameters = cathedralSettings != null ? cathedralSettings.parameters : new CathedralParameters();
+        hellSettings = settings.hell;
+        hellParameters = hellSettings != null ? hellSettings.parameters : new HellParameters();
         catacombsParameters = settings.catacombs ?? new CatacombsParameters();
 
         minRooms = settings.minRooms;
@@ -406,20 +412,20 @@ public partial class Generator : MonoBehaviour
         if (logPredungeon)
             Debug.Log($"{dungeonType} predungeon ({predungeon.Width}x{predungeon.Height}, {predungeon.CountFloor()} floor tiles):\n{predungeon.ToAscii()}");
 
-        // The catacombs leave every opening open. Puzzle rooms trap the player behind
+        // Catacombs and Hell leave openings open. Puzzle rooms trap the player behind
         // doors, so they have nothing to lock and are skipped, as in the caves. A locked
         // exit is shut by an ExitKeyGate on the exit itself rather than by doors.
-        bool openLayout = dungeonType == DungeonType.Catacombs;
+        bool openLayout = dungeonType == DungeonType.Catacombs || dungeonType == DungeonType.Hell;
         if (openLayout && puzzleRoomCount > 0)
         {
-            Debug.Log($"The catacombs have no doors, so the {puzzleRoomCount} requested puzzle rooms are skipped.");
+            Debug.Log($"{dungeonType} has no doors, so the {puzzleRoomCount} requested puzzle rooms are skipped.");
             puzzleRoomCount = 0;
         }
 
         RoomRoleAssigner.Assign(predungeon, new RoomRoleParameters
         {
             PlaceExitKey = exitRequiresKey,
-            KeyCount = openLayout ? catacombsParameters.ExitKeyCount : 1,
+            KeyCount = dungeonType == DungeonType.Catacombs ? catacombsParameters.ExitKeyCount : 1,
             MinKeyDistanceFromExit = minKeyDistanceFromExit,
             TreasureRoomCount = treasureRoomCount,
             MinTreasureSeparation = minTreasureSeparation,
@@ -442,6 +448,7 @@ public partial class Generator : MonoBehaviour
         DoubleCheckRoomCorners();
 
         PlaceFeatures(predungeon);
+        PlaceHellSigils();
 
         PlaceRoomTemplates(predungeon);
 
@@ -455,6 +462,7 @@ public partial class Generator : MonoBehaviour
         SpawnQaPlaceholders();
 
         SpawnPuzzles();
+        if (dungeonType == DungeonType.Hell && !SetupHellArenas(predungeon)) return false;
 
         return true;
     }
@@ -492,6 +500,8 @@ public partial class Generator : MonoBehaviour
                 return new CathedralGenerator(cathedralParameters, treasureRooms.Select(template => template.size).ToList(), treasureRoomCount);
             case DungeonType.Catacombs:
                 return new CatacombsGenerator(catacombsParameters, treasureRooms.Select(template => template.size).ToList(), treasureRoomCount);
+            case DungeonType.Hell:
+                return new HellGenerator(hellParameters);
             default:
                 throw new System.NotSupportedException($"No predungeon generator for dungeon type {dungeonType}.");
         }
@@ -2147,6 +2157,7 @@ public partial class Generator : MonoBehaviour
 
     private void SpawnEnemies()
     {
+        var varietyDeck = new List<int>();
         if(enemies.Count > 0)
         {
             for (int i = 0; i < parentRooms.Length; i++)
@@ -2176,6 +2187,7 @@ public partial class Generator : MonoBehaviour
 
                     for (int a = 0; a < enem; a++)
                     {
+                        if (generationSettings.generation.distributeEnemyVarieties && !HasEnemySpot(parentRooms[i])) break;
                         bool isInstantiated = false;
 
                         do
@@ -2188,10 +2200,12 @@ public partial class Generator : MonoBehaviour
                             {
                                 Vector3 pos = tempChild.transform.position;
 
-                                int randomEnemy = Random.Range(0, Enemies.Count);
+                                int randomEnemy = NextEnemyVariety(varietyDeck);
                                 int randomRotation = Random.Range(-360, 361);
                                 GameObject tempEnemy = Instantiate(Enemies[randomEnemy].gameObject, new Vector3(pos.x, pos.y + Enemies[randomEnemy].gameObject.transform.position.y, pos.z), Quaternion.Euler(0, randomRotation, 0), parentRooms[i].transform);
                                 tempEnemy.name = Enemies[randomEnemy].name;
+                                if (generationSettings.generation.distributeEnemyVarieties)
+                                    occupiedTiles.Add(new Vector2Int(Mathf.RoundToInt(pos.x), Mathf.RoundToInt(pos.z)));
                                 
 
                                 isInstantiated = true;

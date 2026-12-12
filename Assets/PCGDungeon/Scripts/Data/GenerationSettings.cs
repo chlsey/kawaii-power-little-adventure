@@ -18,7 +18,8 @@ public enum DungeonType
     Cathedral,
     Catacombs,
     // Built by Generator.GenerateCaves from a CaveLayout, not from a predungeon.
-    Caves
+    Caves,
+    Hell
 }
 
 [Serializable]
@@ -35,6 +36,7 @@ public class Data
     public Material caveWoodMaterial;
     // Parameters for the Cathedral dungeon type. Empty uses the CathedralParameters defaults.
     [SerializeField] public CathedralSettings cathedral;
+    [SerializeField] public HellSettings hell;
     // Parameters for the Catacombs dungeon type.
     [SerializeField] public CatacombsParameters catacombs = new CatacombsParameters();
 
@@ -77,6 +79,8 @@ public class Data
     [SerializeField] public int maxEnemiesPerRoom;
 
     [SerializeField] public List<ObjectList> enemies = new List<ObjectList>();
+    [Tooltip("Shuffle through the enemy list before repeating a type. Off retains independent random picks.")]
+    public bool distributeEnemyVarieties;
     [SerializeField] public List<ObjectList> bosses = new List<ObjectList>();
     [SerializeField] public List<ObjectList> breakables = new List<ObjectList>();
     [SerializeField] public List<ObjectList> staticObjects = new List<ObjectList>();
