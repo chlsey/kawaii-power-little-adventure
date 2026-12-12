@@ -19,7 +19,7 @@ public partial class Generator
         return true;
     }
 
-    // Catacombs arenas: optional sealed rooms (CatacombsParameters.SealedRoomCount) that lock behind the
+    // Catacombs arenas: optional sealed rooms (CatacombsParameters.ArenaRoomCount) that lock behind the
     // player and reopen once their monsters die. Unlike Hell, the exit does not wait for them.
     // The barrier, monster roster and crates come from the Hell Settings the GenerationSettings reference.
     private bool SetupSealedArenas(Predungeon plan)

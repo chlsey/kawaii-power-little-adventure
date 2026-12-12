@@ -61,8 +61,8 @@ public static class CatacombsSealedRoomPlayVerification
         for (int seed = 0; seed < 12; seed++)
         {
             PcgGenerationParameters parameters = CatacombsPolicyMapping.Parameters(seed, new float[CatacombsPolicyMapping.ActionSize], settings);
-            parameters.Catacombs.SealedRoomCount = 2;
-            parameters.Catacombs.SealedArenaShare = 0.5f;
+            parameters.Catacombs.ArenaRoomCount = 1;
+            parameters.Catacombs.PuzzleRoomCount = 2;
             Check(Begin(manager, parameters), $"seed {seed}: generation or validation failed");
             levels++;
             QaPlayerController player = activePlayer;
@@ -92,8 +92,17 @@ public static class CatacombsSealedRoomPlayVerification
                 puzzles++;
                 var puzzleRoom = room.GetComponent<PuzzleRoom>();
                 Check(puzzleRoom != null && puzzleRoom.Puzzle != null, $"seed {seed}: {room.name} has no puzzle");
-                Check(puzzleRoom.Barriers.Count is >= 1 and <= 2, $"seed {seed}: {room.name} has {puzzleRoom.Barriers.Count} barriers");
+                // A puzzle set room: two 1-tile barriers straight across the room from each other.
+                Check(puzzleRoom.Barriers.Count == 2, $"seed {seed}: {room.name} has {puzzleRoom.Barriers.Count} barriers");
                 Check(puzzleRoom.Barriers.All(b => !b.activeSelf), $"seed {seed}: {room.name} starts closed");
+                Check(puzzleRoom.Barriers.All(b => Mathf.Approximately(b.transform.localScale.x, 1f)), $"seed {seed}: {room.name} has a doorway wider than a tile");
+                Vector3 gap = puzzleRoom.Barriers[0].transform.position - puzzleRoom.Barriers[1].transform.position;
+                float span = room.GeneratedSize.x + 1;
+                Check((Mathf.Approximately(Mathf.Abs(gap.x), span) && Mathf.Approximately(gap.z, 0f))
+                    || (Mathf.Approximately(Mathf.Abs(gap.z), span) && Mathf.Approximately(gap.x, 0f)),
+                    $"seed {seed}: {room.name}'s barriers are not straight across ({gap})");
+                Vector3 leverOffset = puzzleRoom.Puzzle.transform.position - room.transform.position;
+                Check(Mathf.Abs(leverOffset.x) > 0.1f || Mathf.Abs(leverOffset.z) > 0.1f,$"seed {seed}: {room.name}'s lever is in the middle");
 
                 Teleport(player, room.transform.position);
                 typeof(PuzzleRoom).GetMethod("FixedUpdate", Private).Invoke(puzzleRoom, null);
@@ -102,6 +111,8 @@ public static class CatacombsSealedRoomPlayVerification
                 Check(!puzzleRoom.IsLocked && puzzleRoom.Barriers.All(b => !b.activeSelf), $"seed {seed}: {room.name} did not reopen");
             }
         }
+
+        Check(puzzles == 2 * levels, $"{puzzles} puzzle rooms over {levels} levels, want 2 each");
 
         // Count 0: today's levels, no sealed rooms and no barriers anywhere.
         PcgGenerationParameters plain = CatacombsPolicyMapping.Parameters(3, new float[CatacombsPolicyMapping.ActionSize], settings);
@@ -174,8 +185,7 @@ public static class CatacombsSealedRoomPlayVerification
     private static PcgGenerationParameters MixParameters(GenerationSettings settings, int seed, float imp, float brute, float caster, float windup)
     {
         PcgGenerationParameters parameters = CatacombsPolicyMapping.Parameters(seed, new float[CatacombsPolicyMapping.ActionSize], settings);
-        parameters.Catacombs.SealedRoomCount = 2;
-        parameters.Catacombs.SealedArenaShare = 1f;
+        parameters.Catacombs.ArenaRoomCount = 2;
         parameters.Catacombs.ImpWeight = imp;
         parameters.Catacombs.BruteWeight = brute;
         parameters.Catacombs.CasterWeight = caster;

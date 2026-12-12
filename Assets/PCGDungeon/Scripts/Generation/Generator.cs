@@ -427,9 +427,8 @@ public partial class Generator : MonoBehaviour
             MinKeyDistanceFromExit = minKeyDistanceFromExit,
             TreasureRoomCount = treasureRoomCount,
             MinTreasureSeparation = minTreasureSeparation,
+            // Catacombs get barrier-locked puzzle set rooms and arenas from CatacombsParameters instead.
             PuzzleRoomCount = puzzleRoomCount,
-            // Sealed rooms (Catacombs only) hold barrier-locked arenas and puzzles instead.
-            SealedArenaShare = dungeonType == DungeonType.Catacombs ? catacombsParameters.SealedArenaShare : 1f,
         });
 
         BuildTiles(predungeon);
@@ -654,6 +653,9 @@ public partial class Generator : MonoBehaviour
             parentRooms[i].Type = predungeon.Rooms[i].Role;
             if (parentRooms[i].Type == RoomType.Puzzle)
                 puzzleRooms.Add(parentRooms[i]);
+            // A puzzle set room's lever tile was chosen in the layout; keep loot and decorations off it.
+            if (predungeon.Rooms[i].SetPuzzle)
+                occupiedTiles.Add(predungeon.Rooms[i].LeverCell);
         }
     }
 
@@ -661,13 +663,14 @@ public partial class Generator : MonoBehaviour
     {
         foreach (Room room in puzzleRooms)
         {
-            RoomPuzzle puzzle = SpawnPuzzle(room);
+            int index = System.Array.IndexOf(parentRooms, room);
+            PreRoom preRoom = index >= 0 ? plan.Rooms[index] : null;
+            RoomPuzzle puzzle = SpawnPuzzle(room, preRoom != null && preRoom.SetPuzzle ? preRoom.LeverCell : (Vector2Int?)null);
             if (puzzle == null)
                 continue;
 
-            // A sealed Catacombs room has no doors; arena barriers close its doorways instead.
-            int index = System.Array.IndexOf(parentRooms, room);
-            if (index >= 0 && plan.Rooms[index].Sealed)
+            // A Catacombs puzzle set room has no doors; arena barriers close its two doorways instead.
+            if (preRoom != null && preRoom.Sealed)
             {
                 room.gameObject.AddComponent<PuzzleRoom>().Setup(puzzle, new List<DungeonDoor>(), BuildBarriers(plan, index), RoomBounds(room, -1f));
                 continue;
@@ -689,26 +692,35 @@ public partial class Generator : MonoBehaviour
         }
     }
 
-    // Places the puzzle on a floor tile at least one tile in from the walls.
-    private RoomPuzzle SpawnPuzzle(Room room)
+    // Places the puzzle on the layout's lever tile when it chose one, else on a floor tile at least
+    // one tile in from the walls.
+    private RoomPuzzle SpawnPuzzle(Room room, Vector2Int? leverCell = null)
     {
-        Bounds inner = RoomBounds(room, -1f);
-        List<Transform> tiles = new List<Transform>();
-        for (int i = 0; i < room.transform.childCount; i++)
+        Vector3 floor;
+        if (leverCell.HasValue && area[leverCell.Value.x, leverCell.Value.y] != null)
         {
-            Transform child = room.transform.GetChild(i);
-            if (child.CompareTag("Floor") && !room.MidPoints.Contains(child.gameObject)
-                && !room.Corners.Contains(child.gameObject) && inner.Contains(child.position) && !IsOccupied(child))
-                tiles.Add(child);
+            floor = area[leverCell.Value.x, leverCell.Value.y].transform.position;
         }
-
-        if (tiles.Count == 0)
+        else
         {
-            Debug.LogWarning($"{room.name} is too small for a puzzle.");
-            return null;
-        }
+            Bounds inner = RoomBounds(room, -1f);
+            List<Transform> tiles = new List<Transform>();
+            for (int i = 0; i < room.transform.childCount; i++)
+            {
+                Transform child = room.transform.GetChild(i);
+                if (child.CompareTag("Floor") && !room.MidPoints.Contains(child.gameObject)
+                    && !room.Corners.Contains(child.gameObject) && inner.Contains(child.position) && !IsOccupied(child))
+                    tiles.Add(child);
+            }
 
-        Vector3 floor = tiles[Random.Range(0, tiles.Count)].position;
+            if (tiles.Count == 0)
+            {
+                Debug.LogWarning($"{room.name} is too small for a puzzle.");
+                return null;
+            }
+
+            floor = tiles[Random.Range(0, tiles.Count)].position;
+        }
         // Entries added in the Inspector without a prefab assigned are skipped.
         List<GameObject> puzzlePrefabs = new List<GameObject>();
         if (puzzles != null)

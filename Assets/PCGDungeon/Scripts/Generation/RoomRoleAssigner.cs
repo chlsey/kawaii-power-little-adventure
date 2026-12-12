@@ -16,8 +16,6 @@ public class RoomRoleParameters
     // Rooms walked through between any two treasure rooms.
     public int MinTreasureSeparation;
     public int PuzzleRoomCount;
-    // Share of sealed rooms (PreRoom.Sealed) that become arenas; the rest become puzzle rooms.
-    public float SealedArenaShare = 1f;
 }
 
 // Stage one's last pass, shared by every dungeon type: gives each PreRoom its role
@@ -45,7 +43,7 @@ public static class RoomRoleAssigner
 
         AssignTreasure(predungeon, parameters.TreasureRoomCount, parameters.MinTreasureSeparation);
         AssignPuzzles(predungeon, parameters.PuzzleRoomCount);
-        AssignSealed(predungeon, parameters.SealedArenaShare);
+        AssignSealed(predungeon);
     }
 
     // The first key goes as far from spawn as possible while at least minDistanceFromExit
@@ -61,8 +59,9 @@ public static class RoomRoleAssigner
             return;
         }
 
-        // Paths may not pass the exit, nor a sealed room: what lies behind one is an optional branch.
-        var sealedRooms = Enumerable.Range(0, predungeon.Rooms.Count).Where(i => predungeon.Rooms[i].Sealed).ToList();
+        // Paths may not pass the exit, nor an arena: what lies behind one is an optional branch. A puzzle
+        // set room's lever always opens it, so paths may pass through one (the key is never inside it).
+        var sealedRooms = Enumerable.Range(0, predungeon.Rooms.Count).Where(i => predungeon.Rooms[i].Sealed && !predungeon.Rooms[i].SetPuzzle).ToList();
         int[] fromSpawn = sealedRooms.Count == 0
             ? predungeon.RoomHops(predungeon.SpawnRoom, predungeon.BossRoom)
             : predungeon.RoomHops(predungeon.SpawnRoom, new HashSet<int>(sealedRooms) { predungeon.BossRoom });
@@ -168,14 +167,13 @@ public static class RoomRoleAssigner
             UnityEngine.Debug.LogWarning($"Only {placed} rooms were available for {count} puzzle rooms.");
     }
 
-    // Each sealed room holds an arena or a puzzle. Draws once per sealed room, so levels without
-    // sealed rooms are unchanged.
-    private static void AssignSealed(Predungeon predungeon, float arenaShare)
+    // Puzzle set rooms hold the lever puzzle; the other sealed rooms are arenas. Draws nothing.
+    private static void AssignSealed(Predungeon predungeon)
     {
         foreach (PreRoom room in predungeon.Rooms)
         {
             if (room.Sealed && room.Role == RoomType.Normal)
-                room.Role = Random.Range(0f, 1f) < arenaShare ? RoomType.Arena : RoomType.Puzzle;
+                room.Role = room.SetPuzzle ? RoomType.Puzzle : RoomType.Arena;
         }
     }
 

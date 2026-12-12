@@ -31,6 +31,10 @@ public class CatacombsGenerator : IPredungeonGenerator
     private readonly IReadOnlyList<Vector2Int> treasureRoomSizes;
     private readonly int treasureRoomsWanted;
     private readonly List<Hallway> hallways = new List<Hallway>();
+    // Chance that a budded room which has space becomes a puzzle set room, while more are wanted.
+    // Below 1 so the puzzles spread through the tree instead of filling its first branch.
+    private const float SetPuzzleChance = 0.35f;
+    private int setPuzzles;
 
     public CatacombsGenerator(CatacombsParameters parameters, IReadOnlyList<Vector2Int> treasureRoomSizes = null, int treasureRoomsWanted = 0)
     {
@@ -53,6 +57,7 @@ public class CatacombsGenerator : IPredungeonGenerator
         {
             Predungeon predungeon = new Predungeon(parameters.GridWidth, parameters.GridHeight);
             hallways.Clear();
+            setPuzzles = 0;
 
             CreateRoom(predungeon, new RectInt(border, border, predungeon.Width - 2 * border, predungeon.Height - 2 * border), -1, Vector2Int.zero);
             if (predungeon.Rooms.Count < 2)
@@ -70,16 +75,20 @@ public class CatacombsGenerator : IPredungeonGenerator
             if (predungeon.CountFloor() < parameters.MinFloorTiles || !IsConnected(predungeon))
                 continue;
 
+            int puzzleRooms = KeepSetPuzzles(predungeon);
             ChooseBossAndSpawn(predungeon);
-            int sealedRooms = ChooseSealedRooms(predungeon);
+            int arenas = ChooseSealedRooms(predungeon);
             if (predungeon.Rooms.Count(room => room.TreasureTemplate >= 0) >= treasureRoomsWanted
-                && sealedRooms >= parameters.SealedRoomCount)
+                && arenas >= parameters.ArenaRoomCount && puzzleRooms >= parameters.PuzzleRoomCount)
                 return predungeon;
 
-            if (fallback == null)
+            // Short of puzzle rooms, fall back to the layout with the most.
+            if (fallback == null || puzzleRooms > fallback.Rooms.Count(room => room.SetPuzzle))
                 fallback = predungeon;
         }
 
+        if (fallback != null && fallback.Rooms.Count(room => room.SetPuzzle) < parameters.PuzzleRoomCount)
+            Debug.LogWarning($"Catacombs: only {fallback.Rooms.Count(room => room.SetPuzzle)} of {parameters.PuzzleRoomCount} puzzle rooms fit in {parameters.MaxAttempts} attempts.");
         return fallback;
     }
 
@@ -102,6 +111,13 @@ public class CatacombsGenerator : IPredungeonGenerator
             if (size.x > area.width || size.y > area.height)
                 template = -1;
         }
+        int gap = Mathf.Max(1, parameters.RoomSpacing);
+        if (template < 0 && origin >= 0 && RollSetPuzzle(area, direction, gap))
+        {
+            CreateSetPuzzle(predungeon, area, origin, direction, gap);
+            return;
+        }
+
         if (template < 0)
             size = new Vector2Int(RandomRoomSize(area.width), RandomRoomSize(area.height));
 
@@ -121,7 +137,6 @@ public class CatacombsGenerator : IPredungeonGenerator
 
         // Left and right strips run the area's full height; the strips above and below
         // only span the room, so no two strips overlap.
-        int gap = Mathf.Max(1, parameters.RoomSpacing);
         CreateRoom(predungeon, new RectInt(area.xMin, area.yMin, rect.xMin - gap - area.xMin, area.height), index, Vector2Int.left);
         CreateRoom(predungeon, new RectInt(rect.xMax + gap, area.yMin, area.xMax - rect.xMax - gap, area.height), index, Vector2Int.right);
         CreateRoom(predungeon, new RectInt(rect.xMin, area.yMin, rect.width, rect.yMin - gap - area.yMin), index, Vector2Int.down);
@@ -131,6 +146,103 @@ public class CatacombsGenerator : IPredungeonGenerator
     private int RandomRoomSize(int space)
     {
         return Random.Range(parameters.MinRoomSize, Mathf.Min(parameters.MaxRoomSize, space) + 1);
+    }
+
+    private int SetPuzzleSize => Mathf.Max(5, parameters.PuzzleRoomSize);
+
+    // Whether this budded room becomes a puzzle set room: more are wanted, and the area has space for
+    // the room plus, past its far side, a room for its exit hallway to lead to. Draws nothing when no
+    // puzzle rooms are wanted, so those layouts are unchanged.
+    private bool RollSetPuzzle(RectInt area, Vector2Int direction, int gap)
+    {
+        if (parameters.PuzzleRoomCount <= 0 || setPuzzles >= parameters.PuzzleRoomCount)
+            return false;
+
+        int size = SetPuzzleSize;
+        bool horizontal = direction.x != 0;
+        int across = horizontal ? area.width : area.height;
+        int along = horizontal ? area.height : area.width;
+        if (across < size + gap + parameters.MinRoomSize || along < Mathf.Max(size, parameters.MinRoomSize))
+            return false;
+
+        return Random.Range(0f, 1f) < SetPuzzleChance;
+    }
+
+    // A puzzle set room: entered from its origin through the middle of one side, left through the
+    // middle of the opposite side into the one room subdivided beyond it. Nothing else buds off it,
+    // so those two hallways are its only doorways. DrawHallway keeps both 1 tile wide.
+    private void CreateSetPuzzle(Predungeon predungeon, RectInt area, int origin, Vector2Int direction, int gap)
+    {
+        int size = SetPuzzleSize;
+        int min = parameters.MinRoomSize;
+        bool horizontal = direction.x != 0;
+        int sign = horizontal ? direction.x : direction.y;
+        int low = horizontal ? area.xMin : area.yMin, high = horizontal ? area.xMax : area.yMax;
+        // Leave space past the far side for the exit's room.
+        int across = sign > 0 ? Random.Range(low, high - size - gap - min + 1) : Random.Range(low + gap + min, high - size + 1);
+        int alongLow = horizontal ? area.yMin : area.xMin, alongHigh = horizontal ? area.yMax : area.xMax;
+        int along = Random.Range(alongLow, alongHigh - size + 1);
+        RectInt rect = horizontal ? new RectInt(across, along, size, size) : new RectInt(along, across, size, size);
+
+        int index = predungeon.Rooms.Count;
+        predungeon.CarveRect(rect);
+        predungeon.Rooms.Add(new PreRoom(rect)
+        {
+            EntrySide = -direction,
+            Sealed = true,
+            SetPuzzle = true,
+            LeverCell = PickLeverCell(rect, horizontal),
+        });
+        hallways.Add(new Hallway { From = origin, To = index, Direction = direction });
+        setPuzzles++;
+
+        // The whole rest of the area past the far side: no other strip is subdivided here.
+        RectInt beyond = horizontal
+            ? (sign > 0 ? new RectInt(rect.xMax + gap, area.yMin, area.xMax - rect.xMax - gap, area.height)
+                        : new RectInt(area.xMin, area.yMin, rect.xMin - gap - area.xMin, area.height))
+            : (sign > 0 ? new RectInt(area.xMin, rect.yMax + gap, area.width, area.yMax - rect.yMax - gap)
+                        : new RectInt(area.xMin, area.yMin, area.width, rect.yMin - gap - area.yMin));
+        CreateRoom(predungeon, beyond, index, direction);
+    }
+
+    // A tile one in from the walls, off the straight line between the two doorways, so the lever
+    // never stands in the way through. Horizontal rooms have their doorways on the middle row.
+    private static Vector2Int PickLeverCell(RectInt rect, bool horizontal)
+    {
+        int line = horizontal ? rect.yMin + (rect.height - 1) / 2 : rect.xMin + (rect.width - 1) / 2;
+        List<Vector2Int> cells = new List<Vector2Int>();
+        for (int x = rect.xMin + 1; x < rect.xMax - 1; x++)
+        {
+            for (int y = rect.yMin + 1; y < rect.yMax - 1; y++)
+            {
+                bool innerRing = x == rect.xMin + 1 || x == rect.xMax - 2 || y == rect.yMin + 1 || y == rect.yMax - 2;
+                if (innerRing && (horizontal ? y : x) != line)
+                    cells.Add(new Vector2Int(x, y));
+            }
+        }
+
+        return cells[Random.Range(0, cells.Count)];
+    }
+
+    // A puzzle set room must still have exactly its two doorways once every hallway and glued room is
+    // in; one that does not becomes an ordinary room, and the layout is retried. Returns those kept.
+    private static int KeepSetPuzzles(Predungeon predungeon)
+    {
+        int kept = 0;
+        foreach (PreRoom room in predungeon.Rooms)
+        {
+            if (!room.SetPuzzle)
+                continue;
+            if (Doorways(predungeon, room.Rect) == 2)
+            {
+                kept++;
+                continue;
+            }
+            room.SetPuzzle = false;
+            room.Sealed = false;
+        }
+
+        return kept;
     }
 
     // Joins a random tile on each room's facing side with a Z-shaped path: out of one
@@ -144,7 +256,10 @@ public class CatacombsGenerator : IPredungeonGenerator
         RectInt to = toRoom.Rect;
         Vector2Int dir = hallway.Direction;
         bool horizontal = dir.x != 0;
-        bool intoTemplate = toRoom.TreasureTemplate >= 0;
+        // Treasure templates and puzzle set rooms are entered through the middle of the facing side;
+        // a puzzle set room is also left through the middle of the opposite side.
+        bool intoTemplate = toRoom.TreasureTemplate >= 0 || toRoom.SetPuzzle;
+        bool outOfSetPuzzle = fromRoom.SetPuzzle;
 
         // Across: the axis the hallway travels; along: the axis of the two facing sides.
         int sign = horizontal ? dir.x : dir.y;
@@ -153,12 +268,13 @@ public class CatacombsGenerator : IPredungeonGenerator
         int fromMin = horizontal ? from.yMin : from.xMin, fromMax = horizontal ? from.yMax : from.xMax;
         int toMin = horizontal ? to.yMin : to.xMin, toMax = horizontal ? to.yMax : to.xMax;
 
-        int width = intoTemplate ? 1 : Random.Range(1, Mathf.Max(1, parameters.MaxHallwayWidth) + 1);
+        int width = intoTemplate || outOfSetPuzzle ? 1 : Random.Range(1, Mathf.Max(1, parameters.MaxHallwayWidth) + 1);
         width = Mathf.Min(width, fromMax - fromMin, toMax - toMin);
 
-        int startAlong = PickAlong(fromMin, fromMax, width);
+        int startAlong = outOfSetPuzzle ? fromMin + (fromMax - fromMin - 1) / 2 : PickAlong(fromMin, fromMax, width);
         int endAlong = intoTemplate ? toMin + (toMax - toMin - 1) / 2 : PickAlong(toMin, toMax, width);
         Vector2Int doorway = Cell(horizontal, toEdge - sign, endAlong);
+        Vector2Int exitDoorway = Cell(horizontal, fromEdge + sign, startAlong);
 
         // The turn can be anywhere in the gap between the rooms. Prefer one that keeps
         // every treasure room down to its single doorway.
@@ -172,7 +288,7 @@ public class CatacombsGenerator : IPredungeonGenerator
         foreach (int turn in turns)
         {
             List<Vector2Int> cells = PathCells(horizontal, fromEdge, turn, toEdge, startAlong, endAlong, width, predungeon);
-            List<int> crossed = CrossedTemplates(predungeon, cells, hallway.To, doorway);
+            List<int> crossed = CrossedTemplates(predungeon, cells, hallway.To, doorway, hallway.From, exitDoorway);
             if (best == null || crossed.Count < bestCrossed.Count)
             {
                 best = cells;
@@ -186,9 +302,13 @@ public class CatacombsGenerator : IPredungeonGenerator
             return;
 
         // A treasure room the hallway had to cut into gains a second way in, so it
-        // becomes an ordinary room.
+        // becomes an ordinary room. So does a puzzle set room, a third; the layout is then retried.
         foreach (int room in bestCrossed)
+        {
             predungeon.Rooms[room].TreasureTemplate = -1;
+            predungeon.Rooms[room].SetPuzzle = false;
+            predungeon.Rooms[room].Sealed = false;
+        }
 
         PreCorridor corridor = new PreCorridor { StartRoom = hallway.From };
         foreach (Vector2Int cell in best)
@@ -244,15 +364,15 @@ public class CatacombsGenerator : IPredungeonGenerator
         return cells.ToList();
     }
 
-    // Treasure-shaped rooms the path would open up: it touches their wall ring anywhere
-    // except the destination's own doorway.
-    private static List<int> CrossedTemplates(Predungeon predungeon, List<Vector2Int> cells, int destination, Vector2Int doorway)
+    // Treasure-shaped rooms and puzzle set rooms the path would open up: it touches their wall
+    // ring anywhere except the destination's doorway, or the exit doorway of a puzzle set room it leaves.
+    private static List<int> CrossedTemplates(Predungeon predungeon, List<Vector2Int> cells, int destination, Vector2Int doorway, int source, Vector2Int exitDoorway)
     {
         List<int> crossed = new List<int>();
         for (int i = 0; i < predungeon.Rooms.Count; i++)
         {
             PreRoom room = predungeon.Rooms[i];
-            if (room.TreasureTemplate < 0)
+            if (room.TreasureTemplate < 0 && !room.SetPuzzle)
                 continue;
 
             RectInt ring = Inflate(room.Rect, 1);
@@ -261,6 +381,8 @@ public class CatacombsGenerator : IPredungeonGenerator
                 if (!ring.Contains(cell))
                     continue;
                 if (i == destination && (room.Rect.Contains(cell) || cell == doorway))
+                    continue;
+                if (i == source && room.SetPuzzle && (room.Rect.Contains(cell) || cell == exitDoorway))
                     continue;
 
                 crossed.Add(i);
@@ -394,23 +516,25 @@ public class CatacombsGenerator : IPredungeonGenerator
         predungeon.WallAround(rect);
     }
 
-    // Wall rings fill voids must leave alone: treasure-shaped rooms and sealed-room candidates.
+    // Wall rings fill voids must leave alone: treasure-shaped rooms, puzzle set rooms and arena candidates.
     private static List<RectInt> TemplateRings(Predungeon predungeon)
     {
         return predungeon.Rooms.Where(room => room.TreasureTemplate >= 0 || room.Sealed).Select(room => Inflate(room.Rect, 1)).ToList();
     }
 
-    // Marks every ordinary room big enough to fight in with one or two doorways as a candidate.
+    // Marks every ordinary room big enough to fight in with one or two doorways as an arena candidate.
     // Hallways are all drawn by now, and fill voids keeps off the candidates' walls, so their
-    // doorways stay as counted. Draws nothing, and marks nothing when no sealed room is wanted.
+    // doorways stay as counted. Draws nothing, and marks nothing when no arena is wanted.
     private void MarkSealedCandidates(Predungeon predungeon)
     {
-        if (parameters.SealedRoomCount <= 0)
+        if (parameters.ArenaRoomCount <= 0)
             return;
 
-        int min = parameters.SealedRoomMinSize;
+        int min = parameters.ArenaRoomMinSize;
         foreach (PreRoom room in predungeon.Rooms)
         {
+            if (room.SetPuzzle)
+                continue;
             int doorways = Doorways(predungeon, room.Rect);
             room.Sealed = room.TreasureTemplate < 0 && room.Rect.width >= min && room.Rect.height >= min
                 && doorways >= 1 && doorways <= 2;
@@ -441,19 +565,23 @@ public class CatacombsGenerator : IPredungeonGenerator
         return runs;
     }
 
-    // Seals up to SealedRoomCount candidates, two-doorway rooms first, keeping only those the level can be
-    // finished without (Skippable): a sealed room is a side challenge, or the gate to an optional
-    // branch, never on the way to the exit or a key. The spawn and exit are never sealed. Returns the count.
+    // Seals up to ArenaRoomCount candidates as arenas, two-doorway rooms first, keeping only those the level
+    // can be finished without (Skippable): an arena is a side challenge, or the gate to an optional
+    // branch, never on the way to the exit or a key. The spawn and exit are never sealed. Puzzle set rooms
+    // stay sealed and count as open here, since their lever always lets the player through. Returns the count.
     private int ChooseSealedRooms(Predungeon predungeon)
     {
-        if (parameters.SealedRoomCount <= 0)
+        if (parameters.ArenaRoomCount <= 0)
             return 0;
 
         List<PreRoom> rooms = predungeon.Rooms;
         List<int> candidates = Enumerable.Range(0, rooms.Count)
-            .Where(i => rooms[i].Sealed && i != predungeon.SpawnRoom && i != predungeon.BossRoom).ToList();
+            .Where(i => rooms[i].Sealed && !rooms[i].SetPuzzle && i != predungeon.SpawnRoom && i != predungeon.BossRoom).ToList();
         foreach (PreRoom room in rooms)
-            room.Sealed = false;
+        {
+            if (!room.SetPuzzle)
+                room.Sealed = false;
+        }
 
         Shuffle(candidates);
         // Rooms with an entrance and a separate exit first; dead ends only when those run out.
@@ -463,7 +591,7 @@ public class CatacombsGenerator : IPredungeonGenerator
         HashSet<int> chosen = new HashSet<int>();
         foreach (int candidate in candidates)
         {
-            if (chosen.Count >= parameters.SealedRoomCount)
+            if (chosen.Count >= parameters.ArenaRoomCount)
                 break;
             chosen.Add(candidate);
             if (!Skippable(predungeon, chosen))
@@ -485,7 +613,7 @@ public class CatacombsGenerator : IPredungeonGenerator
         // Keys are never placed behind the exit either.
         bool[] seen = Reached(predungeon, new HashSet<int>(blocked) { predungeon.BossRoom });
         int keyRooms = Enumerable.Range(0, seen.Length).Count(i => seen[i] && i != predungeon.SpawnRoom
-            && predungeon.Rooms[i].TreasureTemplate < 0);
+            && predungeon.Rooms[i].TreasureTemplate < 0 && !predungeon.Rooms[i].SetPuzzle);
         return keyRooms >= parameters.ExitKeyCount;
     }
 
@@ -531,12 +659,12 @@ public class CatacombsGenerator : IPredungeonGenerator
         return count == predungeon.CountFloor();
     }
 
-    // The boss gets the largest room that is not treasure-shaped, and the player starts
-    // in the ordinary room farthest from it.
+    // The boss gets the largest room that is not treasure-shaped or a puzzle set room, and the player
+    // starts in the ordinary room farthest from it.
     private static void ChooseBossAndSpawn(Predungeon predungeon)
     {
         List<PreRoom> rooms = predungeon.Rooms;
-        List<int> pool = Enumerable.Range(0, rooms.Count).Where(i => rooms[i].TreasureTemplate < 0).ToList();
+        List<int> pool = Enumerable.Range(0, rooms.Count).Where(i => rooms[i].TreasureTemplate < 0 && !rooms[i].SetPuzzle).ToList();
         if (pool.Count == 0)
             pool = Enumerable.Range(0, rooms.Count).ToList();
 
