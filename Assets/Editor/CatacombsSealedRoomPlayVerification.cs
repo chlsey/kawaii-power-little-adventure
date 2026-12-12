@@ -31,7 +31,7 @@ public static class CatacombsSealedRoomPlayVerification
     {
         if (!SessionState.GetBool(Pending, false) || !EditorApplication.isPlaying || EditorApplication.isCompiling) return;
         PcgDungeonManager manager = UnityEngine.Object.FindFirstObjectByType<PcgDungeonManager>();
-        if (manager == null || manager.ActivePlayer == null) return;
+        if (manager == null || UnityEngine.Object.FindFirstObjectByType<QaPlayerController>() == null) return;
         SessionState.SetBool(Pending, false);
 
         GenerationSettings settings = manager.GenerationSettings;
@@ -63,9 +63,9 @@ public static class CatacombsSealedRoomPlayVerification
             PcgGenerationParameters parameters = CatacombsPolicyMapping.Parameters(seed, new float[CatacombsPolicyMapping.ActionSize], settings);
             parameters.Catacombs.SealedRoomCount = 2;
             parameters.Catacombs.SealedArenaShare = 0.5f;
-            Check(manager.StartPlayerEpisode(parameters), $"seed {seed}: generation or validation failed");
+            Check(Begin(manager, parameters), $"seed {seed}: generation or validation failed");
             levels++;
-            QaPlayerController player = manager.ActivePlayer;
+            QaPlayerController player = activePlayer;
             Room[] rooms = UnityEngine.Object.FindObjectsByType<Room>(FindObjectsSortMode.None);
 
             foreach (Room room in rooms.Where(r => r.Type == RoomType.Arena))
@@ -105,7 +105,7 @@ public static class CatacombsSealedRoomPlayVerification
 
         // Count 0: today's levels, no sealed rooms and no barriers anywhere.
         PcgGenerationParameters plain = CatacombsPolicyMapping.Parameters(3, new float[CatacombsPolicyMapping.ActionSize], settings);
-        Check(manager.StartPlayerEpisode(plain), "plain level failed");
+        Check(Begin(manager, plain), "plain level failed");
         Check(UnityEngine.Object.FindObjectsByType<Room>(FindObjectsSortMode.None).All(r => r.Type != RoomType.Arena && r.Type != RoomType.Puzzle),
             "a level without sealed rooms has an arena or puzzle room");
         Check(GameObject.FindObjectsByType<Transform>(FindObjectsInactive.Include, FindObjectsSortMode.None).All(t => t.name != "Boss Arena Barrier"),
@@ -133,7 +133,7 @@ public static class CatacombsSealedRoomPlayVerification
             for (int seed = 20; seed < 26; seed++)
             {
                 PcgGenerationParameters parameters = MixParameters(settings, seed, only == 0 ? 1 : 0, only == 1 ? 1 : 0, only == 2 ? 1 : 0, 0.5f);
-                Check(manager.StartPlayerEpisode(parameters), $"mix seed {seed}: generation failed");
+                Check(Begin(manager, parameters), $"mix seed {seed}: generation failed");
                 foreach (EnemyBrain brain in Brains())
                 {
                     monsters++;
@@ -142,8 +142,8 @@ public static class CatacombsSealedRoomPlayVerification
                 }
                 foreach (BossRoomEncounter encounter in UnityEngine.Object.FindObjectsByType<BossRoomEncounter>(FindObjectsSortMode.None))
                 {
-                    Teleport(manager.ActivePlayer, encounter.transform.position);
-                    Check(encounter.TryActivate(manager.ActivePlayer), $"mix seed {seed}: arena did not start");
+                    Teleport(activePlayer, encounter.transform.position);
+                    Check(encounter.TryActivate(activePlayer), $"mix seed {seed}: arena did not start");
                     foreach (QaEnemy boss in encounter.Bosses)
                     {
                         fights++;
@@ -160,7 +160,7 @@ public static class CatacombsSealedRoomPlayVerification
         var counts = new Dictionary<string, int>();
         for (int seed = 40; seed < 60; seed++)
         {
-            Check(manager.StartPlayerEpisode(MixParameters(settings, seed, 1, 1, 1, 1f)), $"mix seed {seed}: generation failed");
+            Check(Begin(manager, MixParameters(settings, seed, 1, 1, 1, 1f)), $"mix seed {seed}: generation failed");
             foreach (EnemyBrain brain in Brains())
             {
                 counts[brain.name] = counts.TryGetValue(brain.name, out int n) ? n + 1 : 1;
@@ -187,6 +187,28 @@ public static class CatacombsSealedRoomPlayVerification
     private static EnemyBrain[] Brains() =>
         UnityEngine.Object.FindObjectsByType<EnemyBrain>(FindObjectsSortMode.None)
             .Where(b => b.GetComponentInParent<BossRoomEncounter>() == null).ToArray();
+
+    private static QaPlayerController activePlayer;
+
+    // Generates a validated level and readies its player. The PCG branch's manager has
+    // StartPlayerEpisode(parameters); main's only GenerateDungeon plus a private player spawn.
+    private static bool Begin(PcgDungeonManager manager, PcgGenerationParameters parameters)
+    {
+        MethodInfo start = typeof(PcgDungeonManager).GetMethod("StartPlayerEpisode", new[] { typeof(PcgGenerationParameters) });
+        bool ok;
+        if (start != null)
+        {
+            ok = (bool)start.Invoke(manager, new object[] { parameters });
+            activePlayer = manager.ActivePlayer;
+        }
+        else
+        {
+            ok = manager.GenerateDungeon(parameters);
+            activePlayer = ok ? (QaPlayerController)typeof(PcgDungeonManager).GetMethod("SpawnOrReuseQaPlayer", Private).Invoke(manager, null) : null;
+        }
+        if (ok) activePlayer.BeginTest();
+        return ok;
+    }
 
     private static void Teleport(QaPlayerController player, Vector3 position)
     {
