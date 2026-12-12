@@ -43,7 +43,8 @@ public static class CatacombsSealedRoomVerification
             CatacombsParameters parameters = Baseline();
             parameters.SealedRoomCount = count;
             parameters.SealedArenaShare = 0.5f;
-            int levels = 0, failed = 0, placed = 0, arenas = 0, puzzles = 0, oneDoor = 0, short_ = 0;
+            int levels = 0, failed = 0, placed = 0, arenas = 0, puzzles = 0, oneDoor = 0, short_ = 0, keys = 0;
+            behind = 0;
             for (int seed = 0; seed < Seeds; seed++)
             {
                 Predungeon plan = Layout(seed, parameters);
@@ -65,9 +66,11 @@ public static class CatacombsSealedRoomVerification
                     if (room.Role == RoomType.Arena) arenas++; else puzzles++;
                 }
                 RequireOptional(plan, sealedRooms, seed);
+                keys += plan.Rooms.Count(room => room.Role == RoomType.Key);
             }
             report.AppendLine($"count {count}: {levels} levels, {failed} failed, sealed {placed} ({(float)placed / Mathf.Max(1, levels):0.00}/level, "
-                + $"{short_} short), arenas {arenas}, puzzles {puzzles}, one-doorway {oneDoor}");
+                + $"{short_} short), arenas {arenas}, puzzles {puzzles}, two-doorway {placed - oneDoor}, one-doorway {oneDoor}, "
+                + $"rooms in optional branches {behind}, key rooms {keys} ({(float)keys / Mathf.Max(1, levels):0.00}/level, want {parameters.ExitKeyCount})");
         }
         Debug.Log("SEALED CHECK PASS\n" + report);
     }
@@ -94,13 +97,18 @@ public static class CatacombsSealedRoomVerification
                     open.Push(next);
             }
         }
+        // The level must be finishable around the sealed rooms: the exit and every key room. Other rooms
+        // may sit behind one, as an optional branch.
         for (int i = 0; i < plan.Rooms.Count; i++)
         {
-            if (plan.Rooms[i].Sealed) continue;
+            if (i != plan.BossRoom && plan.Rooms[i].Role != RoomType.Key) continue;
             foreach (Vector2Int cell in plan.Rooms[i].Rect.allPositionsWithin)
                 Require(seen.Contains(cell), seed, $"room {i} ({plan.Rooms[i].Role}) is only reachable through a sealed room");
         }
+        behind += Enumerable.Range(0, plan.Rooms.Count).Count(i => !plan.Rooms[i].Sealed && !seen.Contains(plan.Rooms[i].MidPoints[0]));
     }
+
+    private static int behind;
 
     private static void Require(bool condition, int seed, string message)
     {
