@@ -9,6 +9,7 @@ public sealed class QaEnemy : MonoBehaviour
     [SerializeField] private float contactDamagePerSecond = 2f;
 
     private bool hasBrain;
+    public float Health => health;
 
     private void Awake()
     {
@@ -24,6 +25,7 @@ public sealed class QaEnemy : MonoBehaviour
     // Returns true once this hit reduces health to zero or below.
     public bool TakeDamage(float amount)
     {
+        if (health <= 0f || amount <= 0f) return false;
         health -= amount;
         if (health > 0f)
             return false;

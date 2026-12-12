@@ -11,6 +11,8 @@ using UnityEngine;
 public sealed class QaExitZone : MonoBehaviour, IInteractable
 {
     public bool RequireInteract { get; set; }
+    private BossRoomEncounter[] encounters;
+    public void RequireEncounters(BossRoomEncounter[] required) => encounters = required;
 
     // Shut while an ExitKeyGate on this exit is waiting for keys.
     public bool IsOpen
@@ -18,6 +20,9 @@ public sealed class QaExitZone : MonoBehaviour, IInteractable
         get
         {
             ExitKeyGate gate = GetComponent<ExitKeyGate>();
+            if (encounters != null)
+                foreach (BossRoomEncounter encounter in encounters)
+                    if (encounter != null && !encounter.IsCleared) return false;
             return gate == null || !gate.IsLocked;
         }
     }
@@ -38,6 +43,14 @@ public sealed class QaExitZone : MonoBehaviour, IInteractable
     }
 
     private void OnTriggerEnter(Collider other)
+    {
+        TryExit(other);
+    }
+
+    // A boss can die while the player is already standing in the exit trigger.
+    private void OnTriggerStay(Collider other) => TryExit(other);
+
+    private void TryExit(Collider other)
     {
         QaPlayerController player = other.GetComponentInParent<QaPlayerController>();
         if (player != null && !RequireInteract && IsOpen)

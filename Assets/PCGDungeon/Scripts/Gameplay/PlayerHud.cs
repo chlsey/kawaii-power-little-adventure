@@ -59,6 +59,18 @@ public sealed class PlayerHud : MonoBehaviour
             : !player.EpisodeActive ? "   (no QA episode - press R)"
             : player.IsBlocking ? "   BLOCKING" : "";
         text.AppendLine($"HP {player.Health:0.#} / {player.MaxHealth:0.#}{status}");
+        BossRoomEncounter[] arenas = FindObjectsByType<BossRoomEncounter>(FindObjectsSortMode.None);
+        if (arenas.Length > 0)
+        {
+            int cleared = 0, remaining = 0;
+            foreach (BossRoomEncounter arena in arenas)
+            {
+                if (arena.IsCleared) cleared++;
+                if (arena.State == BossRoomEncounter.EncounterState.Fighting) remaining += arena.RemainingBosses;
+            }
+            text.AppendLine($"Hell: {cleared}/{arenas.Length} arenas cleared | Bosses left: {remaining}");
+            text.AppendLine("Space: attack | Tab: player/bot mode | R: restart");
+        }
 
         PlayerEquipment equipment = player.Equipment;
         WeaponDefinition weapon = equipment.Weapon;
