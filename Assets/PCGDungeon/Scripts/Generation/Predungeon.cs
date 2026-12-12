@@ -29,6 +29,9 @@ public class PreRoom
     // Points out of the room through its doorway, toward the room it budded from,
     // so stage two can turn a template to face it. Zero for rooms that did not bud.
     public Vector2Int EntrySide;
+    // A Catacombs room whose doorways close behind the player until its challenge is beaten.
+    // Only optional rooms are sealed: everything else stays reachable without entering one.
+    public bool Sealed;
 
     // The tiles corridors start and end on: one tile for an odd tile count and two
     // for an even one, as close to the centre as the grid allows.

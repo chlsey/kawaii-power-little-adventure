@@ -5,9 +5,50 @@ public partial class Generator
 {
     private bool SetupHellArenas(Predungeon plan)
     {
+        if (!ArenaPrefabsReady("Hell")) return false;
+        var encounters = new BossRoomEncounter[parentRooms.Length];
+        for (int i = 0; i < parentRooms.Length; i++)
+        {
+            List<GameObject> barriers = BuildBarriers(plan, i);
+            if (barriers.Count == 0) { Debug.LogError("Hell arena has no reachable entrance."); return false; }
+            PlaceHellCover(parentRooms[i], plan.Rooms[i].Rect, hellSettings.coverCratesPerRoom);
+            encounters[i] = parentRooms[i].gameObject.AddComponent<BossRoomEncounter>();
+            encounters[i].Setup(parentRooms[i], Roster(i), hellSettings.RollEnemyCount(), barriers);
+        }
+        exitZone.RequireEncounters(encounters);
+        return true;
+    }
+
+    // Catacombs arenas: optional sealed rooms (CatacombsParameters.SealedRoomCount) that lock behind the
+    // player and reopen once their monsters die. Unlike Hell, the exit does not wait for them.
+    // The barrier, monster roster and crates come from the Hell Settings the GenerationSettings reference.
+    private bool SetupSealedArenas(Predungeon plan)
+    {
+        bool any = false;
+        for (int i = 0; i < parentRooms.Length; i++)
+            any |= plan.Rooms[i].Role == RoomType.Arena;
+        if (!any) return true;
+        if (!ArenaPrefabsReady("Catacombs arenas")) return false;
+
+        int min = Mathf.Clamp(catacombsParameters.ArenaEnemyMin, 1, 3);
+        int max = Mathf.Clamp(catacombsParameters.ArenaEnemyMax, min, 3);
+        for (int i = 0; i < parentRooms.Length; i++)
+        {
+            if (plan.Rooms[i].Role != RoomType.Arena) continue;
+            List<GameObject> barriers = BuildBarriers(plan, i);
+            if (barriers.Count == 0) { Debug.LogError($"{parentRooms[i].name} is an arena with no doorway."); return false; }
+            PlaceHellCover(parentRooms[i], plan.Rooms[i].Rect, catacombsParameters.ArenaCoverCrates);
+            parentRooms[i].gameObject.AddComponent<BossRoomEncounter>()
+                .Setup(parentRooms[i], Roster(i), Random.Range(min, max + 1), barriers);
+        }
+        return true;
+    }
+
+    private bool ArenaPrefabsReady(string user)
+    {
         if (hellSettings == null || hellSettings.arenaBarrierPrefab == null || hellSettings.roomBosses == null || hellSettings.roomBosses.Length == 0)
         {
-            Debug.LogError("Hell needs its arena barrier and room boss prefabs assigned in Hell Settings.");
+            Debug.LogError($"{user} need the arena barrier and room boss prefabs assigned in Hell Settings.");
             return false;
         }
         foreach (GameObject prefab in hellSettings.roomBosses)
@@ -16,49 +57,57 @@ public partial class Generator
                 Debug.LogError("Every Hell room boss needs a QaEnemy component.");
                 return false;
             }
-        var encounters = new BossRoomEncounter[parentRooms.Length];
-        for (int i = 0; i < parentRooms.Length; i++)
-        {
-            var barriers = new List<GameObject>();
-            RectInt rect = plan.Rooms[i].Rect;
-            for (int side = 0; side < 4; side++)
-            {
-                bool vertical = side < 2;
-                int first = vertical ? rect.yMin : rect.xMin;
-                int end = vertical ? rect.yMax : rect.xMax;
-                int fixedCell = side == 0 ? rect.xMin - 1 : side == 1 ? rect.xMax : side == 2 ? rect.yMin - 1 : rect.yMax;
-                int run = -1;
-                for (int cell = first; cell <= end; cell++)
-                {
-                    Vector2Int outside = vertical ? new Vector2Int(fixedCell, cell) : new Vector2Int(cell, fixedCell);
-                    bool opening = cell < end && plan.IsFloor(outside);
-                    if (opening && run < 0) run = cell;
-                    if (opening || run < 0) continue;
-                    float midpoint = (run + cell - 1) * 0.5f;
-                    Vector3 position = vertical ? new Vector3(fixedCell, 0, midpoint) : new Vector3(midpoint, 0, fixedCell);
-                    GameObject gate = Instantiate(hellSettings.arenaBarrierPrefab, position,
-                        Quaternion.Euler(0, vertical ? 90 : 0, 0), parentRooms[i].transform);
-                    gate.name = "Boss Arena Barrier";
-                    gate.transform.localScale = new Vector3(cell - run, 1, 1);
-                    gate.SetActive(false);
-                    barriers.Add(gate);
-                    run = -1;
-                }
-            }
-            if (barriers.Count == 0) { Debug.LogError("Hell arena has no reachable entrance."); return false; }
-            PlaceHellCover(parentRooms[i], rect);
-            encounters[i] = parentRooms[i].gameObject.AddComponent<BossRoomEncounter>();
-            var roster = new GameObject[hellSettings.roomBosses.Length];
-            for (int j = 0; j < roster.Length; j++) roster[j] = hellSettings.roomBosses[(i + j) % roster.Length];
-            encounters[i].Setup(parentRooms[i], roster, hellSettings.RollEnemyCount(), barriers);
-        }
-        exitZone.RequireEncounters(encounters);
         return true;
     }
 
-    private void PlaceHellCover(Room room, RectInt rect)
+    // The room bosses starting at a different one per room, so neighbouring arenas differ.
+    private GameObject[] Roster(int room)
     {
-        if (hellSettings.coverCratePrefab == null || hellSettings.coverCratesPerRoom <= 0) return;
+        var roster = new GameObject[hellSettings.roomBosses.Length];
+        for (int j = 0; j < roster.Length; j++) roster[j] = hellSettings.roomBosses[(room + j) % roster.Length];
+        return roster;
+    }
+
+    // One inactive barrier across each run of floor just outside the room's sides: every way in.
+    private List<GameObject> BuildBarriers(Predungeon plan, int room)
+    {
+        var barriers = new List<GameObject>();
+        if (hellSettings == null || hellSettings.arenaBarrierPrefab == null)
+        {
+            Debug.LogError("Sealed rooms need the arena barrier prefab assigned in Hell Settings.");
+            return barriers;
+        }
+        RectInt rect = plan.Rooms[room].Rect;
+        for (int side = 0; side < 4; side++)
+        {
+            bool vertical = side < 2;
+            int first = vertical ? rect.yMin : rect.xMin;
+            int end = vertical ? rect.yMax : rect.xMax;
+            int fixedCell = side == 0 ? rect.xMin - 1 : side == 1 ? rect.xMax : side == 2 ? rect.yMin - 1 : rect.yMax;
+            int run = -1;
+            for (int cell = first; cell <= end; cell++)
+            {
+                Vector2Int outside = vertical ? new Vector2Int(fixedCell, cell) : new Vector2Int(cell, fixedCell);
+                bool opening = cell < end && plan.IsFloor(outside);
+                if (opening && run < 0) run = cell;
+                if (opening || run < 0) continue;
+                float midpoint = (run + cell - 1) * 0.5f;
+                Vector3 position = vertical ? new Vector3(fixedCell, 0, midpoint) : new Vector3(midpoint, 0, fixedCell);
+                GameObject gate = Instantiate(hellSettings.arenaBarrierPrefab, position,
+                    Quaternion.Euler(0, vertical ? 90 : 0, 0), parentRooms[room].transform);
+                gate.name = "Boss Arena Barrier";
+                gate.transform.localScale = new Vector3(cell - run, 1, 1);
+                gate.SetActive(false);
+                barriers.Add(gate);
+                run = -1;
+            }
+        }
+        return barriers;
+    }
+
+    private void PlaceHellCover(Room room, RectInt rect, int crates)
+    {
+        if (hellSettings.coverCratePrefab == null || crates <= 0) return;
         var candidates = new List<Vector3>();
         foreach (Transform tile in room.transform)
         {
@@ -69,7 +118,7 @@ public partial class Generator
             candidates.Add(p);
         }
         var placed = new List<Vector3>();
-        int count = Mathf.Clamp(hellSettings.coverCratesPerRoom, 0, 6);
+        int count = Mathf.Clamp(crates, 0, 6);
         for (int i = 0; i < count && candidates.Count > 0; i++)
         {
             // Offset pairs keep the centre and straight entrance-to-entrance lanes open.

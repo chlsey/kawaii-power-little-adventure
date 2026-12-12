@@ -16,6 +16,8 @@ public class RoomRoleParameters
     // Rooms walked through between any two treasure rooms.
     public int MinTreasureSeparation;
     public int PuzzleRoomCount;
+    // Share of sealed rooms (PreRoom.Sealed) that become arenas; the rest become puzzle rooms.
+    public float SealedArenaShare = 1f;
 }
 
 // Stage one's last pass, shared by every dungeon type: gives each PreRoom its role
@@ -43,6 +45,7 @@ public static class RoomRoleAssigner
 
         AssignTreasure(predungeon, parameters.TreasureRoomCount, parameters.MinTreasureSeparation);
         AssignPuzzles(predungeon, parameters.PuzzleRoomCount);
+        AssignSealed(predungeon, parameters.SealedArenaShare);
     }
 
     // The first key goes as far from spawn as possible while at least minDistanceFromExit
@@ -161,11 +164,23 @@ public static class RoomRoleAssigner
             UnityEngine.Debug.LogWarning($"Only {placed} rooms were available for {count} puzzle rooms.");
     }
 
-    // Rooms with no role yet. Spine rooms stay open set pieces and never get one.
+    // Each sealed room holds an arena or a puzzle. Draws once per sealed room, so levels without
+    // sealed rooms are unchanged.
+    private static void AssignSealed(Predungeon predungeon, float arenaShare)
+    {
+        foreach (PreRoom room in predungeon.Rooms)
+        {
+            if (room.Sealed && room.Role == RoomType.Normal)
+                room.Role = Random.Range(0f, 1f) < arenaShare ? RoomType.Arena : RoomType.Puzzle;
+        }
+    }
+
+    // Rooms with no role yet. Spine rooms stay open set pieces and never get one. Sealed rooms
+    // keep their own challenge, so nothing the level needs (a key) is ever locked inside one.
     private static IEnumerable<int> FreeRooms(Predungeon predungeon)
     {
         return Enumerable.Range(0, predungeon.Rooms.Count)
-            .Where(i => predungeon.Rooms[i].Role == RoomType.Normal && !predungeon.Rooms[i].IsSpine);
+            .Where(i => predungeon.Rooms[i].Role == RoomType.Normal && !predungeon.Rooms[i].IsSpine && !predungeon.Rooms[i].Sealed);
     }
 
     // The rooms that match, or all of them when none do.

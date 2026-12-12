@@ -428,6 +428,8 @@ public partial class Generator : MonoBehaviour
             TreasureRoomCount = treasureRoomCount,
             MinTreasureSeparation = minTreasureSeparation,
             PuzzleRoomCount = puzzleRoomCount,
+            // Sealed rooms (Catacombs only) hold barrier-locked arenas and puzzles instead.
+            SealedArenaShare = dungeonType == DungeonType.Catacombs ? catacombsParameters.SealedArenaShare : 1f,
         });
 
         BuildTiles(predungeon);
@@ -459,8 +461,9 @@ public partial class Generator : MonoBehaviour
 
         SpawnQaPlaceholders();
 
-        SpawnPuzzles();
+        SpawnPuzzles(predungeon);
         if (dungeonType == DungeonType.Hell && !SetupHellArenas(predungeon)) return false;
+        if (dungeonType == DungeonType.Catacombs && !SetupSealedArenas(predungeon)) return false;
 
         return true;
     }
@@ -616,13 +619,21 @@ public partial class Generator : MonoBehaviour
         }
     }
 
-    private void SpawnPuzzles()
+    private void SpawnPuzzles(Predungeon plan)
     {
         foreach (Room room in puzzleRooms)
         {
             RoomPuzzle puzzle = SpawnPuzzle(room);
             if (puzzle == null)
                 continue;
+
+            // A sealed Catacombs room has no doors; arena barriers close its doorways instead.
+            int index = System.Array.IndexOf(parentRooms, room);
+            if (index >= 0 && plan.Rooms[index].Sealed)
+            {
+                room.gameObject.AddComponent<PuzzleRoom>().Setup(puzzle, new List<DungeonDoor>(), BuildBarriers(plan, index), RoomBounds(room, -1f));
+                continue;
+            }
 
             // Doors sit in the doorway just outside the floor, and slide sideways
             // when open, so search a couple of tiles past the room's edge.
@@ -636,7 +647,7 @@ public partial class Generator : MonoBehaviour
                     roomDoors.Add(door);
             }
 
-            room.gameObject.AddComponent<PuzzleRoom>().Setup(puzzle, roomDoors, RoomBounds(room, -1f));
+            room.gameObject.AddComponent<PuzzleRoom>().Setup(puzzle, roomDoors, new List<GameObject>(), RoomBounds(room, -1f));
         }
     }
 
@@ -2159,7 +2170,7 @@ public partial class Generator : MonoBehaviour
             for (int i = 0; i < parentRooms.Length; i++)
             {
 
-                if (PlayerSpawnRoom != parentRooms[i] && bossSpawnRoom != parentRooms[i] && parentRooms[i].Type != RoomType.Puzzle)
+                if (PlayerSpawnRoom != parentRooms[i] && bossSpawnRoom != parentRooms[i] && parentRooms[i].Type != RoomType.Puzzle && parentRooms[i].Type != RoomType.Arena)
                 {
                     int area = 0;
 

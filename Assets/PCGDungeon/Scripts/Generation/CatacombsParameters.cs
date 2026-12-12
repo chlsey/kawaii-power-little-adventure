@@ -48,6 +48,20 @@ public class CatacombsParameters
     // the expected count scales linearly.
     [Min(0f)] public float EnemyCountScale = 1f;
 
+    // Optional sealed rooms: ordinary rooms with one or two doorways that close behind the player
+    // (the Hell arena barrier) until the room's challenge is beaten. Nothing else lies behind
+    // a sealed room, so every one can be skipped. 0 leaves today's levels unchanged.
+    [Min(0)] public int SealedRoomCount = 0;
+    // Smallest side a sealed room may have, so an arena has space to fight and dodge.
+    [Min(4)] public int SealedRoomMinSize = 6;
+    // Share of sealed rooms that hold a monster arena; the rest hold a puzzle.
+    [Range(0f, 1f)] public float SealedArenaShare = 1f;
+    // Monsters per arena, drawn from the Hell Settings' room boss roster.
+    [Range(1, 3)] public int ArenaEnemyMin = 1;
+    [Range(1, 3)] public int ArenaEnemyMax = 3;
+    // Breakable crates per arena, for cover against shots.
+    [Range(0, 6)] public int ArenaCoverCrates = 4;
+
     // The layout restarts until fill voids reaches this many floor tiles. Diablo asks
     // for 700 of its 38x38 interior; this is the same share of our 44x44 one.
     public int MinFloorTiles = 900;

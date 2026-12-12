@@ -63,13 +63,17 @@ public class CatacombsGenerator : IPredungeonGenerator
 
             // Diablo's clean-up: rock touching a hallway or room becomes its wall.
             predungeon.WallOffFloor();
+            // Before fill voids, so glued rooms cannot open new ways into a sealed-room candidate.
+            MarkSealedCandidates(predungeon);
             FillVoids(predungeon);
 
             if (predungeon.CountFloor() < parameters.MinFloorTiles || !IsConnected(predungeon))
                 continue;
 
             ChooseBossAndSpawn(predungeon);
-            if (predungeon.Rooms.Count(room => room.TreasureTemplate >= 0) >= treasureRoomsWanted)
+            int sealedRooms = ChooseSealedRooms(predungeon);
+            if (predungeon.Rooms.Count(room => room.TreasureTemplate >= 0) >= treasureRoomsWanted
+                && sealedRooms >= parameters.SealedRoomCount)
                 return predungeon;
 
             if (fallback == null)
@@ -390,9 +394,110 @@ public class CatacombsGenerator : IPredungeonGenerator
         predungeon.WallAround(rect);
     }
 
+    // Wall rings fill voids must leave alone: treasure-shaped rooms and sealed-room candidates.
     private static List<RectInt> TemplateRings(Predungeon predungeon)
     {
-        return predungeon.Rooms.Where(room => room.TreasureTemplate >= 0).Select(room => Inflate(room.Rect, 1)).ToList();
+        return predungeon.Rooms.Where(room => room.TreasureTemplate >= 0 || room.Sealed).Select(room => Inflate(room.Rect, 1)).ToList();
+    }
+
+    // Marks every ordinary room big enough to fight in with one or two doorways as a candidate.
+    // Hallways are all drawn by now, and fill voids keeps off the candidates' walls, so their
+    // doorways stay as counted. Draws nothing, and marks nothing when no sealed room is wanted.
+    private void MarkSealedCandidates(Predungeon predungeon)
+    {
+        if (parameters.SealedRoomCount <= 0)
+            return;
+
+        int min = parameters.SealedRoomMinSize;
+        foreach (PreRoom room in predungeon.Rooms)
+        {
+            int doorways = Doorways(predungeon, room.Rect);
+            room.Sealed = room.TreasureTemplate < 0 && room.Rect.width >= min && room.Rect.height >= min
+                && doorways >= 1 && doorways <= 2;
+        }
+    }
+
+    // Runs of floor just outside the room's sides; corners only touch floor diagonally.
+    public static int Doorways(Predungeon predungeon, RectInt rect)
+    {
+        int runs = 0;
+        for (int side = 0; side < 4; side++)
+        {
+            bool vertical = side < 2;
+            int first = vertical ? rect.yMin : rect.xMin;
+            int end = vertical ? rect.yMax : rect.xMax;
+            int fixedCell = side == 0 ? rect.xMin - 1 : side == 1 ? rect.xMax : side == 2 ? rect.yMin - 1 : rect.yMax;
+            bool inRun = false;
+            for (int cell = first; cell < end; cell++)
+            {
+                Vector2Int outside = vertical ? new Vector2Int(fixedCell, cell) : new Vector2Int(cell, fixedCell);
+                bool opening = predungeon.IsFloor(outside);
+                if (opening && !inRun)
+                    runs++;
+                inRun = opening;
+            }
+        }
+
+        return runs;
+    }
+
+    // Seals up to SealedRoomCount candidates, in random order, keeping only those that leave every
+    // other room reachable from the spawn with all sealed rooms blocked: a sealed room is a side
+    // challenge, never a gate. The spawn and exit rooms are never sealed. Returns the count sealed.
+    private int ChooseSealedRooms(Predungeon predungeon)
+    {
+        if (parameters.SealedRoomCount <= 0)
+            return 0;
+
+        List<PreRoom> rooms = predungeon.Rooms;
+        List<int> candidates = Enumerable.Range(0, rooms.Count)
+            .Where(i => rooms[i].Sealed && i != predungeon.SpawnRoom && i != predungeon.BossRoom).ToList();
+        foreach (PreRoom room in rooms)
+            room.Sealed = false;
+
+        Shuffle(candidates);
+        predungeon.LinkRooms();
+        HashSet<int> chosen = new HashSet<int>();
+        foreach (int candidate in candidates)
+        {
+            if (chosen.Count >= parameters.SealedRoomCount)
+                break;
+            chosen.Add(candidate);
+            if (!OthersReachable(predungeon, chosen))
+                chosen.Remove(candidate);
+        }
+
+        foreach (int room in chosen)
+            rooms[room].Sealed = true;
+        return chosen.Count;
+    }
+
+    // Every room outside blocked can be reached from the spawn without entering a blocked room.
+    private static bool OthersReachable(Predungeon predungeon, HashSet<int> blocked)
+    {
+        bool[] seen = new bool[predungeon.Rooms.Count];
+        Queue<int> open = new Queue<int>();
+        seen[predungeon.SpawnRoom] = true;
+        open.Enqueue(predungeon.SpawnRoom);
+        while (open.Count > 0)
+        {
+            int room = open.Dequeue();
+            foreach (int next in predungeon.RoomLinks[room])
+            {
+                if (seen[next] || blocked.Contains(next))
+                    continue;
+                seen[next] = true;
+                open.Enqueue(next);
+            }
+        }
+
+        for (int i = 0; i < seen.Length; i++)
+        {
+            if (!seen[i] && !blocked.Contains(i))
+                return false;
+        }
+
+        return true;
     }
 
     private static RectInt Inflate(RectInt rect, int by)
