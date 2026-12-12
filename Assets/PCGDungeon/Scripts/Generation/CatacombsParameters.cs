@@ -68,6 +68,11 @@ public class CatacombsParameters
     [Range(1, 3)] public int ArenaEnemyMax = 3;
     // Breakable crates per arena, for cover against shots.
     [Range(0, 6)] public int ArenaCoverCrates = 4;
+    // Training curriculum: arenas spawn the settings' basic enemy list (the original Enemy) instead of
+    // the Hell champions, given ArenaBasicEnemyHealth each (the champions average 7: Imp 5, Brute 10,
+    // Caster 6; the basic Enemy prefab has 3). Ignores the monster mix weights for arenas.
+    public bool ArenaBasicEnemies = false;
+    [Min(0.5f)] public float ArenaBasicEnemyHealth = 7f;
 
     // Monster mix: relative weights for the Hell monsters in GenerationSettings' Catacombs Monsters
     // list (Ash Imp, Cinder Brute, Ember Caster, in that order). Ordinary rooms draw each enemy by these

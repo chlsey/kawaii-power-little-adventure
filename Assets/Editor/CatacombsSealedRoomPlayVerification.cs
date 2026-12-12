@@ -126,6 +126,38 @@ public static class CatacombsSealedRoomPlayVerification
 
         Debug.Log($"SEALED PLAY PASS: {levels} levels, {arenas} arenas fought and reopened, {puzzles} puzzle rooms locked and solved, plain level has no barriers");
         VerifyMonsterMix(manager, settings);
+        VerifyBasicArenas(manager, settings);
+    }
+
+    // ArenaBasicEnemies: arenas spawn only the settings' basic Enemy, at ArenaBasicEnemyHealth, even with
+    // monster weights set, and still reopen once those are dead.
+    private static void VerifyBasicArenas(PcgDungeonManager manager, GenerationSettings settings)
+    {
+        int fights = 0, arenas = 0;
+        for (int seed = 60; seed < 66; seed++)
+        {
+            PcgGenerationParameters parameters = MixParameters(settings, seed, seed % 2, 1, 0, 1f);
+            parameters.Catacombs.ArenaBasicEnemies = true;
+            parameters.Catacombs.ArenaBasicEnemyHealth = 7f;
+            Check(Begin(manager, parameters), $"basic seed {seed}: generation failed");
+            foreach (BossRoomEncounter encounter in UnityEngine.Object.FindObjectsByType<BossRoomEncounter>(FindObjectsSortMode.None))
+            {
+                arenas++;
+                Teleport(activePlayer, encounter.transform.position);
+                Check(encounter.TryActivate(activePlayer), $"basic seed {seed}: arena did not start");
+                foreach (QaEnemy boss in encounter.Bosses)
+                {
+                    fights++;
+                    Check(boss.name == "Enemy", $"basic seed {seed}: arena spawned {boss.name}, expected Enemy");
+                    Check(Mathf.Approximately(boss.Health, 7f), $"basic seed {seed}: arena Enemy has {boss.Health} health, expected 7");
+                    boss.TakeDamage(1000f);
+                }
+                typeof(BossRoomEncounter).GetMethod("FixedUpdate", Private).Invoke(encounter, null);
+                Check(encounter.IsCleared && encounter.Barriers.All(b => !b.activeSelf), $"basic seed {seed}: arena did not reopen");
+            }
+        }
+        Check(arenas > 0 && fights > 0, $"basic arenas: no arenas ({arenas}) or enemies ({fights}) to check");
+        Debug.Log($"BASIC ARENA PASS: {arenas} arenas, {fights} basic enemies at 7 health, all reopened");
     }
 
     // Weights pick the monsters in ordinary rooms and arenas; EnemyWindupScale scales every windup.

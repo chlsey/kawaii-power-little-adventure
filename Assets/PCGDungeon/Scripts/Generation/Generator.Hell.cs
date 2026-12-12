@@ -29,6 +29,9 @@ public partial class Generator
             any |= plan.Rooms[i].Role == RoomType.Arena;
         if (!any) return true;
         if (!ArenaPrefabsReady("Catacombs arenas")) return false;
+        GameObject[] basic = catacombsParameters.ArenaBasicEnemies ? BasicArenaRoster() : null;
+        if (catacombsParameters.ArenaBasicEnemies && basic.Length == 0) return false;
+        float health = basic != null ? catacombsParameters.ArenaBasicEnemyHealth : 0f;
 
         int min = Mathf.Clamp(catacombsParameters.ArenaEnemyMin, 1, 3);
         int max = Mathf.Clamp(catacombsParameters.ArenaEnemyMax, min, 3);
@@ -40,9 +43,22 @@ public partial class Generator
             PlaceHellCover(parentRooms[i], plan.Rooms[i].Rect, catacombsParameters.ArenaCoverCrates);
             int count = Random.Range(min, max + 1);
             parentRooms[i].gameObject.AddComponent<BossRoomEncounter>()
-                .Setup(parentRooms[i], ArenaRoster(i, count), count, barriers, catacombsParameters.EnemyWindupScale);
+                .Setup(parentRooms[i], basic ?? ArenaRoster(i, count), count, barriers, catacombsParameters.EnemyWindupScale, health);
         }
         return true;
+    }
+
+    // The settings' enemy list (the original Enemy), for arenas in the basic-enemy training curriculum.
+    private GameObject[] BasicArenaRoster()
+    {
+        var roster = new List<GameObject>();
+        if (Enemies != null)
+            foreach (ObjectList entry in Enemies)
+                if (entry != null && entry.gameObject != null && entry.gameObject.GetComponent<QaEnemy>() != null)
+                    roster.Add(entry.gameObject);
+        if (roster.Count == 0)
+            Debug.LogError("Catacombs Arena Basic Enemies needs an enemy with a QaEnemy component in the settings' Enemies list.");
+        return roster.ToArray();
     }
 
     private bool ArenaPrefabsReady(string user)
