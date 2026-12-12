@@ -20,6 +20,10 @@ public static class CatacombsPolicyMapping
     public const int EnemyCount = 9;
     public const int ActionSize = 10;
 
+    // The actions the deployed model outputs, in its output order. The others stay at 0, which keeps
+    // the settings asset's value. Must match `trained_actions` in Training/pcg-catacombs.yaml.
+    public static readonly int[] TrainedActions = { GridWidth, GridHeight, MaxRoomSize, ExitKeyCount, EnemyCount };
+
     // Relative residuals: value = base * (1 + scale * a).
     private const float GridScale = 0.3f;
     private const float RoomSizeScale = 0.4f;
@@ -53,6 +57,18 @@ public static class CatacombsPolicyMapping
             AreaHeight = p.GridHeight,
             Catacombs = p,
         };
+    }
+
+    // Places the model's outputs at their action indices, as training did; untrained actions are 0.
+    public static float[] ExpandTrained(float[] outputs)
+    {
+        if (outputs == null || outputs.Length != TrainedActions.Length)
+            throw new ArgumentException("The Catacombs model outputs " + TrainedActions.Length + " values");
+
+        var action = new float[ActionSize];
+        for (int i = 0; i < TrainedActions.Length; i++)
+            action[TrainedActions[i]] = outputs[i];
+        return action;
     }
 
     public static CatacombsParameters Decode(float[] action, CatacombsParameters baseline)
