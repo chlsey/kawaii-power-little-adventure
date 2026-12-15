@@ -4,13 +4,21 @@ using UnityEngine;
 
 // Stage one of the cathedral, after Diablo's: a spine of large rooms joined by a
 // wide corridor, then smaller rooms recursively budded off them until the level
-// is big enough. Creates no GameObjects.
+// is big enough. A budded room may instead become an arena or a puzzle set room,
+// sealed behind the player until its challenge is beaten. Creates no GameObjects.
 public class CathedralGenerator : IPredungeonGenerator
 {
+    private enum SealedKind { None, Arena, Puzzle }
+
+    // Chance that a budded room which has space becomes a sealed room, while more are wanted.
+    // Below 1 so they spread through the level instead of filling the first branch.
+    private const float SealedChance = 0.35f;
+
     private readonly CathedralParameters parameters;
     // Treasure room template sizes, x along the doorway wall. Empty carves none.
     private readonly IReadOnlyList<Vector2Int> treasureRoomSizes;
     private readonly int treasureRoomsWanted;
+    private int arenasBudded, puzzlesBudded;
 
     public CathedralGenerator(CathedralParameters parameters, IReadOnlyList<Vector2Int> treasureRoomSizes = null, int treasureRoomsWanted = 0)
     {
@@ -19,18 +27,23 @@ public class CathedralGenerator : IPredungeonGenerator
         this.treasureRoomsWanted = treasureRoomsWanted;
     }
 
+    private bool WantsSealed => parameters.ArenaRoomCount > 0 || parameters.PuzzleRoomCount > 0;
+
     // Null when the spine does not fit the grid or no attempt reached MinWalkableTiles.
-    // Layouts with fewer treasure-shaped rooms than wanted are retried, falling back to
-    // the first otherwise good one, so too many treasure rooms never fails the dungeon.
+    // Layouts with fewer treasure-shaped rooms, arenas or puzzle rooms than wanted are
+    // retried, falling back to the first otherwise good one (the one with the most sealed
+    // rooms when any are wanted), so asking for too many never fails the dungeon.
     public Predungeon Generate()
     {
         if (parameters.BudSizes == null || parameters.BudSizes.Length == 0)
             return null;
 
         Predungeon fallback = null;
+        int fallbackSealed = 0;
         for (int attempt = 0; attempt < parameters.MaxAttempts; attempt++)
         {
             Predungeon predungeon = new Predungeon(parameters.GridWidth, parameters.GridHeight);
+            arenasBudded = puzzlesBudded = 0;
 
             bool spineAlongX = parameters.SpineAxis == SpineAxis.X
                 || (parameters.SpineAxis == SpineAxis.Random && Random.Range(0, 2) == 0);
@@ -47,14 +60,22 @@ public class CathedralGenerator : IPredungeonGenerator
             if (predungeon.CountFloor() < parameters.MinWalkableTiles)
                 continue;
 
+            int puzzles = PlaceLevers(predungeon);
             ChooseBossAndSpawn(predungeon);
-            if (predungeon.Rooms.Count(room => room.TreasureTemplate >= 0) >= treasureRoomsWanted)
+            int arenas = KeepSkippableArenas(predungeon);
+            if (predungeon.Rooms.Count(room => room.TreasureTemplate >= 0) >= treasureRoomsWanted
+                && arenas >= parameters.ArenaRoomCount && puzzles >= parameters.PuzzleRoomCount)
                 return predungeon;
 
-            if (fallback == null)
+            if (fallback == null || arenas + puzzles > fallbackSealed)
+            {
                 fallback = predungeon;
+                fallbackSealed = arenas + puzzles;
+            }
         }
 
+        if (fallback != null && WantsSealed && fallbackSealed < parameters.ArenaRoomCount + parameters.PuzzleRoomCount)
+            Debug.LogWarning($"Cathedral: only {fallbackSealed} of {parameters.ArenaRoomCount} arenas and {parameters.PuzzleRoomCount} puzzle rooms fit in {parameters.MaxAttempts} attempts.");
         return fallback;
     }
 
@@ -157,7 +178,9 @@ public class CathedralGenerator : IPredungeonGenerator
     // middle of each end of the room along the current axis, when the space is free,
     // then buds from each room it added along the other axis. Each new room is
     // separated from its parent by one solid tile, with a doorway cut through it.
-    // A new room may instead take a treasure template's shape, turned to face its parent.
+    // A new room may instead take a treasure template's shape, turned to face its parent,
+    // or become a square arena or puzzle set room. Sealed rooms bud on like any other, so
+    // the rooms beyond one form a branch the player reaches through it.
     private void Bud(Predungeon predungeon, int roomIndex, bool alongX)
     {
         RectInt room = predungeon.Rooms[roomIndex].Rect;
@@ -171,12 +194,18 @@ public class CathedralGenerator : IPredungeonGenerator
         for (int side = -1; side <= 1; side += 2)
         {
             int template = RollTreasureTemplate();
-            RectInt rect = BudRect(room, alongX, side, template >= 0 ? TemplateFootprint(template, alongX) : size);
+            SealedKind kind = template < 0 ? RollSealed() : SealedKind.None;
+            Vector2Int budSize = template >= 0 ? TemplateFootprint(template, alongX)
+                : kind == SealedKind.Arena ? Vector2Int.one * parameters.ArenaRoomSize
+                : kind == SealedKind.Puzzle ? Vector2Int.one * PuzzleSize
+                : size;
+            RectInt rect = BudRect(room, alongX, side, budSize);
 
-            // A template too big for the space still leaves room for an ordinary bud.
-            if (template >= 0 && !Fits(predungeon, rect))
+            // A template or sealed room too big for the space still leaves room for an ordinary bud.
+            if ((template >= 0 || kind != SealedKind.None) && !Fits(predungeon, rect))
             {
                 template = -1;
+                kind = SealedKind.None;
                 rect = BudRect(room, alongX, side, size);
             }
 
@@ -188,13 +217,121 @@ public class CathedralGenerator : IPredungeonGenerator
             predungeon.Rooms.Add(new PreRoom(rect)
             {
                 TreasureTemplate = template,
-                EntrySide = alongX ? new Vector2Int(-side, 0) : new Vector2Int(0, -side)
+                EntrySide = alongX ? new Vector2Int(-side, 0) : new Vector2Int(0, -side),
+                Sealed = kind != SealedKind.None,
+                SetPuzzle = kind == SealedKind.Puzzle,
             });
+            if (kind == SealedKind.Arena) arenasBudded++;
+            if (kind == SealedKind.Puzzle) puzzlesBudded++;
             CarveDoorway(predungeon, roomIndex, room, rect, alongX, side);
         }
 
         foreach (int index in added)
             Bud(predungeon, index, !alongX);
+    }
+
+    private int PuzzleSize => Mathf.Max(5, parameters.PuzzleRoomSize);
+
+    // Whether the next budded room should be sealed, and as what. Draws nothing once no more
+    // are wanted, so levels without arenas or puzzle rooms keep their seeds.
+    private SealedKind RollSealed()
+    {
+        bool arena = arenasBudded < parameters.ArenaRoomCount;
+        bool puzzle = puzzlesBudded < parameters.PuzzleRoomCount;
+        if (!arena && !puzzle)
+            return SealedKind.None;
+        if (Random.Range(0f, 1f) >= SealedChance)
+            return SealedKind.None;
+        if (arena && puzzle)
+            return Random.Range(0, 2) == 0 ? SealedKind.Arena : SealedKind.Puzzle;
+        return arena ? SealedKind.Arena : SealedKind.Puzzle;
+    }
+
+    // Once every room is budded, puts each puzzle room's lever one tile in from its walls and off every
+    // row or column a doorway opens onto, so it never stands in the way through. A room with no such
+    // tile becomes an ordinary room. Returns the puzzle rooms kept.
+    private static int PlaceLevers(Predungeon predungeon)
+    {
+        int kept = 0;
+        foreach (PreRoom room in predungeon.Rooms)
+        {
+            if (!room.SetPuzzle)
+                continue;
+
+            RectInt rect = room.Rect;
+            HashSet<int> doorColumns = new HashSet<int>(), doorRows = new HashSet<int>();
+            for (int x = rect.xMin; x < rect.xMax; x++)
+            {
+                if (predungeon.IsFloor(new Vector2Int(x, rect.yMin - 1)) || predungeon.IsFloor(new Vector2Int(x, rect.yMax)))
+                    doorColumns.Add(x);
+            }
+            for (int y = rect.yMin; y < rect.yMax; y++)
+            {
+                if (predungeon.IsFloor(new Vector2Int(rect.xMin - 1, y)) || predungeon.IsFloor(new Vector2Int(rect.xMax, y)))
+                    doorRows.Add(y);
+            }
+
+            List<Vector2Int> cells = new List<Vector2Int>();
+            for (int x = rect.xMin + 1; x < rect.xMax - 1; x++)
+            {
+                for (int y = rect.yMin + 1; y < rect.yMax - 1; y++)
+                {
+                    bool innerRing = x == rect.xMin + 1 || x == rect.xMax - 2 || y == rect.yMin + 1 || y == rect.yMax - 2;
+                    if (innerRing && !doorColumns.Contains(x) && !doorRows.Contains(y))
+                        cells.Add(new Vector2Int(x, y));
+                }
+            }
+
+            if (cells.Count == 0)
+            {
+                room.SetPuzzle = false;
+                room.Sealed = false;
+                continue;
+            }
+
+            room.LeverCell = cells[Random.Range(0, cells.Count)];
+            kept++;
+        }
+
+        return kept;
+    }
+
+    // Keeps the arenas the level can be finished without, in budding order; the others become
+    // ordinary rooms. Returns the arenas kept.
+    private int KeepSkippableArenas(Predungeon predungeon)
+    {
+        List<PreRoom> rooms = predungeon.Rooms;
+        List<int> arenas = Enumerable.Range(0, rooms.Count).Where(i => rooms[i].Sealed && !rooms[i].SetPuzzle).ToList();
+        if (arenas.Count == 0)
+            return 0;
+
+        predungeon.LinkRooms();
+        HashSet<int> kept = new HashSet<int>();
+        foreach (int arena in arenas)
+        {
+            kept.Add(arena);
+            if (Skippable(predungeon, kept))
+                continue;
+            kept.Remove(arena);
+            rooms[arena].Sealed = false;
+        }
+
+        return kept.Count;
+    }
+
+    // The exit is reachable from the spawn without entering an arena, and so are enough rooms to hold
+    // every exit key: RoomRoleAssigner never puts a key in a spine, sealed or treasure-shaped room,
+    // nor in or behind an arena or the exit. Puzzle rooms count as open, since their lever opens them.
+    private bool Skippable(Predungeon predungeon, HashSet<int> arenas)
+    {
+        if (predungeon.RoomHops(predungeon.SpawnRoom, arenas)[predungeon.BossRoom] < 0)
+            return false;
+
+        int[] hops = predungeon.RoomHops(predungeon.SpawnRoom, new HashSet<int>(arenas) { predungeon.BossRoom });
+        List<PreRoom> rooms = predungeon.Rooms;
+        int keyRooms = Enumerable.Range(0, rooms.Count).Count(i => hops[i] > 0
+            && !rooms[i].IsSpine && !rooms[i].Sealed && rooms[i].TreasureTemplate < 0);
+        return keyRooms >= parameters.ExitKeyCount;
     }
 
     // Cuts the wall tile between parent and child, across the middle of where they overlap.
@@ -265,18 +402,37 @@ public class CathedralGenerator : IPredungeonGenerator
     }
 
     // The boss gets the largest room that is not a spine room, since those stay open
-    // set pieces; the player starts in the room farthest from it.
+    // set pieces; the player starts in the room farthest from it. Neither is ever a
+    // sealed room.
     private static void ChooseBossAndSpawn(Predungeon predungeon)
     {
         List<PreRoom> rooms = predungeon.Rooms;
-        List<int> pool = Enumerable.Range(0, rooms.Count).Where(i => !rooms[i].IsSpine).ToList();
+        List<int> pool = Enumerable.Range(0, rooms.Count).Where(i => !rooms[i].IsSpine && !rooms[i].Sealed).ToList();
         if (pool.Count == 0)
-            pool = Enumerable.Range(0, rooms.Count).ToList();
+            pool = Enumerable.Range(0, rooms.Count).Where(i => !rooms[i].Sealed).ToList();
 
         int largest = pool.Max(i => rooms[i].Rect.width * rooms[i].Rect.height);
         List<int> candidates = pool.Where(i => rooms[i].Rect.width * rooms[i].Rect.height == largest).ToList();
 
         predungeon.BossRoom = candidates[Random.Range(0, candidates.Count)];
-        predungeon.SpawnRoom = predungeon.FarthestRoomFrom(predungeon.BossRoom);
+        predungeon.SpawnRoom = FarthestOpenRoom(predungeon, predungeon.BossRoom);
+    }
+
+    // Predungeon.FarthestRoomFrom, skipping sealed rooms: the same room when there are none.
+    private static int FarthestOpenRoom(Predungeon predungeon, int room)
+    {
+        int farthest = -1;
+        float farthestDistance = 0f;
+        for (int other = 0; other < predungeon.Rooms.Count; other++)
+        {
+            float distance = (predungeon.Rooms[room].Rect.center - predungeon.Rooms[other].Rect.center).sqrMagnitude;
+            if (other != room && !predungeon.Rooms[other].Sealed && distance > farthestDistance)
+            {
+                farthestDistance = distance;
+                farthest = other;
+            }
+        }
+
+        return farthest;
     }
 }

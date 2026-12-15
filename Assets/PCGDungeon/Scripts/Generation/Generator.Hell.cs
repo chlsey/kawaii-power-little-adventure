@@ -19,7 +19,50 @@ public partial class Generator
         return true;
     }
 
-    // Catacombs arenas: optional sealed rooms (CatacombsParameters.ArenaRoomCount) that lock behind the
+    // The challenge controls the Catacombs and the Cathedral share: CatacombsParameters and
+    // CathedralParameters give them the same names and meaning. Inactive for the other levels.
+    private struct LevelChallenge
+    {
+        public bool Active;
+        public float EnemyCountScale;
+        public int ArenaEnemyMin, ArenaEnemyMax, ArenaCoverCrates;
+        public bool ArenaBasicEnemies;
+        public float ArenaBasicEnemyHealth;
+        public float ImpWeight, BruteWeight, CasterWeight, EnemyWindupScale;
+        public bool UsesMonsterMix => ImpWeight + BruteWeight + CasterWeight > 0f;
+    }
+
+    private LevelChallenge Challenge
+    {
+        get
+        {
+            if (dungeonType == DungeonType.Catacombs)
+            {
+                CatacombsParameters c = catacombsParameters;
+                return new LevelChallenge
+                {
+                    Active = true, EnemyCountScale = c.EnemyCountScale,
+                    ArenaEnemyMin = c.ArenaEnemyMin, ArenaEnemyMax = c.ArenaEnemyMax, ArenaCoverCrates = c.ArenaCoverCrates,
+                    ArenaBasicEnemies = c.ArenaBasicEnemies, ArenaBasicEnemyHealth = c.ArenaBasicEnemyHealth,
+                    ImpWeight = c.ImpWeight, BruteWeight = c.BruteWeight, CasterWeight = c.CasterWeight, EnemyWindupScale = c.EnemyWindupScale,
+                };
+            }
+            if (dungeonType == DungeonType.Cathedral)
+            {
+                CathedralParameters c = cathedralParameters;
+                return new LevelChallenge
+                {
+                    Active = true, EnemyCountScale = c.EnemyCountScale,
+                    ArenaEnemyMin = c.ArenaEnemyMin, ArenaEnemyMax = c.ArenaEnemyMax, ArenaCoverCrates = c.ArenaCoverCrates,
+                    ArenaBasicEnemies = c.ArenaBasicEnemies, ArenaBasicEnemyHealth = c.ArenaBasicEnemyHealth,
+                    ImpWeight = c.ImpWeight, BruteWeight = c.BruteWeight, CasterWeight = c.CasterWeight, EnemyWindupScale = c.EnemyWindupScale,
+                };
+            }
+            return new LevelChallenge { EnemyCountScale = 1f, EnemyWindupScale = 1f };
+        }
+    }
+
+    // Catacombs and Cathedral arenas: optional sealed rooms (ArenaRoomCount) that lock behind the
     // player and reopen once their monsters die. Unlike Hell, the exit does not wait for them.
     // The barrier, monster roster and crates come from the Hell Settings the GenerationSettings reference.
     private bool SetupSealedArenas(Predungeon plan)
@@ -28,22 +71,23 @@ public partial class Generator
         for (int i = 0; i < parentRooms.Length; i++)
             any |= plan.Rooms[i].Role == RoomType.Arena;
         if (!any) return true;
-        if (!ArenaPrefabsReady("Catacombs arenas")) return false;
-        GameObject[] basic = catacombsParameters.ArenaBasicEnemies ? BasicArenaRoster() : null;
-        if (catacombsParameters.ArenaBasicEnemies && basic.Length == 0) return false;
-        float health = basic != null ? catacombsParameters.ArenaBasicEnemyHealth : 0f;
+        if (!ArenaPrefabsReady($"{dungeonType} arenas")) return false;
+        LevelChallenge challenge = Challenge;
+        GameObject[] basic = challenge.ArenaBasicEnemies ? BasicArenaRoster() : null;
+        if (challenge.ArenaBasicEnemies && basic.Length == 0) return false;
+        float health = basic != null ? challenge.ArenaBasicEnemyHealth : 0f;
 
-        int min = Mathf.Clamp(catacombsParameters.ArenaEnemyMin, 1, 3);
-        int max = Mathf.Clamp(catacombsParameters.ArenaEnemyMax, min, 3);
+        int min = Mathf.Clamp(challenge.ArenaEnemyMin, 1, 3);
+        int max = Mathf.Clamp(challenge.ArenaEnemyMax, min, 3);
         for (int i = 0; i < parentRooms.Length; i++)
         {
             if (plan.Rooms[i].Role != RoomType.Arena) continue;
             List<GameObject> barriers = BuildBarriers(plan, i);
             if (barriers.Count == 0) { Debug.LogError($"{parentRooms[i].name} is an arena with no doorway."); return false; }
-            PlaceHellCover(parentRooms[i], plan.Rooms[i].Rect, catacombsParameters.ArenaCoverCrates);
+            PlaceHellCover(parentRooms[i], plan.Rooms[i].Rect, challenge.ArenaCoverCrates);
             int count = Random.Range(min, max + 1);
             parentRooms[i].gameObject.AddComponent<BossRoomEncounter>()
-                .Setup(parentRooms[i], basic ?? ArenaRoster(i, count), count, barriers, catacombsParameters.EnemyWindupScale, health);
+                .Setup(parentRooms[i], basic ?? ArenaRoster(i, count), count, barriers, challenge.EnemyWindupScale, health);
         }
         return true;
     }
@@ -57,7 +101,7 @@ public partial class Generator
                 if (entry != null && entry.gameObject != null && entry.gameObject.GetComponent<QaEnemy>() != null)
                     roster.Add(entry.gameObject);
         if (roster.Count == 0)
-            Debug.LogError("Catacombs Arena Basic Enemies needs an enemy with a QaEnemy component in the settings' Enemies list.");
+            Debug.LogError("Arena Basic Enemies needs an enemy with a QaEnemy component in the settings' Enemies list.");
         return roster.ToArray();
     }
 
@@ -77,14 +121,14 @@ public partial class Generator
         return true;
     }
 
-    // A Catacombs arena's champions: one per monster, drawn by the monster mix weights from the room
-    // bosses (Imp, Brute, Caster champions, in that order), or the fixed rotation when no mix is set.
+    // An arena's champions: one per monster, drawn by the monster mix weights from the room bosses
+    // (Imp, Brute, Caster champions, in that order), or the fixed rotation when no mix is set.
     private GameObject[] ArenaRoster(int room, int count)
     {
-        if (!catacombsParameters.UsesMonsterMix || hellSettings.roomBosses.Length < 3)
+        if (!Challenge.UsesMonsterMix || hellSettings.roomBosses.Length < 3)
             return Roster(room);
         var roster = new GameObject[count];
-        for (int j = 0; j < count; j++) roster[j] = hellSettings.roomBosses[PickCatacombsMonster()];
+        for (int j = 0; j < count; j++) roster[j] = hellSettings.roomBosses[PickMonster()];
         return roster;
     }
 

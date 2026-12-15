@@ -28,6 +28,7 @@ MonoBehaviour:
     TreasureRoomChance: 0.2
     MinWalkableTiles: 500
     MaxAttempts: 100
+    PuzzleRoomCount: 2
   columnPrefab: {fileID: 593935053673995586, guid: 35902513aa1e044f9b2833b2d47a5253, type: 3}
   archPrefab: {fileID: 919132149155446097, guid: d5957f42b3f71400a829ca375c6da03a, type: 3}
   archMaxHeight: 2.5

@@ -421,15 +421,21 @@ public partial class Generator : MonoBehaviour
             Debug.Log($"{dungeonType} has no doors, so the {puzzleRoomCount} requested puzzle rooms are skipped.");
             puzzleRoomCount = 0;
         }
+        // The cathedral buds its own puzzle set rooms (CathedralParameters.PuzzleRoomCount) instead.
+        if (dungeonType == DungeonType.Cathedral)
+            puzzleRoomCount = 0;
 
+        int keyCount = dungeonType == DungeonType.Catacombs ? catacombsParameters.ExitKeyCount
+            : dungeonType == DungeonType.Cathedral ? cathedralParameters.ExitKeyCount
+            : 1;
         RoomRoleAssigner.Assign(predungeon, new RoomRoleParameters
         {
             PlaceExitKey = exitRequiresKey,
-            KeyCount = dungeonType == DungeonType.Catacombs ? catacombsParameters.ExitKeyCount : 1,
+            KeyCount = keyCount,
             MinKeyDistanceFromExit = minKeyDistanceFromExit,
             TreasureRoomCount = treasureRoomCount,
             MinTreasureSeparation = minTreasureSeparation,
-            // Catacombs get barrier-locked puzzle set rooms and arenas from CatacombsParameters instead.
+            // Catacombs and Cathedral get barrier-locked puzzle set rooms and arenas from their parameters instead.
             PuzzleRoomCount = puzzleRoomCount,
         });
 
@@ -456,10 +462,9 @@ public partial class Generator : MonoBehaviour
         SpawnEntities();
 
         if (dungeonType == DungeonType.Catacombs)
-        {
             SharpenEnemySenses(catacombsParameters.EnemySightRange, catacombsParameters.EnemyChasePastRoom);
-            ScaleEnemyWindups(catacombsParameters.EnemyWindupScale);
-        }
+        if (Challenge.Active)
+            ScaleEnemyWindups(Challenge.EnemyWindupScale);
 
         LockExitAndPlaceKey(predungeon);
 
@@ -467,7 +472,7 @@ public partial class Generator : MonoBehaviour
 
         SpawnPuzzles(predungeon);
         if (dungeonType == DungeonType.Hell && !SetupHellArenas(predungeon)) return false;
-        if (dungeonType == DungeonType.Catacombs && !SetupSealedArenas(predungeon)) return false;
+        if (Challenge.Active && !SetupSealedArenas(predungeon)) return false;
 
         return true;
     }
@@ -488,22 +493,23 @@ public partial class Generator : MonoBehaviour
             enemy.ScaleWindup(scale);
     }
 
-    // Catacombs only: weights set and the three monster prefabs assigned.
-    private bool UsesCatacombsMonsterMix()
+    // Catacombs and Cathedral only: weights set and the three monster prefabs assigned.
+    private bool UsesMonsterMix()
     {
-        if (dungeonType != DungeonType.Catacombs || !catacombsParameters.UsesMonsterMix)
+        if (!Challenge.UsesMonsterMix)
             return false;
         List<ObjectList> monsters = generationSettings.generation.catacombsMonsters;
         if (monsters != null && monsters.Count >= 3 && monsters.Take(3).All(m => m != null && m.gameObject != null))
             return true;
-        Debug.LogError("The Catacombs monster weights are set, but Catacombs Monsters needs Ash Imp, Cinder Brute and Ember Caster assigned; using the enemy list.");
+        Debug.LogError($"The {dungeonType} monster weights are set, but Catacombs Monsters needs Ash Imp, Cinder Brute and Ember Caster assigned; using the enemy list.");
         return false;
     }
 
-    // 0 Imp, 1 Brute, 2 Caster, drawn by the Catacombs weights. One draw.
-    private int PickCatacombsMonster()
+    // 0 Imp, 1 Brute, 2 Caster, drawn by the level's monster weights. One draw.
+    private int PickMonster()
     {
-        float[] weights = { catacombsParameters.ImpWeight, catacombsParameters.BruteWeight, catacombsParameters.CasterWeight };
+        LevelChallenge challenge = Challenge;
+        float[] weights = { challenge.ImpWeight, challenge.BruteWeight, challenge.CasterWeight };
         float roll = Random.Range(0f, weights.Sum());
         for (int i = 0; i < weights.Length; i++)
         {
@@ -1801,8 +1807,8 @@ public partial class Generator : MonoBehaviour
     // Shuts the exit room behind locked doors and puts the key in the key room. Doors
     // the door pass already placed on an entrance are reused; entrances without one
     // get a door of their own, so the lock never depends on that pass spotting a doorway.
-    // Levels without doors (the catacombs) instead gate the exit itself until the player
-    // holds one key per key room.
+    // Levels without doors (the catacombs), and a cathedral with Exit Key Gate on, instead
+    // gate the exit itself until the player holds one key per key room.
     private void LockExitAndPlaceKey(Predungeon predungeon)
     {
         List<int> keyIndices = Enumerable.Range(0, predungeon.Rooms.Count).Where(i => predungeon.Rooms[i].Role == RoomType.Key).ToList();
@@ -1810,7 +1816,7 @@ public partial class Generator : MonoBehaviour
         if (!exitRequiresKey || keyIndices.Count == 0)
             return;
 
-        if (dungeonType == DungeonType.Catacombs)
+        if (dungeonType == DungeonType.Catacombs || (dungeonType == DungeonType.Cathedral && cathedralParameters.ExitKeyGate))
         {
             if (exitZone == null)
                 return;
@@ -1831,7 +1837,11 @@ public partial class Generator : MonoBehaviour
                     entranceDoors.Add(CreateExitDoor(cell, exitRect));
 
                 foreach (DungeonDoor door in entranceDoors)
-                    exitLocks.Add(door.gameObject.AddComponent<ExitLock>());
+                {
+                    ExitLock exitLock = door.gameObject.AddComponent<ExitLock>();
+                    exitLock.RequiredKeys = keyIndices.Count;
+                    exitLocks.Add(exitLock);
+                }
             }
         }
 
@@ -2243,8 +2253,8 @@ public partial class Generator : MonoBehaviour
 
                     int enem = Random.Range(minEnemiesPerRoom, maxEnemiesPerRoom);
                     // Only a non-default scale draws again, so today's levels stay identical.
-                    if (dungeonType == DungeonType.Catacombs && catacombsParameters.EnemyCountScale != 1f)
-                        enem = ScaleCount(enem, catacombsParameters.EnemyCountScale);
+                    if (Challenge.Active && Challenge.EnemyCountScale != 1f)
+                        enem = ScaleCount(enem, Challenge.EnemyCountScale);
 
                     for (int a = 0; a < enem; a++)
                     {
@@ -2261,9 +2271,9 @@ public partial class Generator : MonoBehaviour
                             {
                                 Vector3 pos = tempChild.transform.position;
 
-                                // The Catacombs monster mix replaces the settings' list only when its weights are set.
-                                bool mixed = UsesCatacombsMonsterMix();
-                                ObjectList pick = mixed ? generationSettings.generation.catacombsMonsters[PickCatacombsMonster()] : Enemies[NextEnemyVariety(varietyDeck)];
+                                // The monster mix replaces the settings' list only when its weights are set.
+                                bool mixed = UsesMonsterMix();
+                                ObjectList pick = mixed ? generationSettings.generation.catacombsMonsters[PickMonster()] : Enemies[NextEnemyVariety(varietyDeck)];
                                 int randomRotation = Random.Range(-360, 361);
                                 GameObject tempEnemy = Instantiate(pick.gameObject, new Vector3(pos.x, pos.y + pick.gameObject.transform.position.y, pos.z), Quaternion.Euler(0, randomRotation, 0), parentRooms[i].transform);
                                 tempEnemy.name = pick.name;

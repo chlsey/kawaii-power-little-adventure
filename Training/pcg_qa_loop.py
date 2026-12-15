@@ -1,14 +1,16 @@
-"""Train a player-conditioned Catacombs PCG policy against the frozen QA agent.
+"""Train a player-conditioned Catacombs or Cathedral PCG policy against the frozen QA agent.
 
 A population of persistent simulated players (player_state.py) each has a hidden skill
 profile and a history. Each PPO update, every player's state picks one level setting (an
 action), which that player plays on a few seeds in a single QA framework suite run. The
 player's reward is the mean score of those levels; the levels then join the player's
 history, so the next state, and the next level, follow how the player has been playing.
-The Catacombs trial decodes actions with the game's CatacombsPolicyMapping, so this script
-never duplicates the decoder; evidence reports the parameters actually used.
+The trial decodes actions with the game's CatacombsPolicyMapping or CathedralPolicyMapping
+(the config's `level`), so this script never duplicates the decoder; evidence reports the
+parameters actually used.
 
     python pcg_qa_loop.py pcg-catacombs.yaml [--updates N] [--resume CHECKPOINT]
+    python pcg_qa_loop.py pcg-cathedral-phase1.yaml
 
 A failed suite run or a missing episode aborts training: infrastructure failures say
 nothing about a level, so they are never scored.
@@ -37,13 +39,44 @@ from stable_baselines3.common.vec_env import VecEnv
 import player_state
 
 HERE = Path(__file__).resolve().parent
-POLICY_MAPPING = HERE.parent / "Assets/PCGDungeon/Scripts/Policy/CatacombsPolicyMapping.cs"
-# Must equal CatacombsPolicyMapping.ActionSize; test_pcg_qa_loop checks the C# source.
-ACTION_SIZE = 12
-# CatacombsPolicyMapping order, for logs and trained_actions.
-ACTION_NAMES = ("grid_width", "grid_height", "max_room_size", "max_hallway_width", "room_spacing",
-                "treasure_room_chance", "enemy_sight_range", "enemy_chase_past_room", "exit_key_count",
-                "enemy_count", "arena_room_count", "arena_enemies")
+POLICY_DIR = HERE.parent / "Assets/PCGDungeon/Scripts/Policy"
+
+
+@dataclass(frozen=True)
+class Level:
+    """One level type the loop can train: the trial scene, the C# decoder and its action order."""
+    name: str
+    scene: str
+    mapping: Path
+    # The decoder's action order, for logs and trained_actions; its length must equal the decoder's
+    # ActionSize (test_pcg_qa_loop checks the C# source).
+    action_names: tuple[str, ...]
+
+    @property
+    def action_size(self) -> int:
+        return len(self.action_names)
+
+
+LEVELS = {
+    "catacombs": Level("catacombs", "Catacombs", POLICY_DIR / "CatacombsPolicyMapping.cs",
+                       ("grid_width", "grid_height", "max_room_size", "max_hallway_width", "room_spacing",
+                        "treasure_room_chance", "enemy_sight_range", "enemy_chase_past_room", "exit_key_count",
+                        "enemy_count", "arena_room_count", "arena_enemies")),
+    "cathedral": Level("cathedral", "Cathedral", POLICY_DIR / "CathedralPolicyMapping.cs",
+                       ("grid_width", "grid_height", "room_size", "treasure_room_chance", "exit_key_count",
+                        "enemy_count", "arena_room_count", "arena_enemies", "puzzle_room_count")),
+}
+
+
+def level_of(config: dict) -> Level:
+    """The config's level; configs written before the cathedral train the catacombs."""
+    return LEVELS[config.get("level", "catacombs")]
+
+
+# The Catacombs contract, as before the cathedral was added.
+POLICY_MAPPING = LEVELS["catacombs"].mapping
+ACTION_SIZE = LEVELS["catacombs"].action_size
+ACTION_NAMES = LEVELS["catacombs"].action_names
 
 
 @dataclass(frozen=True)
@@ -128,6 +161,7 @@ class SuiteRunner:
         self.config = config
         self.root = root
         self.base = base
+        self.level = level_of(config)
 
     def path(self, value: str) -> Path:
         path = Path(value).expanduser()
@@ -153,7 +187,7 @@ class SuiteRunner:
                 "episodes_per_trial": per,
                 "environments": [{
                     "id": f"e{index}",
-                    "scene": "Catacombs",
+                    "scene": self.level.scene,
                     "parameters": {**self.config["trial"], "seed_offset": 0,
                                    "candidates": candidates[index * per:(index + 1) * per]},
                 } for index in range(environments)],
@@ -204,11 +238,13 @@ class PlayerBatchEnv(VecEnv):
 
     def __init__(self, players: list[player_state.Player], seeds_per_player: int, session_updates: int,
                  play: Callable[[list[dict], int], list[dict]], weights: RewardWeights, log: Path, seed: int,
-                 trained: Sequence[int] = tuple(range(ACTION_SIZE))):
+                 trained: Sequence[int] | None = None, level: Level = LEVELS["catacombs"]):
         # The model outputs only the `trained` actions; the rest stay at 0 (today's value).
+        trained = list(range(level.action_size)) if trained is None else list(trained)
         super().__init__(len(players), spaces.Box(-1.0, 1.0, (player_state.STATE_SIZE,), np.float32),
                          spaces.Box(-1.0, 1.0, (len(trained),), np.float32))
-        self.trained = list(trained)
+        self.level = level
+        self.trained = trained
         self.players = players
         self.seeds_per_player = seeds_per_player
         self.session_updates = session_updates
@@ -226,7 +262,7 @@ class PlayerBatchEnv(VecEnv):
         return self.observations()
 
     def step_async(self, actions: np.ndarray) -> None:
-        self.actions = np.zeros((self.num_envs, ACTION_SIZE), dtype=np.float32)
+        self.actions = np.zeros((self.num_envs, self.level.action_size), dtype=np.float32)
         self.actions[:, self.trained] = np.clip(actions, -1.0, 1.0)
 
     def candidates(self) -> list[dict]:
@@ -253,7 +289,9 @@ class PlayerBatchEnv(VecEnv):
                                          "state": [round(float(v), 4) for v in observed[slot]],
                                          "reward": float(reward), "player_reward": float(rewards[slot]),
                                          "parts": part, "end_reason": record["end_reason"],
-                                         "steps": record["steps"], "catacombs": record.get("catacombs"),
+                                         "steps": record["steps"],
+                                         # the decoded parameters the trial used, under the level's name
+                                         self.level.name: record.get(self.level.name),
                                          "keys": record["exit_keys_collected"],
                                          "keys_required": record.get("exit_keys_required"),
                                          "rooms": record.get("room_count"),
@@ -372,9 +410,10 @@ def train(config: dict, base: Path, updates: int, resume: Path | None,
     levels = len(players) * setup["seeds_per_player"]
     if levels % config["environments"]:
         raise ValueError(f"{levels} levels per update (players x seeds_per_player) must divide across environments")
-    trained = [ACTION_NAMES.index(name) for name in config.get("trained_actions", ACTION_NAMES)]
+    level = level_of(config)
+    trained = [level.action_names.index(name) for name in config.get("trained_actions", level.action_names)]
     env = PlayerBatchEnv(players, setup["seeds_per_player"], setup.get("session_updates", 0), play, weights, root,
-                         config["seed"], trained)
+                         config["seed"], trained, level)
     ppo = dict(config["ppo"])
     policy_kwargs = {"log_std_init": ppo.pop("log_std_init", 0.0), "net_arch": ppo.pop("net_arch", [64, 64])}
     if resume:
@@ -391,15 +430,15 @@ def train(config: dict, base: Path, updates: int, resume: Path | None,
         checkpoint = checkpoints / f"update-{update:04d}.zip"
         model.save(checkpoint)
     if checkpoint is not None and config.get("rl_package"):
-        export(checkpoint, root / "pcg-catacombs.onnx", (base / config["rl_package"]).resolve())
+        export(checkpoint, root / f"pcg-{level.name}.onnx", (base / config["rl_package"]).resolve())
     return root
 
 
-def check_action_size() -> None:
-    source = POLICY_MAPPING.read_text(encoding="utf-8")
+def check_action_size(level: Level = LEVELS["catacombs"]) -> None:
+    source = level.mapping.read_text(encoding="utf-8")
     match = re.search(r"public const int ActionSize = (\d+);", source)
-    if not match or int(match.group(1)) != ACTION_SIZE:
-        raise RuntimeError(f"ACTION_SIZE {ACTION_SIZE} does not match {POLICY_MAPPING}")
+    if not match or int(match.group(1)) != level.action_size:
+        raise RuntimeError(f"{level.name} has {level.action_size} action names but {level.mapping} has another ActionSize")
 
 
 def main() -> int:
@@ -408,8 +447,8 @@ def main() -> int:
     parser.add_argument("--updates", type=int, help="override the config's update count")
     parser.add_argument("--resume", type=Path, help="continue from a saved checkpoint")
     args = parser.parse_args()
-    check_action_size()
     config = yaml.safe_load(args.config.read_text(encoding="utf-8"))
+    check_action_size(level_of(config))
     root = train(config, args.config.resolve().parent, args.updates or config["updates"], args.resume)
     print(f"Run saved to {root}")
     return 0

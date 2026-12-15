@@ -11,6 +11,7 @@ import player_state
 
 CONFIG = Path(__file__).with_name("pcg-catacombs.yaml")
 PHASE1 = Path(__file__).with_name("pcg-catacombs-phase1.yaml")
+CATHEDRAL = Path(__file__).with_name("pcg-cathedral-phase1.yaml")
 
 
 def evidence(steps=1700, exit=True, keys=3, failed=False, candidate_id="c", step_length=0.4, damage=0.0,
@@ -24,9 +25,17 @@ def evidence(steps=1700, exit=True, keys=3, failed=False, candidate_id="c", step
             "movement": [{"position": {"x": step_length * (i + 1), "y": 0.0, "z": 0.0}} for i in range(steps)]}
 
 
-# the Python action size must match the C# decoder the trial uses
-def test_action_size_matches_csharp():
-    loop.check_action_size()
+# the Python action size must match the C# decoder the trial uses, for every level
+@pytest.mark.parametrize("level", sorted(loop.LEVELS))
+def test_action_size_matches_csharp(level):
+    loop.check_action_size(loop.LEVELS[level])
+
+
+# configs without a level train the catacombs
+def test_level_defaults_to_catacombs():
+    assert loop.level_of({}) is loop.LEVELS["catacombs"]
+    assert loop.level_of({"level": "cathedral"}).scene == "Cathedral"
+    assert loop.ACTION_SIZE == 12 and loop.LEVELS["cathedral"].action_size == 9
 
 
 # band: full credit 1400-2000, linear to zero at 700 and 3400
@@ -83,6 +92,26 @@ def test_phase1_config_matches_deployed_outputs():
              "ArenaEnemies": "arena_enemies"}
     assert [names[name.strip()] for name in trained.split(",")] == config["trained_actions"]
     assert config["trial"]["arena_basic_enemies"] is True
+
+
+# the cathedral phase 1 config: the same recipe on CathedralPolicyMapping, puzzles removed by the trial
+def test_cathedral_phase1_config_matches_deployed_outputs():
+    config = yaml.safe_load(CATHEDRAL.read_text(encoding="utf-8"))
+    level = loop.level_of(config)
+    assert level.name == "cathedral"
+    source = level.mapping.read_text(encoding="utf-8")
+    trained = source.split("TrainedActions = {")[1].split("}")[0]
+    names = {"GridWidth": "grid_width", "GridHeight": "grid_height", "RoomSize": "room_size",
+             "ExitKeyCount": "exit_key_count", "EnemyCount": "enemy_count", "ArenaRoomCount": "arena_room_count",
+             "ArenaEnemies": "arena_enemies"}
+    assert [names[name.strip()] for name in trained.split(",")] == config["trained_actions"]
+    # the C# action indices follow the Python action order
+    for index, name in enumerate(level.action_names):
+        constant = "".join(part.capitalize() for part in name.split("_"))
+        assert f"public const int {constant} = {index};" in source
+    assert config["trial"]["arena_basic_enemies"] is True and config["trial"]["no_puzzle_rooms"] is True
+    phase1 = yaml.safe_load(PHASE1.read_text(encoding="utf-8"))
+    assert config["reward"] == phase1["reward"] and config["players"] == phase1["players"]
 
 
 # write episodes for two trials -> read back in candidate order -> a missing candidate aborts
@@ -161,3 +190,31 @@ def test_training_loop_with_fake_suite(tmp_path):
     assert set(updates[0]["profiles"]) == {"r0-s1", "r0-s0.5"}
     assert (root / "checkpoints" / "update-0003.zip").is_file()
     assert (root / "pcg-catacombs.onnx").stat().st_size > 0
+
+
+# the cathedral: its scene, its 9 actions with only the trained 7 varying, its parameters logged, its ONNX name
+def test_cathedral_training_loop_with_fake_suite(tmp_path):
+    config = yaml.safe_load(CATHEDRAL.read_text(encoding="utf-8"))
+    config.update(run_root=str(tmp_path / "runs"), seed=1, environments=2,
+                  rl_package=str(CATHEDRAL.parents[2] / "unity-reinforcement-learning"))
+    config["players"] = {"reaction_seconds": [0.0], "move_speed_scale": [1.0, 0.5], "copies": 2,
+                         "seeds_per_player": 2, "history_rounds": 4, "session_updates": 2}
+    config["ppo"]["batch_size"] = 2
+    played = []
+
+    def play(candidates, update):
+        played.append(candidates)
+        return [{**evidence(candidate_id=c["id"]), "cathedral": {"GridWidth": 50}} for c in candidates]
+
+    suite = loop.SuiteRunner(config, tmp_path, CATHEDRAL.parent).suite([{"id": "a"}, {"id": "b"}], tmp_path)
+    assert {env["scene"] for env in suite["nodes"][0]["environments"]} == {"Cathedral"}
+    assert suite["nodes"][0]["environments"][0]["parameters"]["no_puzzle_rooms"] is True
+
+    root = loop.train(config, CATHEDRAL.parent, updates=2, resume=None, play=play)
+    first = played[0]
+    # trained: grid width/height, room size (0-2), keys, enemy count, arena count, arena enemies (4-7)
+    assert all(len(c["action"]) == 9 and c["action"][3] == 0.0 and c["action"][8] == 0.0 for c in first)
+    assert len({tuple(c["action"]) for c in first}) == 4
+    row = json.loads((root / "candidates.jsonl").read_text(encoding="utf-8").splitlines()[0])
+    assert row["cathedral"] == {"GridWidth": 50} and "catacombs" not in row
+    assert (root / "pcg-cathedral.onnx").stat().st_size > 0
