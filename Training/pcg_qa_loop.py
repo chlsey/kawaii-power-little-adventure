@@ -224,8 +224,18 @@ class SuiteRunner:
         }
 
     def play(self, candidates: list[dict], update: int) -> list[dict]:
+        """Play every candidate once. A suite that exits with an error still counts if every candidate has
+        its episode (e.g. a Unity player that hangs on exit after saving); otherwise the update is retried
+        once in a fresh folder."""
+        try:
+            return self.play_once(candidates, f"u{update:04d}", update)
+        except SuiteFailed as failure:
+            print(f"update {update}: {failure}; retrying once", flush=True)
+            return self.play_once(candidates, f"u{update:04d}r", update)
+
+    def play_once(self, candidates: list[dict], name: str, update: int) -> list[dict]:
         # short names: the framework nests trial folders deep and Windows rejects paths near 260 chars
-        directory = self.root / f"u{update:04d}"
+        directory = self.root / name
         directory.mkdir(parents=True)
         suite_path = directory / "suite.yaml"
         suite_path.write_text(yaml.safe_dump(self.suite(candidates, directory), sort_keys=False), encoding="utf-8")
@@ -234,12 +244,23 @@ class SuiteRunner:
         with (directory / "suite.log").open("wb") as log:
             code = subprocess.run([str(python), "-m", "qa_framework.platform.cli", str(suite_path)],
                                   cwd=framework, stdout=log, stderr=subprocess.STDOUT).returncode
-        if code != 0:
-            raise RuntimeError(f"Suite run for update {update} exited with {code}; see {directory / 'suite.log'}")
         runs = list(directory.glob("qa-run-*"))
         if len(runs) != 1:
-            raise RuntimeError(f"Expected one run directory in {directory}, found {len(runs)}")
-        return read_evidence(runs[0], candidates)
+            raise SuiteFailed(f"suite exited with {code} and left {len(runs)} run directories in {directory}")
+        try:
+            evidence = read_evidence(runs[0], candidates)
+        except RuntimeError as error:
+            if code == 0:
+                raise
+            raise SuiteFailed(f"suite exited with {code} ({error}); see {directory / 'suite.log'}") from error
+        if code != 0:
+            print(f"update {update}: suite exited with {code} but every candidate was played; "
+                  f"keeping the results (see {directory / 'suite.log'})", flush=True)
+        return evidence
+
+
+class SuiteFailed(RuntimeError):
+    """A suite run that exited with an error and is missing episodes."""
 
 
 def read_evidence(run: Path, candidates: list[dict]) -> list[dict]:
