@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>Provides model perception independently of player movement, combat, and QA reporting.</summary>
@@ -17,7 +18,10 @@ public sealed class ModelSensorPackage : MonoBehaviour
 
     public float RayRange => rayRange;
     public bool TrackSemanticObjects { get; set; }
+    public bool TrackGameplayObjects { get; set; }
+    public IReadOnlyList<QaEnemy> VisibleEnemies => visibleEnemies;
     public QaDiscoveryMemory Memory { get; } = new QaDiscoveryMemory();
+    private readonly List<QaEnemy> visibleEnemies = new List<QaEnemy>();
 
     /// <summary>Local visibility and swept actor clearance, bounded by the current sensor range.</summary>
     public bool CanUseWaypoint(Vector3 point, CharacterController actor)
@@ -202,7 +206,8 @@ public sealed class ModelSensorPackage : MonoBehaviour
     // Inspect only nearby, visible colliders. Retained records are never refreshed through walls.
     private void CaptureObjects()
     {
-        var seen = new System.Collections.Generic.HashSet<int>();
+        var seen = new HashSet<int>();
+        visibleEnemies.Clear();
         Vector3 origin = transform.position + Vector3.up * rayHeight;
         foreach (Collider collider in Physics.OverlapSphere(origin, rayRange,
             Physics.DefaultRaycastLayers, QueryTriggerInteraction.Collide))
@@ -212,27 +217,71 @@ public sealed class ModelSensorPackage : MonoBehaviour
             QaDiscoveryKind kind = QaDiscoveryKind.Loot;
             string state = "available";
             if (target is QaSemanticTarget semantic) { kind = semantic.kind; state = semantic.state; }
-            else if ((target = collider.GetComponentInParent<QaExitZone>()) != null) kind = QaDiscoveryKind.Exit;
+            else if ((target = collider.GetComponentInParent<QaExitZone>()) != null)
+            {
+                kind = QaDiscoveryKind.Exit;
+                if (TrackGameplayObjects) state = ((QaExitZone)target).IsOpen ? "open" : "locked";
+            }
             else if ((target = collider.GetComponentInParent<DungeonDoor>()) != null)
             {
                 kind = QaDiscoveryKind.Door;
                 var door = (DungeonDoor)target;
                 state = door.IsLocked ? "locked" : (door.IsOpen ? "open" : "closed");
+                if (TrackGameplayObjects && door.IsLocked && door.GetComponent<ExitLock>() != null)
+                    state = "key_locked";
             }
-            else if ((target = collider.GetComponentInParent<QaLootPickup>()) != null) kind = QaDiscoveryKind.Loot;
-            else if ((target = collider.GetComponentInParent<LeverPuzzle>()) != null) kind = QaDiscoveryKind.Switch;
+            else if ((target = collider.GetComponentInParent<QaLootPickup>()) != null)
+                kind = TrackGameplayObjects && ((QaLootPickup)target).Item is KeyDefinition
+                    ? QaDiscoveryKind.Key : QaDiscoveryKind.Loot;
+            else if ((target = collider.GetComponentInParent<LeverPuzzle>()) != null)
+            {
+                kind = QaDiscoveryKind.Switch;
+                if (TrackGameplayObjects && ((LeverPuzzle)target).IsSolved) state = "solved";
+            }
+            else if (TrackGameplayObjects && (target = collider.GetComponentInParent<TreasureChest>()) != null)
+            {
+                kind = QaDiscoveryKind.Chest;
+                if (((TreasureChest)target).IsOpen) state = "open";
+            }
+            else if (TrackGameplayObjects && collider.GetComponentInParent<BreakableCover>() != null &&
+                (target = collider.GetComponentInParent<BossRoomEncounter>()) != null)
+            {
+                // A visible cover crate identifies the arena. Do not supply the
+                // room center, its layout, or the positions of unseen opponents.
+                kind = QaDiscoveryKind.Arena;
+                state = ((BossRoomEncounter)target).State.ToString();
+            }
+            else if (TrackGameplayObjects)
+                target = collider.GetComponentInParent<QaEnemy>();
             if (target == null || seen.Contains(target.GetInstanceID())) continue;
-            Vector3 destination = collider.ClosestPoint(origin);
+            Vector3 destination = collider is MeshCollider mesh && !mesh.convex
+                ? collider.bounds.center : collider.ClosestPoint(origin);
             Vector3 delta = destination - origin;
             bool visible = delta.magnitude <= rayRange;
             foreach (RaycastHit hit in Physics.RaycastAll(origin, delta.normalized, delta.magnitude,
                 Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
-                if (!hit.collider.transform.IsChildOf(transform) && !hit.collider.transform.IsChildOf(target.transform))
+                if (!hit.collider.transform.IsChildOf(transform) && !hit.collider.transform.IsChildOf(collider.transform) &&
+                    (kind == QaDiscoveryKind.Arena || !hit.collider.transform.IsChildOf(target.transform)))
                     visible = false;
             if (visible)
             {
                 seen.Add(target.GetInstanceID());
-                Memory.Observe(target, kind, target.transform.position, state, collider.bounds);
+                // Keep moving enemies out of the static navigation memory.
+                if (target is QaEnemy enemy)
+                {
+                    if (enemy.Health > 0f) visibleEnemies.Add(enemy);
+                }
+                else
+                {
+                    Bounds bounds = collider.bounds;
+                    Vector3 point = target.transform.position;
+                    if (kind == QaDiscoveryKind.Arena)
+                    {
+                        point = bounds.center;
+                        bounds.Expand(new Vector3(1.5f, 0f, 1.5f));
+                    }
+                    Memory.Observe(target, kind, point, state, bounds);
+                }
             }
         }
     }

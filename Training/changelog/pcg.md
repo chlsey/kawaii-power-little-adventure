@@ -1,8 +1,21 @@
 # PCG training change log
 
-Updated through 2026-11-09. This log records the two verified generation-control policies. Their success metrics measure matching requested generator controls; they do not establish that generated levels are clearable.
+This log tracks generation-control and gameplay-reward experiments. Exact target matching and simulated level clears are evaluated separately.
 
-Last reconciled: 2026-11-09. Main gameplay/generator updates merged; no new PCG training/evaluation and no changed model weights. QA-to-PCG reward feedback remains planned.
+Last reconciled 2026-12-16. The latest recorded PCG checkpoint is the Catacombs Phase 1 retrain from 2026-12-12. The 20-input, seven-output runtime is in the game checkout at `d73f2d2`. The matching checkpoint and ONNX export are stored on game `main` at `3cfa058`. Local PCG training is idle and Phase 2 remains pending. [Published model and config](https://github.com/chlsey/kawaii-power-little-adventure/tree/3cfa0587991aa8f24fea6e269d887d027a90cdf6/Assets/DemoModels/PCGCatacombsPhase1)
+
+## Catacombs Phase 1 retrain / 2026-12-12 UTC
+
+**Completed, run `1212-110518`.** Fresh PPO start with the arena-clear reward increased from 0.5 to 1.5. The policy reads 20 features from recent player rounds and controls grid width and height, maximum room size, keys, enemy count, arena count, and enemies per arena. The run used seed 0, learning rate 0.0003, 48 simulated players across 12 profiles, two layouts per player per update, 40 updates, and up to 7,200 QA actions per attempt. Arenas used the original Enemy at 7 HP, with puzzle rooms disabled and the monster mix at its default.
+
+- The last ten training updates recorded **79–88% exit clears** and **0–6% deaths**. Mean reward within this run rose from about **1.53 to 1.67**.
+- Faster profiles received about **1.5–1.8 arenas per level**, with about **0.7–1.0 cleared**. The slowest profiles received **0.1–0.6 arenas**, with about **0.1 cleared**. Enemy count also varied with simulated reaction speed.
+- The ONNX export agreed with deterministic checkpoint actions to within `9e-8` on 30 test states in the reference evaluator. A held-out Unity evaluation of this checkpoint with the updated full-game QA agent is still pending. [Run report](https://github.com/kcccr123/rein-powered-QA-framework/blob/6e7ca10bf4b0fed44537c6e07e68b1308b00e930/docs/pcg-train-log.md#2026-12-12-phase-1-retrain-with-a-bigger-arena-reward) · [Model contract](https://github.com/chlsey/kawaii-power-little-adventure/blob/3cfa0587991aa8f24fea6e269d887d027a90cdf6/Assets/DemoModels/PCGCatacombsPhase1/README.md)
+
+## Earlier Catacombs training / 2026-12-10 to 2026-12-12 UTC
+
+- The five-action challenge-reward run `1210-025706` completed 40 updates. Update 40 recorded **95% training clears** and mean reward **2.24**. The policy increased enemy counts for simulated players who took fewer hits. The reward also encouraged extra keys across profiles. [Run report](https://github.com/kcccr123/rein-powered-QA-framework/blob/6e7ca10bf4b0fed44537c6e07e68b1308b00e930/docs/pcg-train-log.md#challenge-reward-run-runspcg1210-025706)
+- The first Phase 1 run `1212-011631` used the 20-feature state and seven actions with arena-clear reward 0.5. It completed 40 updates, with late mean reward about **1.56**, reported exit clears **78–94%**, and few arenas generated. [Run report](https://github.com/kcccr123/rein-powered-QA-framework/blob/6e7ca10bf4b0fed44537c6e07e68b1308b00e930/docs/pcg-train-log.md#2026-12-12-phase-1-training-run-20-feature-player-state-arena-actions)
 
 ## Gameplay/generator main integration / 2026-11-09 UTC
 
@@ -33,8 +46,6 @@ Last reconciled: 2026-11-09. Main gameplay/generator updates merged; no new PCG 
 - Interpretation: successful control matching within the tested generator settings and target ranges. Several training settings changed together, so their individual effects were not isolated; this is not a controlled before/after comparison with the simpler PCG-01 task.
 - Evidence: [config](../pcg-layout.yaml), [model and provenance](../../Assets/DemoModels/PCGLayout/README.md), [evaluation](../../Assets/DemoModels/PCGLayout/evaluation.json), [Unity inference](../../Assets/DemoModels/PCGLayout/unity-inference.json).
 
-## Proposed next objective: not yet tried
+## Phase 2 status
 
-Use a fixed, validated QA player to attempt generated levels and return completion evidence to the PCG learning objective. Completion-based feedback, difficulty, pacing, and immersion have no measured PCG training result in these two experiments. The shared QA reporting path does not feed results into PCG rewards automatically.
-
-See the [target QA feedback design](../PCG-system-design.md#target-qa-feedback-loop). Future PCG entries should identify the fixed QA model, task requirements, attempt budget, result-to-reward rule, and held-out evaluation conditions alongside the generator policy's checkpoint.
+The new QA gameplay agent cleared 100/100 held-out Catacombs layouts with sealed levers and both arena variants under the authored benchmark profile. The recorded PCG runs used the earlier QA trial. The integrated Phase 2 experiment and its held-out evaluation are pending. [QA results](qa-player.md#current-position)

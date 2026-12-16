@@ -138,11 +138,21 @@ public class PcgDungeonManager : MonoBehaviour
             manualInteractQueued |= keyboard.eKey.wasPressedThisFrame;
         }
 
+        bool waypointGameplay = !manualControl && qaPolicyRunner.UsesWaypointGameplay;
+        float interval = qaStepIntervalSeconds;
+        if (manualControl) interval = manualStepIntervalSeconds;
+        else if (waypointGameplay) interval = QaPlayerController.StepDurationSeconds;
         qaStepTimer += Time.deltaTime;
-        if (qaStepTimer < (manualControl ? manualStepIntervalSeconds : qaStepIntervalSeconds))
+        if (qaStepTimer < interval)
             return;
 
         qaStepTimer = 0f;
+        if (waypointGameplay)
+        {
+            qaPolicyRunner.GameplayAgent.Step();
+            return;
+        }
+
         ModelSensorPackage sensors = activeSensors;
         sensors.Capture();
         QaAction action;
@@ -234,6 +244,15 @@ public class PcgDungeonManager : MonoBehaviour
         if (qaAdapter != null)
             qaAdapter.StartUnit("dungeon-" + parameters.Seed);
         qaPolicyRunner.BeginEpisode(parameters.Seed);
+        if (qaPolicyRunner.UsesWaypointGameplay)
+        {
+            int keys = dungeonGenerator.ExitGate != null ? dungeonGenerator.ExitGate.RequiredKeys :
+                dungeonGenerator.ExitLocks.Count > 0 ? 1 : 0;
+            int puzzles = dungeonGenerator.GetComponentsInChildren<RoomPuzzle>().Length;
+            int arenas = dungeonGenerator.GetComponentsInChildren<BossRoomEncounter>().Length;
+            qaPolicyRunner.BeginGameplayEpisode(activePlayer, activeSensors, keys, puzzles, arenas,
+                dungeonGenerator.GenerationSettings.generation.dungeonType);
+        }
         qaStepTimer = 0f;
         return true;
     }
@@ -256,6 +275,7 @@ public class PcgDungeonManager : MonoBehaviour
         activeSensors.EndAttempt();
         if (qaAdapter != null)
             qaAdapter.EndUnit();
+        qaPolicyRunner.EndGameplayEpisode();
         activePlayer.EpisodeEnded -= OnPlayerEpisodeEnded;
         activePlayer = null;
         activeSensors = null;

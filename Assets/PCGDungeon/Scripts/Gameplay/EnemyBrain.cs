@@ -57,6 +57,8 @@ public sealed class EnemyBrain : MonoBehaviour
     public float CoverDamage => coverDamage;
     // Damage one attack deals to the player, melee or shot (the player state's damage-threatened measure).
     public float AttackDamage => attackDamage;
+    public float AttackRange => attackRange;
+    public float RemainingWindup => strikeTimer >= 0f ? Mathf.Max(0f, stateTimer - cooldownTime) : -1f;
 
     private void Awake()
     {
