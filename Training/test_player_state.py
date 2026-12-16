@@ -153,3 +153,14 @@ def test_population():
     assert players[1].profile() == {"id": "r0-s0.5-c0", "reaction_seconds": 0.0, "move_speed_scale": 0.5}
     assert all(p.window == 3 for p in players)
     assert ps.states(players).shape == (8, ps.STATE_SIZE)
+
+
+# the gameplay agent's evidence has no movement samples: the move rate comes from distance_walked / steps
+def test_measure_from_distance_walked():
+    evidence = {"movement": [], "distance_walked": 120.0, "steps": 400, "damage_taken": 2.0, "reached_exit": True,
+                "end_reason": "exit", "enemies_killed": 3, "enemies_engaged": 4}
+    played = ps.measure(evidence)
+    assert played is not None and played.cleared and played.kills == 3
+    assert played.move_rate == pytest.approx(120.0 / 400 / ps.FULL_SPEED_STEP)
+    # a level that never started (generation failure: no steps) still says nothing about the player
+    assert ps.measure({**evidence, "steps": 0}) is None

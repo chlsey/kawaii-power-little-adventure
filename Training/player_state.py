@@ -86,16 +86,22 @@ def measure(evidence: dict) -> Round | None:
     """One round from Catacombs episode evidence; None when no step was played (the level failed to
     generate, or had too few keys), since such a level says nothing about the player."""
     moves = evidence.get("movement") or []
-    if not moves:
+    if moves:
+        points = [evidence["spawn"], *(move["position"] for move in moves)]
+        distance = sum(math.hypot(b["x"] - a["x"], b["z"] - a["z"]) for a, b in itertools.pairwise(points))
+        actions = len(moves)
+    elif evidence.get("distance_walked") is not None and int(evidence.get("steps") or 0) > 0:
+        # The gameplay agent's trials report no movement samples, only the distance walked over the episode.
+        distance = float(evidence["distance_walked"])
+        actions = int(evidence["steps"])
+    else:
         return None
-    points = [evidence["spawn"], *(move["position"] for move in moves)]
-    distance = sum(math.hypot(b["x"] - a["x"], b["z"] - a["z"]) for a, b in itertools.pairwise(points))
     attacks = int(evidence.get("enemy_attacks_started", 0))
     def get(key, default=0):
         value = evidence.get(key)
         return default if value is None else value
     died = evidence.get("end_reason") == "death"
-    return Round(move_rate=distance / len(moves) / FULL_SPEED_STEP,
+    return Round(move_rate=distance / actions / FULL_SPEED_STEP,
                  damage=float(evidence["damage_taken"]),
                  # Trials before damage_threatened was reported: every attack threatened 1 (the basic enemy).
                  damage_threatened=float(evidence.get("damage_threatened", attacks)),
