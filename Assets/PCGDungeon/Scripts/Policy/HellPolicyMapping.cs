@@ -32,8 +32,9 @@ public static class HellPolicyMapping
     // Extra waves and extra boss rooms: base + scale * max(a, 0), so a <= 0 keeps today's single one.
     private const float WaveScale = 3f;
     private const float BossRoomScale = 2f;
-    // Monsters per wave: 0 keeps the settings' random 1-3; otherwise a fixed 3 + 2a (1 to 5).
-    private const float EnemiesPerWaveScale = 2f;
+    // Monsters per wave: exactly 0 keeps the settings' random roll (1-3); otherwise a fixed count centred on
+    // that roll's mean, mean + 3a (1 to 5), so small actions stay near today's levels and a <= -0.17 gives 1.
+    private const float EnemiesPerWaveScale = 3f;
     // Champion weights: 1 + a each (0 to 2); all three at exactly 0 keeps today's fixed rotation.
     private const float WindupScale = 0.4f;     // 0.6x to 1.4x
     private const float HealthScale = 0.5f;     // 0.5x to 1.5x
@@ -46,7 +47,10 @@ public static class HellPolicyMapping
             throw new ArgumentException("Hell actions need " + ActionSize + " values");
         HellSettings theme = settings.generation.hell;
         HellParameters baseline = theme != null ? theme.parameters : new HellParameters();
-        HellParameters p = Decode(action, baseline, theme != null ? theme.coverCratesPerRoom : 4);
+        float enemyMean = theme != null
+            ? (Mathf.Clamp(theme.minEnemiesPerRoom, 1, 3) + Mathf.Clamp(theme.maxEnemiesPerRoom, Mathf.Clamp(theme.minEnemiesPerRoom, 1, 3), 3)) / 2f
+            : 2f;
+        HellParameters p = Decode(action, baseline, theme != null ? theme.coverCratesPerRoom : 4, enemyMean);
         PcgGenerationParameters level = PcgPolicyMapping.Parameters(seed, PcgPolicyMapping.MinRooms, settings);
         level.Hell = p;
         return level;
@@ -62,7 +66,7 @@ public static class HellPolicyMapping
         return action;
     }
 
-    public static HellParameters Decode(float[] action, HellParameters baseline, int settingsCrates)
+    public static HellParameters Decode(float[] action, HellParameters baseline, int settingsCrates, float settingsEnemyMean = 2f)
     {
         // A copy, so the settings asset is never modified.
         HellParameters p = JsonUtility.FromJson<HellParameters>(JsonUtility.ToJson(baseline));
@@ -71,7 +75,10 @@ public static class HellPolicyMapping
         p.RoomCount = Mathf.Clamp(Mathf.RoundToInt(baseline.RoomCount + RoomCountScale * rooms * rooms * rooms), 2, HellGenerator.MaxRooms);
         p.WavesPerRoom = Mathf.Clamp(Mathf.RoundToInt(baseline.WavesPerRoom + WaveScale * Mathf.Max(0f, Clean(action[WavesPerRoom]))), 1, 4);
         if (Clean(action[EnemiesPerWave]) != 0f)
-            p.EnemiesPerWave = Mathf.Clamp(Mathf.RoundToInt(3f + EnemiesPerWaveScale * Clean(action[EnemiesPerWave])), 1, 5);
+        {
+            float mean = baseline.EnemiesPerWave > 0 ? baseline.EnemiesPerWave : settingsEnemyMean;
+            p.EnemiesPerWave = Mathf.Clamp(Mathf.RoundToInt(mean + EnemiesPerWaveScale * Clean(action[EnemiesPerWave])), 1, 5);
+        }
         float imp = Clean(action[ImpWeight]), brute = Clean(action[BruteWeight]), caster = Clean(action[CasterWeight]);
         if (imp != 0f || brute != 0f || caster != 0f)
         {

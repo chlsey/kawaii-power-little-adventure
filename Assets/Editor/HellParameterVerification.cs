@@ -71,6 +71,14 @@ public static class HellParameterVerification
             action[HellPolicyMapping.RoomCount] = a;
             Check(HellPolicyMapping.Decode(action, baseline, 4).RoomCount == baseline.RoomCount, $"room action {a} changed the count");
         }
+        // Monsters per wave: exactly 0 keeps the random roll; otherwise centred on the roll's mean (2 for 1-3).
+        foreach ((float a, int expected) in new[] { (0f, 0), (-1f, 1), (-0.2f, 1), (-0.1f, 2), (0.1f, 2), (0.5f, 4), (1f, 5) })
+        {
+            var action = new float[HellPolicyMapping.ActionSize];
+            action[HellPolicyMapping.EnemiesPerWave] = a;
+            int got = HellPolicyMapping.Decode(action, baseline, 4, (theme.minEnemiesPerRoom + theme.maxEnemiesPerRoom) / 2f).EnemiesPerWave;
+            Check(got == expected, $"monsters-per-wave action {a} gave {got}, expected {expected}");
+        }
 
         // Room counts.
         for (int rooms = 2; rooms <= HellGenerator.MaxRooms; rooms++)
