@@ -6,17 +6,68 @@ public partial class Generator
     private bool SetupHellArenas(Predungeon plan)
     {
         if (!ArenaPrefabsReady("Hell")) return false;
+        HellParameters h = hellParameters ?? new HellParameters();
+        PlaceExtraWardens(h.BossRoomCount);
+        // The Wardens are in their rooms already; the encounters scale the champions they spawn.
+        foreach (EnemyBrain placed in GetComponentsInChildren<EnemyBrain>(true))
+            if (!Mathf.Approximately(h.EnemyWindupScale, 1f)) placed.ScaleWindup(h.EnemyWindupScale);
+        foreach (QaEnemy placed in GetComponentsInChildren<QaEnemy>(true))
+            if (!Mathf.Approximately(h.EnemyHealthScale, 1f)) placed.SetHealth(placed.Health * h.EnemyHealthScale);
+        int crates = h.CoverCrates >= 0 ? h.CoverCrates : hellSettings.coverCratesPerRoom;
+        bool mixed = h.UsesMonsterMix && hellSettings.roomBosses.Length >= 3;
         var encounters = new BossRoomEncounter[parentRooms.Length];
         for (int i = 0; i < parentRooms.Length; i++)
         {
             List<GameObject> barriers = BuildBarriers(plan, i);
             if (barriers.Count == 0) { Debug.LogError("Hell arena has no reachable entrance."); return false; }
-            PlaceHellCover(parentRooms[i], plan.Rooms[i].Rect, hellSettings.coverCratesPerRoom);
+            PlaceHellCover(parentRooms[i], plan.Rooms[i].Rect, crates);
             encounters[i] = parentRooms[i].gameObject.AddComponent<BossRoomEncounter>();
-            encounters[i].Setup(parentRooms[i], Roster(i), hellSettings.RollEnemyCount(), barriers);
+            // EnemiesPerWave 0 keeps today's draw from Hell Settings.
+            int count = h.EnemiesPerWave > 0 ? Mathf.Min(h.EnemiesPerWave, 5) : hellSettings.RollEnemyCount();
+            int waves = Mathf.Clamp(h.WavesPerRoom, 1, 4);
+            encounters[i].Setup(parentRooms[i], mixed ? HellMixRoster(count * waves + 1, h) : Roster(i), count, barriers,
+                h.EnemyWindupScale, 0f, waves, h.EnemyHealthScale);
         }
         exitZone.RequireEncounters(encounters);
         return true;
+    }
+
+    // Copies of the Hell Warden in the middle rooms nearest the end, so BossRoomCount rooms have one (the last
+    // room's comes from SpawnEntities). Never the spawn room. No random draws.
+    private void PlaceExtraWardens(int bossRooms)
+    {
+        if (boss == null || bossRooms <= 1) return;
+        int extra = Mathf.Min(bossRooms - 1, parentRooms.Length - 2);
+        for (int k = 0; k < extra; k++)
+        {
+            Room room = parentRooms[parentRooms.Length - 2 - k];
+            Vector3 position = room.transform.position;
+            position.y = boss.transform.position.y;
+            GameObject warden = Instantiate(boss, position, boss.transform.rotation, room.transform);
+            warden.name = boss.name;
+        }
+    }
+
+    // Champions (Imp, Brute, Caster room bosses) drawn by the Hell monster weights, one draw each.
+    private GameObject[] HellMixRoster(int count, HellParameters h)
+    {
+        float[] weights = { h.ImpWeight, h.BruteWeight, h.CasterWeight };
+        var roster = new GameObject[count];
+        for (int j = 0; j < count; j++) roster[j] = hellSettings.roomBosses[PickWeighted(weights)];
+        return roster;
+    }
+
+    private static int PickWeighted(float[] weights)
+    {
+        float total = 0f;
+        foreach (float w in weights) total += Mathf.Max(0f, w);
+        float roll = Random.Range(0f, total);
+        for (int i = 0; i < weights.Length; i++)
+        {
+            if (weights[i] > 0f && roll < weights[i]) return i;
+            roll -= Mathf.Max(0f, weights[i]);
+        }
+        return System.Array.FindLastIndex(weights, w => w > 0f);
     }
 
     // The challenge controls the Catacombs and the Cathedral share: CatacombsParameters and
