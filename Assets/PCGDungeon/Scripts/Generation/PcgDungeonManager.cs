@@ -25,6 +25,7 @@ public class PcgDungeonManager : MonoBehaviour
 
     // The spawned QA player for the current episode, ready for ApplyAction calls. Null until a dungeon is accepted.
     public QaPlayerController ActivePlayer => activePlayer;
+    public bool DemoControl { get; set; }
     public GenerationSettings GenerationSettings => dungeonGenerator.GenerationSettings;
     public int GeneratedRoomCount => dungeonGenerator.GetComponentsInChildren<Room>().Length;
 
@@ -80,10 +81,10 @@ public class PcgDungeonManager : MonoBehaviour
             return;
 
         Keyboard keyboard = Keyboard.current;
-        if (keyboard != null && keyboard.rKey.wasPressedThisFrame)
+        if (!DemoControl && keyboard != null && keyboard.rKey.wasPressedThisFrame)
             StartEpisode();
 
-        if (keyboard != null && keyboard.tabKey.wasPressedThisFrame)
+        if (!DemoControl && keyboard != null && keyboard.tabKey.wasPressedThisFrame)
         {
             manualControl = !manualControl;
             qaStepTimer = 0f;
@@ -97,7 +98,7 @@ public class PcgDungeonManager : MonoBehaviour
     // gameplay timing matches QaPlayerController's StepDurationSeconds assumption.
     private void DriveQaPlayer()
     {
-        if (activePlayer == null || !activePlayer.EpisodeActive)
+        if (activePlayer == null || !activePlayer.gameObject.activeInHierarchy || !activePlayer.EpisodeActive)
             return;
 
         Keyboard keyboard = Keyboard.current;
@@ -149,7 +150,7 @@ public class PcgDungeonManager : MonoBehaviour
     [ContextMenu("Start Episode")]
     public void StartEpisode()
     {
-        if (remoteControlActive)
+        if (remoteControlActive || DemoControl)
             return;
 
         int seed = Random.Range(0, int.MaxValue);
@@ -170,6 +171,21 @@ public class PcgDungeonManager : MonoBehaviour
         activePlayer.BeginTest();
         qaPolicyRunner.BeginEpisode(seed);
         qaStepTimer = 0f;
+    }
+
+    // The demo owns progression and supplies parameters while reusing keyboard gameplay.
+    public bool BeginDemoRound(PcgGenerationParameters parameters)
+    {
+        if (!GenerateDungeon(parameters)) return false;
+        if (parameters.Catacombs != null && dungeonGenerator.ExitRequiresKey &&
+            (dungeonGenerator.ExitGate == null || dungeonGenerator.ExitGate.RequiredKeys != parameters.Catacombs.ExitKeyCount))
+            return false;
+        activePlayer = SpawnOrReuseQaPlayer();
+        activePlayer.BeginTest();
+        manualControl = true;
+        manualAttackQueued = manualInteractQueued = false;
+        qaStepTimer = 0f;
+        return true;
     }
 
     // Training uses the same generation path without spawning or stepping a QA player.

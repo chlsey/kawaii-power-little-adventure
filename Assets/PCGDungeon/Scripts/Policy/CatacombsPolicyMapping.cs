@@ -18,11 +18,14 @@ public static class CatacombsPolicyMapping
     public const int EnemyChasePastRoom = 7;
     public const int ExitKeyCount = 8;
     public const int EnemyCount = 9;
-    public const int ActionSize = 10;
+    // Optional arenas (CatacombsParameters.ArenaRoomCount) and the monsters in each.
+    public const int ArenaRoomCount = 10;
+    public const int ArenaEnemies = 11;
+    public const int ActionSize = 12;
 
     // The actions the deployed model outputs, in its output order. The others stay at 0, which keeps
-    // the settings asset's value. Must match `trained_actions` in Training/pcg-catacombs.yaml.
-    public static readonly int[] TrainedActions = { GridWidth, GridHeight, MaxRoomSize, ExitKeyCount, EnemyCount };
+    // the settings asset's value. Must match `trained_actions` in Training/pcg-catacombs-phase1.yaml.
+    public static readonly int[] TrainedActions = { GridWidth, GridHeight, MaxRoomSize, ExitKeyCount, EnemyCount, ArenaRoomCount, ArenaEnemies };
 
     // Relative residuals: value = base * (1 + scale * a).
     private const float GridScale = 0.3f;
@@ -35,6 +38,9 @@ public static class CatacombsPolicyMapping
     private const float HallwayWidthScale = 1.5f;
     private const float RoomSpacingScale = 1f;
     private const float ExitKeyScale = 2f;
+    // Arenas: base + 3a, so 0 and below keep the settings' count (0 today) and +1 adds 3.
+    private const float ArenaCountScale = 3f;
+    private const int MaxArenas = 3;
 
     // Fill voids keeps adding rooms until this share of the interior is floor. The settings'
     // 900 of 44x44 is the same share Diablo asks of its map; keeping the share, rather than
@@ -86,6 +92,11 @@ public static class CatacombsPolicyMapping
         p.EnemyChasePastRoom = baseline.EnemyChasePastRoom * (1f + ChaseScale * Clean(action[EnemyChasePastRoom]));
         p.ExitKeyCount = Mathf.RoundToInt(baseline.ExitKeyCount + ExitKeyScale * Clean(action[ExitKeyCount]));
         p.EnemyCountScale = baseline.EnemyCountScale * (1f + EnemyCountResidual * Clean(action[EnemyCount]));
+        p.ArenaRoomCount = Mathf.Clamp(Mathf.RoundToInt(baseline.ArenaRoomCount + ArenaCountScale * Clean(action[ArenaRoomCount])), 0, MaxArenas);
+        // Monsters per arena: 0 keeps the settings' random 1-3; otherwise a fixed 1 (-1) to 3 (+1). Only matters
+        // when the level has arenas, so the all-zero action still reproduces today's levels.
+        if (Clean(action[ArenaEnemies]) != 0f)
+            p.ArenaEnemyMin = p.ArenaEnemyMax = Mathf.Clamp(Mathf.RoundToInt(2f + Clean(action[ArenaEnemies])), 1, 3);
 
         // Fixed rules: whatever the action, the generator gets inputs it can build from.
         int border = Predungeon.Border;

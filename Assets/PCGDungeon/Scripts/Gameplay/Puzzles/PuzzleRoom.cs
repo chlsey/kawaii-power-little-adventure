@@ -8,19 +8,23 @@ public sealed class PuzzleRoom : MonoBehaviour
     private const float PlayerSearchInterval = 0.5f;
 
     private readonly List<DungeonDoor> doors = new List<DungeonDoor>();
+    // Doorless layouts (Catacombs) close their openings with inactive barrier objects instead.
+    private readonly List<GameObject> barriers = new List<GameObject>();
     private Bounds lockBounds;
     private QaPlayerController player;
     private float nextPlayerSearch;
 
     public RoomPuzzle Puzzle { get; private set; }
     public IReadOnlyList<DungeonDoor> Doors { get => doors; }
+    public IReadOnlyList<GameObject> Barriers { get => barriers; }
     public bool IsLocked { get; private set; }
 
     // lockBounds is the room shrunk by a tile, so doors never close on a player standing in the doorway.
-    public void Setup(RoomPuzzle puzzle, IEnumerable<DungeonDoor> roomDoors, Bounds roomLockBounds)
+    public void Setup(RoomPuzzle puzzle, IEnumerable<DungeonDoor> roomDoors, IEnumerable<GameObject> roomBarriers, Bounds roomLockBounds)
     {
         Puzzle = puzzle;
         doors.AddRange(roomDoors);
+        barriers.AddRange(roomBarriers);
         lockBounds = roomLockBounds;
         Puzzle.Solved += Unlock;
     }
@@ -55,6 +59,7 @@ public sealed class PuzzleRoom : MonoBehaviour
         IsLocked = true;
         foreach (DungeonDoor door in doors)
             door.Lock();
+        SetBarriers(true);
     }
 
     private void Unlock()
@@ -62,5 +67,17 @@ public sealed class PuzzleRoom : MonoBehaviour
         IsLocked = false;
         foreach (DungeonDoor door in doors)
             door.Unlock();
+        SetBarriers(false);
+    }
+
+    private void SetBarriers(bool closed)
+    {
+        foreach (GameObject barrier in barriers)
+        {
+            if (barrier != null)
+                barrier.SetActive(closed);
+        }
+        if (barriers.Count > 0)
+            Physics.SyncTransforms();
     }
 }

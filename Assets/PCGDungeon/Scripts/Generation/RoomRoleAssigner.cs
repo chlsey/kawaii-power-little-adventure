@@ -43,6 +43,7 @@ public static class RoomRoleAssigner
 
         AssignTreasure(predungeon, parameters.TreasureRoomCount, parameters.MinTreasureSeparation);
         AssignPuzzles(predungeon, parameters.PuzzleRoomCount);
+        AssignSealed(predungeon);
     }
 
     // The first key goes as far from spawn as possible while at least minDistanceFromExit
@@ -58,7 +59,12 @@ public static class RoomRoleAssigner
             return;
         }
 
-        int[] fromSpawn = predungeon.RoomHops(predungeon.SpawnRoom, predungeon.BossRoom);
+        // Paths may not pass the exit, nor an arena: what lies behind one is an optional branch. A puzzle
+        // set room's lever always opens it, so paths may pass through one (the key is never inside it).
+        var sealedRooms = Enumerable.Range(0, predungeon.Rooms.Count).Where(i => predungeon.Rooms[i].Sealed && !predungeon.Rooms[i].SetPuzzle).ToList();
+        int[] fromSpawn = sealedRooms.Count == 0
+            ? predungeon.RoomHops(predungeon.SpawnRoom, predungeon.BossRoom)
+            : predungeon.RoomHops(predungeon.SpawnRoom, new HashSet<int>(sealedRooms) { predungeon.BossRoom });
         int[] fromExit = predungeon.RoomHops(predungeon.BossRoom);
 
         List<int> pool = FreeRooms(predungeon).Where(i => fromSpawn[i] > 0).ToList();
@@ -161,11 +167,22 @@ public static class RoomRoleAssigner
             UnityEngine.Debug.LogWarning($"Only {placed} rooms were available for {count} puzzle rooms.");
     }
 
-    // Rooms with no role yet. Spine rooms stay open set pieces and never get one.
+    // Puzzle set rooms hold the lever puzzle; the other sealed rooms are arenas. Draws nothing.
+    private static void AssignSealed(Predungeon predungeon)
+    {
+        foreach (PreRoom room in predungeon.Rooms)
+        {
+            if (room.Sealed && room.Role == RoomType.Normal)
+                room.Role = room.SetPuzzle ? RoomType.Puzzle : RoomType.Arena;
+        }
+    }
+
+    // Rooms with no role yet. Spine rooms stay open set pieces and never get one. Sealed rooms
+    // keep their own challenge, so nothing the level needs (a key) is ever locked inside one.
     private static IEnumerable<int> FreeRooms(Predungeon predungeon)
     {
         return Enumerable.Range(0, predungeon.Rooms.Count)
-            .Where(i => predungeon.Rooms[i].Role == RoomType.Normal && !predungeon.Rooms[i].IsSpine);
+            .Where(i => predungeon.Rooms[i].Role == RoomType.Normal && !predungeon.Rooms[i].IsSpine && !predungeon.Rooms[i].Sealed);
     }
 
     // The rooms that match, or all of them when none do.

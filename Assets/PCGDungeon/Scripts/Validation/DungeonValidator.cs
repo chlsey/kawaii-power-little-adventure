@@ -63,7 +63,7 @@ public class DungeonValidator : MonoBehaviour
                 return ValidationResult.Fail($"{room.name} is a puzzle room with no puzzle.");
 
             // Without doors the room can't lock, so the puzzle would be skippable.
-            if (puzzleRoom.Doors.Count == 0)
+            if (puzzleRoom.Doors.Count == 0 && puzzleRoom.Barriers.Count == 0)
                 return ValidationResult.Fail($"{room.name} is a puzzle room with no doors.");
 
             if (puzzleRoom.Puzzle.GetComponentInParent<Room>() != room)

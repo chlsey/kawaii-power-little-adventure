@@ -24,11 +24,17 @@ public sealed class BossRoomEncounter : MonoBehaviour
     private readonly List<Vector3> spawnTiles = new List<Vector3>();
     private GameObject[] prefabs;
     private int bossCount;
+    private float windupScale = 1f;
+    private float bossHealth;
     private Bounds entryBounds;
     private QaPlayerController player;
 
-    public void Setup(Room room, GameObject[] bossPrefabs, int count, List<GameObject> gates)
+    // windupScale multiplies each spawned boss's attack windup (Catacombs EnemyWindupScale).
+    // bossHealth above 0 replaces each spawned boss's prefab health.
+    public void Setup(Room room, GameObject[] bossPrefabs, int count, List<GameObject> gates, float windupScale = 1f, float bossHealth = 0f)
     {
+        this.windupScale = windupScale;
+        this.bossHealth = bossHealth;
         prefabs = bossPrefabs;
         bossCount = Mathf.Max(1, count);
         entryBounds = new Bounds(room.transform.position, new Vector3(room.GeneratedSize.x - 3f, 8f, room.GeneratedSize.y - 3f));
@@ -84,7 +90,11 @@ public sealed class BossRoomEncounter : MonoBehaviour
             available.Remove(best);
             GameObject instance = Instantiate(prefab, best + Vector3.up * prefab.transform.position.y, Quaternion.identity, transform);
             instance.name = prefab.name;
-            bosses.Add(instance.GetComponent<QaEnemy>());
+            if (!Mathf.Approximately(windupScale, 1f) && instance.TryGetComponent(out EnemyBrain spawnedBrain))
+                spawnedBrain.ScaleWindup(windupScale);
+            QaEnemy spawned = instance.GetComponent<QaEnemy>();
+            if (bossHealth > 0f && spawned != null) spawned.SetHealth(bossHealth);
+            bosses.Add(spawned);
         }
         foreach (QaEnemy boss in bosses)
         {

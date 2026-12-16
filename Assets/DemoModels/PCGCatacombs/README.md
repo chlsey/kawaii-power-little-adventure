@@ -1,7 +1,13 @@
-# Catacombs player-tailored PCG model
+# Catacombs player-tailored PCG model (legacy)
 
-The [latest Catacombs PCG export](../PCGCatacombsPhase1/README.md) is the December 12 Phase 1 ONNX.
-The December 10 export documented here matches the four-input, five-output runtime on `main`.
+This directory contains the **December 10 legacy export**: four inputs and five outputs.
+The [latest Catacombs PCG export](../PCGCatacombsPhase1/README.md) is the December 12 Phase 1 ONNX,
+which the [player-conditioned demo](../../Scenes/PlayerConditionedDemo.README.md) uses.
+
+The legacy model matches the four-input, five-output runtime on `main` at commit `5004487`.
+The demo branch includes the newer 20-input, seven-output runtime, so swapping this legacy ONNX into
+that runner will fail. Keep each model paired with its matching player-state encoder and action mapping.
+This directory retains the original checkpoint, config and results for reference.
 
 `pcg_catacombs.onnx` picks Catacombs generation settings from a summary of the player's last few rounds. It was
 trained with PPO against simulated players (the QA agent with slowed reactions and movement) on 2026-12-10, run
@@ -10,7 +16,7 @@ section "Challenge-reward run".
 
 ## Contract
 
-- Input: float32 `obs`, shape `[1, 4]`, from `CatacombsPlayerState.Observe()`. All values are in `[-1, 1]`:
+- Input: float32 `obs`, shape `[1, 4]`, from `CatacombsPlayerState.Observe()` in the legacy runtime. All values are in `[-1, 1]`:
   1. move rate: the median, over recent rounds, of distance per step as a fraction of full speed;
   2. hit rate: total damage taken / total enemy attacks started;
   3. clear rate: the share of rounds that reached the exit;
@@ -27,7 +33,10 @@ section "Challenge-reward run".
 - `final_model.zip` is the SB3 checkpoint, which training can resume from. `training-config.yaml` is the run's
   config.
 
-## Use
+## Use with the legacy runtime
+
+These instructions apply to the four-feature runtime, such as `main` at `5004487`.
+For the current demo, open `Assets/Scenes/PlayerConditionedDemo.unity`; its Phase 1 model is already assigned.
 
 1. Add `RlModelRunner` and `CatacombsPolicyRunner` to a scene object.
 2. Assign this ONNX to the runner's Model Asset. Give `CatacombsPolicyRunner` the same Generation Settings asset
@@ -38,10 +47,11 @@ section "Challenge-reward run".
 Measure a round the same way training did:
 - **Move rate:** distance per second / the player's move speed (4 units/s).
 - **Enemy attacks:** the number of times an `EnemyBrain` enters its `Attack` state.
-- **Skip empty rounds:** don't record a round where the player never moved.
+- **Skip empty rounds:** do not record a round where the player took no simulation steps; idle steps still provide player evidence.
 
-Settings mode gives the all-zero action, which is the settings asset's level, for comparison. The game does not
-collect these measures from live play yet.
+Settings mode gives the all-zero action, which is the settings asset's level, for comparison.
+The current demo collects live gameplay evidence with `CatacombsRoundTracker`, saves cumulative statistics,
+and conditions each subsequent round with the Phase 1 model. It no longer uses this legacy export.
 
 ## What it learned
 
@@ -61,5 +71,4 @@ The settings asset's level has about 8.5 enemies, 19 rooms and 3 keys.
 - **Speed matters little.**
 
 **Known flaw:** the training reward paid for more keys and rooms on their own. So the model adds keys for every
-player, including a new one, and part of the room increase is reward-seeking rather than tailoring. The next
-model is planned to drop that reward. The simulated players are the QA agent, not humans.
+player, including a new one, and part of the room increase is reward-seeking rather than tailoring. The newer Phase 1 model is documented separately. The simulated players are the QA agent, not humans.

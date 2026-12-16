@@ -35,6 +35,17 @@ public sealed class QaPlayerController : MonoBehaviour
 
     public bool EpisodeActive => episodeActive;
     public QaEpisodeMetrics Metrics => metrics;
+    public float DistanceMoved { get; private set; }
+    public int EnemyAttacksStarted { get; private set; }
+    public float DamageThreatened { get; private set; }
+    public event Action StepCompleted;
+    public event Action<ItemDefinition, Vector3> PickupCollected;
+    public void ReportEnemyAttackStarted(float damage = 1f)
+    {
+        if (!episodeActive) return;
+        EnemyAttacksStarted++;
+        DamageThreatened += Mathf.Max(0, damage);
+    }
     public PlayerEquipment Equipment => equipment;
     // Name of the last item used and when, so the HUD can confirm a pickup did something.
     public string LastPickupName { get; private set; }
@@ -63,6 +74,9 @@ public sealed class QaPlayerController : MonoBehaviour
     // Resets health, metrics and the previous action, matching QAEnvironment.reset semantics.
     public void BeginTest()
     {
+        DistanceMoved = 0f;
+        EnemyAttacksStarted = 0;
+        DamageThreatened = 0;
         health = maxHealth;
         powerupCount = 0;
         previousAction = QaAction.Noop;
@@ -91,7 +105,10 @@ public sealed class QaPlayerController : MonoBehaviour
         equipment.Tick(StepDurationSeconds);
         attackCooldownRemaining -= StepDurationSeconds;
 
+        Vector3 beforeMove = transform.position;
         Move(action);
+        Vector3 travelled = transform.position - beforeMove;
+        DistanceMoved += new Vector2(travelled.x, travelled.z).magnitude;
 
         IsBlocking = action.Block && equipment.CanBlock;
         if (action.Attack && !IsBlocking && attackCooldownRemaining <= 0f)
@@ -106,6 +123,7 @@ public sealed class QaPlayerController : MonoBehaviour
 
         QaObservation observation = Sense(action);
         previousAction = action;
+        StepCompleted?.Invoke();
         return observation;
     }
 
@@ -169,6 +187,7 @@ public sealed class QaPlayerController : MonoBehaviour
                 powerupCount++;
                 metrics.PowerupsUsed++;
                 UseItem(loot.Item);
+                PickupCollected?.Invoke(loot.Item, loot.transform.position);
             }
         }
     }

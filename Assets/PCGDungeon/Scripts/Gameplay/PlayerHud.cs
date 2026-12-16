@@ -16,7 +16,7 @@ public sealed class PlayerHud : MonoBehaviour
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     private static void Install()
     {
-        if (FindFirstObjectByType<PcgDungeonManager>() != null && FindFirstObjectByType<PlayerHud>() == null)
+        if (FindFirstObjectByType<PlayerConditionedDemo>() == null && FindFirstObjectByType<PcgDungeonManager>() != null && FindFirstObjectByType<PlayerHud>() == null)
             new GameObject("PlayerHud").AddComponent<PlayerHud>();
     }
 
@@ -30,6 +30,7 @@ public sealed class PlayerHud : MonoBehaviour
 
     private void OnGUI()
     {
+        if (FindFirstObjectByType<PlayerConditionedDemo>() != null) return;
         if (style == null)
         {
             style = new GUIStyle(GUI.skin.label) { fontSize = 18, wordWrap = false };
@@ -44,10 +45,12 @@ public sealed class PlayerHud : MonoBehaviour
 
         // Grows with the window, so the HUD stays readable on large or high-DPI screens.
         float scale = Mathf.Max(1f, Screen.height / ReferenceScreenHeight) * hudScale;
+        Matrix4x4 previousMatrix = GUI.matrix;
         GUI.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1f));
 
         GUI.Box(new Rect(10, 10, 580, 14 + lines * 26), GUIContent.none);
         GUI.Label(new Rect(20, 16, 560, lines * 26), text, style);
+        GUI.matrix = previousMatrix;
     }
 
     private string Describe()

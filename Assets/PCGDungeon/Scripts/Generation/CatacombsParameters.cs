@@ -5,6 +5,7 @@
 
 using System;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 [Serializable]
 public class CatacombsParameters
@@ -47,6 +48,46 @@ public class CatacombsParameters
     // draw exactly as it is; otherwise the fraction left over becomes one more enemy by chance, so
     // the expected count scales linearly.
     [Min(0f)] public float EnemyCountScale = 1f;
+
+    // Puzzle set rooms: square rooms of PuzzleRoomSize carved while subdividing, each with exactly two
+    // 1-tile doorways (an entrance and an exit straight across from it) and a lever. Both doorways close
+    // behind the player (the Hell arena barrier) until the lever is pulled. They are kept like treasure
+    // templates (no hallway or fill-voids room may open a third way in), and a layout is retried until
+    // it has this many. A pulled lever reopens the room, so keys and the exit may lie beyond one.
+    // 0 leaves today's levels unchanged.
+    [Min(0)] public int PuzzleRoomCount = 0;
+    [Min(5)] public int PuzzleRoomSize = 5;
+
+    // Optional arenas: ordinary rooms with one or two doorways that close behind the player until the
+    // monsters inside are dead. Nothing the level needs lies behind an arena, so every one can be skipped.
+    [FormerlySerializedAs("SealedRoomCount"), Min(0)] public int ArenaRoomCount = 0;
+    // Smallest side an arena may have, so there is space to fight and dodge.
+    [FormerlySerializedAs("SealedRoomMinSize"), Min(4)] public int ArenaRoomMinSize = 6;
+    // Monsters per arena, drawn from the Hell Settings' room boss roster.
+    [Range(1, 3)] public int ArenaEnemyMin = 1;
+    [Range(1, 3)] public int ArenaEnemyMax = 3;
+    // Breakable crates per arena, for cover against shots.
+    [Range(0, 6)] public int ArenaCoverCrates = 4;
+    // Training curriculum: arenas spawn the settings' basic enemy list (the original Enemy) instead of
+    // the Hell champions, given ArenaBasicEnemyHealth each (the champions average 7: Imp 5, Brute 10,
+    // Caster 6; the basic Enemy prefab has 3). Ignores the monster mix weights for arenas.
+    public bool ArenaBasicEnemies = false;
+    [Min(0.5f)] public float ArenaBasicEnemyHealth = 7f;
+
+    // Monster mix: relative weights for the Hell monsters in GenerationSettings' Catacombs Monsters
+    // list (Ash Imp, Cinder Brute, Ember Caster, in that order). Ordinary rooms draw each enemy by these
+    // weights, and arenas draw their champions (Hell Settings' room bosses, same order) by them too.
+    // All three 0 keeps the settings' own enemy list and the arenas' fixed rotation, as before.
+    //   Imp: fast, weak, 0.25 s windup - tests reaction.  Brute: slow, hits hard, 0.85 s windup.
+    //   Caster: ranged shots, 0.65 s windup - tests dodging and cover.
+    [Min(0f)] public float ImpWeight = 0f;
+    [Min(0f)] public float BruteWeight = 0f;
+    [Min(0f)] public float CasterWeight = 0f;
+    // Multiplies every Catacombs enemy's attack windup (ordinary rooms and arenas). Below 1 gives the
+    // player less time to step out of a swing or shot; above 1 gives more. 1 keeps each prefab's own.
+    [Range(0.25f, 3f)] public float EnemyWindupScale = 1f;
+
+    public bool UsesMonsterMix => ImpWeight + BruteWeight + CasterWeight > 0f;
 
     // The layout restarts until fill voids reaches this many floor tiles. Diablo asks
     // for 700 of its 38x38 interior; this is the same share of our 44x44 one.

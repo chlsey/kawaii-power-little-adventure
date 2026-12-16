@@ -12,7 +12,9 @@ public enum RoomType
     Puzzle,
     Treasure,
     // Holds the key that opens the exit room.
-    Key
+    Key,
+    // A sealed room whose monsters must all die before its doorways reopen.
+    Arena
 }
 
 public class Room : MonoBehaviour

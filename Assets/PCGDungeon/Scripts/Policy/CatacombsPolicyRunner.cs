@@ -2,7 +2,7 @@ using Kcccr.UnityReinforcementLearning;
 using UnityEngine;
 
 // Chooses the next Catacombs level's parameters from the player's recent rounds with the trained
-// PCG model (Assets/DemoModels/PCGCatacombs). Record each finished round, then call Decide.
+// PCG model (Assets/DemoModels/PCGCatacombsPhase1). Record each finished round, then call Decide.
 public class CatacombsPolicyRunner : MonoBehaviour
 {
     public enum PolicyMode { Settings, Trained }

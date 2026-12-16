@@ -11,6 +11,9 @@ public sealed class QaEnemy : MonoBehaviour
     private bool hasBrain;
     public float Health => health;
 
+    // For spawners that tune a prefab's toughness, e.g. Catacombs arenas using the basic enemy.
+    public void SetHealth(float value) => health = Mathf.Max(0.01f, value);
+
     private void Awake()
     {
         // EnemyBrain deals timed attacks instead, so contact damage would hit twice.

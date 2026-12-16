@@ -81,6 +81,8 @@ public class Data
     [SerializeField] public List<ObjectList> enemies = new List<ObjectList>();
     [Tooltip("Shuffle through the enemy list before repeating a type. Off retains independent random picks.")]
     public bool distributeEnemyVarieties;
+    [Tooltip("Catacombs monster mix: Ash Imp, Cinder Brute, Ember Caster, in that order. Used when the Catacombs Imp/Brute/Caster weights are not all 0.")]
+    public List<ObjectList> catacombsMonsters = new List<ObjectList>();
     [SerializeField] public List<ObjectList> bosses = new List<ObjectList>();
     [SerializeField] public List<ObjectList> breakables = new List<ObjectList>();
     [SerializeField] public List<ObjectList> staticObjects = new List<ObjectList>();

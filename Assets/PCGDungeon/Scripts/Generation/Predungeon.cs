@@ -29,6 +29,13 @@ public class PreRoom
     // Points out of the room through its doorway, toward the room it budded from,
     // so stage two can turn a template to face it. Zero for rooms that did not bud.
     public Vector2Int EntrySide;
+    // A Catacombs room whose doorways close behind the player until its challenge is beaten:
+    // an optional arena, or a puzzle set room (SetPuzzle).
+    public bool Sealed;
+    // A Catacombs puzzle set room: fixed size, exactly two 1-tile doorways on opposite sides, and a
+    // lever on LeverCell, off the straight line between the doorways. Always Sealed too.
+    public bool SetPuzzle;
+    public Vector2Int LeverCell;
 
     // The tiles corridors start and end on: one tile for an odd tile count and two
     // for an even one, as close to the centre as the grid allows.
@@ -452,6 +459,33 @@ public class Predungeon
 
     // How many rooms away each room is from start along RoomLinks, or -1 if it cannot
     // be reached. Paths may not pass through blocked, e.g. a room behind a locked door.
+    public int[] RoomHops(int start, ICollection<int> blocked)
+    {
+        if (RoomLinks == null)
+            LinkRooms();
+
+        int[] hops = new int[Rooms.Count];
+        for (int i = 0; i < hops.Length; i++)
+            hops[i] = -1;
+
+        Queue<int> open = new Queue<int>();
+        hops[start] = 0;
+        open.Enqueue(start);
+        while (open.Count > 0)
+        {
+            int room = open.Dequeue();
+            foreach (int next in RoomLinks[room])
+            {
+                if (hops[next] >= 0 || blocked.Contains(next))
+                    continue;
+                hops[next] = hops[room] + 1;
+                open.Enqueue(next);
+            }
+        }
+
+        return hops;
+    }
+
     public int[] RoomHops(int start, int blocked = -1)
     {
         if (RoomLinks == null)

@@ -113,6 +113,7 @@ public partial class Generator : MonoBehaviour
     public List<ObjectList> Enemies { get => enemies; }
     public int AmountOfAdjacentRoomsToConnect { get => amountOfAdjacentRoomsToConnect; }
     public GenerationSettings GenerationSettings { get => generationSettings; }
+    public Predungeon CurrentPredungeon { get; private set; }
     public List<Room> PuzzleRooms { get => puzzleRooms; }
     public int RequestedPuzzleRoomCount { get => puzzleRoomCount; }
     public bool ExitRequiresKey { get => exitRequiresKey; }
@@ -400,6 +401,7 @@ public partial class Generator : MonoBehaviour
     private bool Generate()
     {
         Predungeon predungeon = CreatePredungeonGenerator().Generate();
+        CurrentPredungeon = predungeon;
 
         if (predungeon == null)
         {
@@ -427,6 +429,7 @@ public partial class Generator : MonoBehaviour
             MinKeyDistanceFromExit = minKeyDistanceFromExit,
             TreasureRoomCount = treasureRoomCount,
             MinTreasureSeparation = minTreasureSeparation,
+            // Catacombs get barrier-locked puzzle set rooms and arenas from CatacombsParameters instead.
             PuzzleRoomCount = puzzleRoomCount,
         });
 
@@ -453,14 +456,18 @@ public partial class Generator : MonoBehaviour
         SpawnEntities();
 
         if (dungeonType == DungeonType.Catacombs)
+        {
             SharpenEnemySenses(catacombsParameters.EnemySightRange, catacombsParameters.EnemyChasePastRoom);
+            ScaleEnemyWindups(catacombsParameters.EnemyWindupScale);
+        }
 
         LockExitAndPlaceKey(predungeon);
 
         SpawnQaPlaceholders();
 
-        SpawnPuzzles();
+        SpawnPuzzles(predungeon);
         if (dungeonType == DungeonType.Hell && !SetupHellArenas(predungeon)) return false;
+        if (dungeonType == DungeonType.Catacombs && !SetupSealedArenas(predungeon)) return false;
 
         return true;
     }
@@ -470,6 +477,41 @@ public partial class Generator : MonoBehaviour
     {
         foreach (EnemyBrain enemy in GetComponentsInChildren<EnemyBrain>(true))
             enemy.ConfigureSenses(sightRange, chasePastRoom);
+    }
+
+    // Arena champions spawn on entry, so BossRoomEncounter applies the same scale to them.
+    private void ScaleEnemyWindups(float scale)
+    {
+        if (Mathf.Approximately(scale, 1f))
+            return;
+        foreach (EnemyBrain enemy in GetComponentsInChildren<EnemyBrain>(true))
+            enemy.ScaleWindup(scale);
+    }
+
+    // Catacombs only: weights set and the three monster prefabs assigned.
+    private bool UsesCatacombsMonsterMix()
+    {
+        if (dungeonType != DungeonType.Catacombs || !catacombsParameters.UsesMonsterMix)
+            return false;
+        List<ObjectList> monsters = generationSettings.generation.catacombsMonsters;
+        if (monsters != null && monsters.Count >= 3 && monsters.Take(3).All(m => m != null && m.gameObject != null))
+            return true;
+        Debug.LogError("The Catacombs monster weights are set, but Catacombs Monsters needs Ash Imp, Cinder Brute and Ember Caster assigned; using the enemy list.");
+        return false;
+    }
+
+    // 0 Imp, 1 Brute, 2 Caster, drawn by the Catacombs weights. One draw.
+    private int PickCatacombsMonster()
+    {
+        float[] weights = { catacombsParameters.ImpWeight, catacombsParameters.BruteWeight, catacombsParameters.CasterWeight };
+        float roll = Random.Range(0f, weights.Sum());
+        for (int i = 0; i < weights.Length; i++)
+        {
+            if (weights[i] > 0f && roll < weights[i])
+                return i;
+            roll -= weights[i];
+        }
+        return System.Array.FindLastIndex(weights, w => w > 0f);
     }
 
     private IPredungeonGenerator CreatePredungeonGenerator()
@@ -613,16 +655,28 @@ public partial class Generator : MonoBehaviour
             parentRooms[i].Type = predungeon.Rooms[i].Role;
             if (parentRooms[i].Type == RoomType.Puzzle)
                 puzzleRooms.Add(parentRooms[i]);
+            // A puzzle set room's lever tile was chosen in the layout; keep loot and decorations off it.
+            if (predungeon.Rooms[i].SetPuzzle)
+                occupiedTiles.Add(predungeon.Rooms[i].LeverCell);
         }
     }
 
-    private void SpawnPuzzles()
+    private void SpawnPuzzles(Predungeon plan)
     {
         foreach (Room room in puzzleRooms)
         {
-            RoomPuzzle puzzle = SpawnPuzzle(room);
+            int index = System.Array.IndexOf(parentRooms, room);
+            PreRoom preRoom = index >= 0 ? plan.Rooms[index] : null;
+            RoomPuzzle puzzle = SpawnPuzzle(room, preRoom != null && preRoom.SetPuzzle ? preRoom.LeverCell : (Vector2Int?)null);
             if (puzzle == null)
                 continue;
+
+            // A Catacombs puzzle set room has no doors; arena barriers close its two doorways instead.
+            if (preRoom != null && preRoom.Sealed)
+            {
+                room.gameObject.AddComponent<PuzzleRoom>().Setup(puzzle, new List<DungeonDoor>(), BuildBarriers(plan, index), RoomBounds(room, -1f));
+                continue;
+            }
 
             // Doors sit in the doorway just outside the floor, and slide sideways
             // when open, so search a couple of tiles past the room's edge.
@@ -636,30 +690,39 @@ public partial class Generator : MonoBehaviour
                     roomDoors.Add(door);
             }
 
-            room.gameObject.AddComponent<PuzzleRoom>().Setup(puzzle, roomDoors, RoomBounds(room, -1f));
+            room.gameObject.AddComponent<PuzzleRoom>().Setup(puzzle, roomDoors, new List<GameObject>(), RoomBounds(room, -1f));
         }
     }
 
-    // Places the puzzle on a floor tile at least one tile in from the walls.
-    private RoomPuzzle SpawnPuzzle(Room room)
+    // Places the puzzle on the layout's lever tile when it chose one, else on a floor tile at least
+    // one tile in from the walls.
+    private RoomPuzzle SpawnPuzzle(Room room, Vector2Int? leverCell = null)
     {
-        Bounds inner = RoomBounds(room, -1f);
-        List<Transform> tiles = new List<Transform>();
-        for (int i = 0; i < room.transform.childCount; i++)
+        Vector3 floor;
+        if (leverCell.HasValue && area[leverCell.Value.x, leverCell.Value.y] != null)
         {
-            Transform child = room.transform.GetChild(i);
-            if (child.CompareTag("Floor") && !room.MidPoints.Contains(child.gameObject)
-                && !room.Corners.Contains(child.gameObject) && inner.Contains(child.position) && !IsOccupied(child))
-                tiles.Add(child);
+            floor = area[leverCell.Value.x, leverCell.Value.y].transform.position;
         }
-
-        if (tiles.Count == 0)
+        else
         {
-            Debug.LogWarning($"{room.name} is too small for a puzzle.");
-            return null;
-        }
+            Bounds inner = RoomBounds(room, -1f);
+            List<Transform> tiles = new List<Transform>();
+            for (int i = 0; i < room.transform.childCount; i++)
+            {
+                Transform child = room.transform.GetChild(i);
+                if (child.CompareTag("Floor") && !room.MidPoints.Contains(child.gameObject)
+                    && !room.Corners.Contains(child.gameObject) && inner.Contains(child.position) && !IsOccupied(child))
+                    tiles.Add(child);
+            }
 
-        Vector3 floor = tiles[Random.Range(0, tiles.Count)].position;
+            if (tiles.Count == 0)
+            {
+                Debug.LogWarning($"{room.name} is too small for a puzzle.");
+                return null;
+            }
+
+            floor = tiles[Random.Range(0, tiles.Count)].position;
+        }
         // Entries added in the Inspector without a prefab assigned are skipped.
         List<GameObject> puzzlePrefabs = new List<GameObject>();
         if (puzzles != null)
@@ -2159,7 +2222,7 @@ public partial class Generator : MonoBehaviour
             for (int i = 0; i < parentRooms.Length; i++)
             {
 
-                if (PlayerSpawnRoom != parentRooms[i] && bossSpawnRoom != parentRooms[i] && parentRooms[i].Type != RoomType.Puzzle)
+                if (PlayerSpawnRoom != parentRooms[i] && bossSpawnRoom != parentRooms[i] && parentRooms[i].Type != RoomType.Puzzle && parentRooms[i].Type != RoomType.Arena)
                 {
                     int area = 0;
 
@@ -2196,11 +2259,13 @@ public partial class Generator : MonoBehaviour
                             {
                                 Vector3 pos = tempChild.transform.position;
 
-                                int randomEnemy = NextEnemyVariety(varietyDeck);
+                                // The Catacombs monster mix replaces the settings' list only when its weights are set.
+                                bool mixed = UsesCatacombsMonsterMix();
+                                ObjectList pick = mixed ? generationSettings.generation.catacombsMonsters[PickCatacombsMonster()] : Enemies[NextEnemyVariety(varietyDeck)];
                                 int randomRotation = Random.Range(-360, 361);
-                                GameObject tempEnemy = Instantiate(Enemies[randomEnemy].gameObject, new Vector3(pos.x, pos.y + Enemies[randomEnemy].gameObject.transform.position.y, pos.z), Quaternion.Euler(0, randomRotation, 0), parentRooms[i].transform);
-                                tempEnemy.name = Enemies[randomEnemy].name;
-                                if (generationSettings.generation.distributeEnemyVarieties)
+                                GameObject tempEnemy = Instantiate(pick.gameObject, new Vector3(pos.x, pos.y + pick.gameObject.transform.position.y, pos.z), Quaternion.Euler(0, randomRotation, 0), parentRooms[i].transform);
+                                tempEnemy.name = pick.name;
+                                if (mixed || generationSettings.generation.distributeEnemyVarieties)
                                     occupiedTiles.Add(new Vector2Int(Mathf.RoundToInt(pos.x), Mathf.RoundToInt(pos.z)));
                                 
 

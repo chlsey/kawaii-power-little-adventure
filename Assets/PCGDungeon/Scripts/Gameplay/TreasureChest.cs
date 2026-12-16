@@ -28,6 +28,7 @@ public sealed class TreasureChest : MonoBehaviour, IInteractable
     private Vector3 baseScale;
 
     public bool IsOpen { get; private set; }
+    public IReadOnlyList<ItemDefinition> Contents => contents;
     public GameObject FallbackPickup { get => fallbackPickup; set => fallbackPickup = value; }
 
     private void Awake()
