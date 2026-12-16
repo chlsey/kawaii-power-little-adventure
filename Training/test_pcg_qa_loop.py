@@ -127,6 +127,37 @@ def test_read_evidence(tmp_path):
         loop.read_evidence(tmp_path, [{"id": "a"}, {"id": "missing"}])
 
 
+# a suite that errors after saving every episode is kept; one missing episodes is retried once, then fails
+def test_play_tolerates_exit_errors_and_retries(tmp_path, monkeypatch):
+    config = yaml.safe_load(CONFIG.read_text(encoding="utf-8"))
+    config.update(environments=1)
+    candidates = [{"id": "a", "seed": 1, "action": [0.0] * loop.ACTION_SIZE},
+                  {"id": "b", "seed": 2, "action": [0.0] * loop.ACTION_SIZE}]
+    outcomes = []
+
+    def fake_run(command, cwd, stdout, stderr):
+        code, played = outcomes.pop(0)
+        output = Path(command[-1]).parent / "qa-run-x" / "nodes" / "pcg" / "trials" / "t" / "output"
+        output.mkdir(parents=True)
+        (output / "episodes.jsonl").write_text(
+            "".join(json.dumps({"report": {"evidence": evidence(candidate_id=i)}}) + "\n" for i in played), encoding="utf-8")
+        return type("Done", (), {"returncode": code})()
+
+    monkeypatch.setattr(loop.subprocess, "run", fake_run)
+    runner = loop.SuiteRunner(config, tmp_path / "r1", CONFIG.parent)
+    outcomes[:] = [(1, ["a", "b"])]
+    assert [r["candidate_id"] for r in runner.play(candidates, 1)] == ["a", "b"]
+    assert not (tmp_path / "r1" / "u0001r").exists()
+
+    outcomes[:] = [(1, ["a"]), (0, ["a", "b"])]
+    assert [r["candidate_id"] for r in runner.play(candidates, 2)] == ["a", "b"]
+    assert (tmp_path / "r1" / "u0002r").is_dir()
+
+    outcomes[:] = [(1, ["a"]), (1, [])]
+    with pytest.raises(loop.SuiteFailed):
+        runner.play(candidates, 3)
+
+
 # candidates split evenly across environments, each carrying the trial settings
 def test_suite_splits_candidates(tmp_path):
     config = yaml.safe_load(CONFIG.read_text(encoding="utf-8"))
