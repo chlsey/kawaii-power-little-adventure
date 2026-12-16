@@ -1,5 +1,8 @@
 # Catacombs player-tailored PCG model
 
+The [latest Catacombs PCG export](../PCGCatacombsPhase1/README.md) is the December 12 Phase 1 ONNX.
+The December 10 export documented here matches the four-input, five-output runtime on `main`.
+
 `pcg_catacombs.onnx` picks Catacombs generation settings from a summary of the player's last few rounds. It was
 trained with PPO against simulated players (the QA agent with slowed reactions and movement) on 2026-12-10, run
 `1210-025706`, update 40 of 40. Training notes: `docs/pcg-train-log.md` in the rein-powered-QA-framework repo,

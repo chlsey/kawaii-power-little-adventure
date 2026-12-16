@@ -1,9 +1,9 @@
 # Catacombs PCG model, curriculum phase 1
 
-**This model does not run on `main` yet.** It needs the player state, arena actions and arena generator from the
-`pcg-training-loop-mac` branch (game commit `d73f2d2` or later). `main`'s `CatacombsPlayerState` builds 4 inputs
-and `CatacombsPolicyMapping` expects 5 outputs, so this model throws there. `main` keeps using
-`Assets/DemoModels/PCGCatacombs/pcg_catacombs.onnx` until that code is merged.
+**Latest Catacombs PCG export.** [Download the Phase 1 ONNX](pcg_catacombs_phase1.onnx), trained on December 12, 2026.
+
+This export uses the 20-input, seven-output runtime on `pcg-training-loop-mac` at game commit `d73f2d2` or later.
+The four-input, five-output runtime on `main` pairs with the [December 10 export](../PCGCatacombs/README.md).
 
 `pcg_catacombs_phase1.onnx` picks Catacombs generation settings, including arenas, from a 20-number summary of the
 player's last few rounds. It was trained with PPO against simulated players (the QA agent with slowed reactions
