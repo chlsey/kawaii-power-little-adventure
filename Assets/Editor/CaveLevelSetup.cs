@@ -25,6 +25,7 @@ public static class CaveLevelSetup
             if (settings == null)
             {
                 settings = UnityEngine.Object.Instantiate(source);
+                settings.generation.caves = new CaveParameters();
                 settings.name = "CavesSettings";
                 AssetDatabase.CreateAsset(settings, SettingsPath);
             }
@@ -32,8 +33,6 @@ public static class CaveLevelSetup
             data.dungeonType = DungeonType.Caves;
             data.areaWidth = data.areaHeight = 64;
             data.puzzleRoomCount = 0;
-            data.caveLavaPools = 2;
-            data.caveLavaRivers = 1;
             data.caveFloorMaterial = Material("CaveEarth", new Color(0.30f, 0.25f, 0.19f));
             data.caveRockMaterial = Material("CaveBasalt", new Color(0.27f, 0.26f, 0.29f));
             data.caveLavaMaterial = Material("CaveLava", new Color(1f, 0.19f, 0.015f));

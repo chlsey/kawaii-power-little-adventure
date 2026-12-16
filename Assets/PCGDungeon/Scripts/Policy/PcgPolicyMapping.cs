@@ -25,6 +25,7 @@ public static class PcgPolicyMapping
         {
             Seed = seed,
             RoomCount = roomCount,
+            Caves = fixedLayout.dungeonType == DungeonType.Caves ? fixedLayout.caves.Copy() : null,
             AreaWidth = fixedLayout.areaWidth,
             AreaHeight = fixedLayout.areaHeight,
             MinRoomWidth = fixedLayout.minRoomWidth,
