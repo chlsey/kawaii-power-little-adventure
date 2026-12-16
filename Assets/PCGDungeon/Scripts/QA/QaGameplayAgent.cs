@@ -50,6 +50,16 @@ public sealed class QaGameplayAgent : IDisposable
     public int ExitTrailActions { get; private set; }
     public string Objective => objective == null ? "" : objective.Kind.ToString();
 
+    // Simulated player skill for PCG training. The defaults (0 and 1) keep the agent as evaluated.
+    // ReactionSeconds: an enemy must stay within attack reach this long before the player swings at it,
+    // and a windup must have run this long before the player dodges or blocks it.
+    public float ReactionSeconds { get; set; }
+    // Fraction of full movement speed, in (0, 1]. Every move command is scaled by it.
+    public float MoveSpeedScale { get; set; } = 1f;
+    // Swings held back because the enemy in reach had not been there for ReactionSeconds yet.
+    public int AttacksWithheld { get; private set; }
+    private int enemyInReachSteps;
+
     public QaGameplayAgent(QaPlayerController player, ModelSensorPackage sensors,
         Func<float[], float[]> predict, int seed, Vector2 actionDeviation,
         int requiredKeys, int requiredPuzzles, int requiredArenas, bool gameplay = true, bool surveyCatacombs = false)
@@ -91,8 +101,48 @@ public sealed class QaGameplayAgent : IDisposable
 
     public void Step()
     {
-        QaAction action = Decide();
+        QaAction action = ApplySkill(Decide());
         player.ApplyAction(action, !gameplay || exitAvailable);
+    }
+
+    // Distance one action moves the (possibly slowed) player.
+    private float MoveDistance =>
+        player.CurrentMoveSpeed * Mathf.Clamp(MoveSpeedScale, 0.01f, 1f) * QaPlayerController.StepDurationSeconds;
+
+    private QaAction ApplySkill(QaAction action)
+    {
+        bool attack = action.Attack;
+        if (ReactionSeconds > 0f)
+        {
+            // Swings with no enemy in reach (breaking crates) are not reactions and stay as decided.
+            float reach = player.CurrentAttackRange * 1.5f + 0.25f;
+            bool inReach = false;
+            foreach (QaEnemy enemy in sensors.VisibleEnemies)
+            {
+                if (enemy != null && Flat(enemy.transform.position - actor.transform.position).sqrMagnitude <= reach * reach)
+                {
+                    inReach = true;
+                    break;
+                }
+            }
+            enemyInReachSteps = inReach ? enemyInReachSteps + 1 : 0;
+            if (inReach && attack && enemyInReachSteps * QaPlayerController.StepDurationSeconds <= ReactionSeconds)
+            {
+                attack = false;
+                AttacksWithheld++;
+            }
+        }
+        float moveX = action.MoveX, moveY = action.MoveY;
+        if (MoveSpeedScale < 1f)
+        {
+            // Normalize first, as the controller does, so diagonal moves slow down as much as straight ones.
+            var move = new Vector2(moveX, moveY);
+            if (move.sqrMagnitude > 1f) move.Normalize();
+            move *= Mathf.Clamp(MoveSpeedScale, 0.01f, 1f);
+            moveX = move.x;
+            moveY = move.y;
+        }
+        return new QaAction(moveX, moveY, attack, action.Interact, action.Ability);
     }
 
     private QaAction Decide()
@@ -320,7 +370,7 @@ public sealed class QaGameplayAgent : IDisposable
             }
         }
 
-        float moveDistance = player.CurrentMoveSpeed * QaPlayerController.StepDurationSeconds;
+        float moveDistance = MoveDistance;
         Vector3 move = Vector3.ClampMagnitude(Flat(exitTrail[trailIndex] - position) / moveDistance, 1f);
         if (!HasGround(move))
         {
@@ -337,7 +387,7 @@ public sealed class QaGameplayAgent : IDisposable
         Bounds? goal = objective?.Bounds;
         if (!goal.HasValue && exitAvailable)
             goal = rememberedExit;
-        float moveDistance = player.CurrentMoveSpeed * QaPlayerController.StepDurationSeconds;
+        float moveDistance = MoveDistance;
         bool exhausted = Navigator.Status == "observed_space_exhausted" || Navigator.Status == "origin_blocked";
         if (!exitAvailable && objective == null && needsViewpoint && player.Metrics.StepCount >= 2400)
             exhausted = true;
@@ -389,6 +439,7 @@ public sealed class QaGameplayAgent : IDisposable
                 bestDistance = distance;
             }
             if (brain != null && brain.RemainingWindup >= 0f && brain.RemainingWindup <= 0.30f &&
+                brain.WindupTime - brain.RemainingWindup >= ReactionSeconds &&
                 distance <= brain.AttackRange + 0.35f && distance - brain.AttackRange < closestThreat)
             {
                 imminent = brain;
@@ -428,7 +479,7 @@ public sealed class QaGameplayAgent : IDisposable
             direction = FindStep(evade);
             if (player.Equipment.CanBlock)
             {
-                float moveDistance = player.CurrentMoveSpeed * QaPlayerController.StepDurationSeconds;
+                float moveDistance = MoveDistance;
                 float distanceAfterStep = Flat(imminent.transform.position - position - direction * moveDistance).magnitude;
                 block = direction == Vector3.zero || (imminent.AttackStyle == EnemyBrain.AttackType.Melee &&
                     distanceAfterStep < imminent.AttackRange && imminent.RemainingWindup <= 0.12f);
@@ -453,7 +504,7 @@ public sealed class QaGameplayAgent : IDisposable
 
     private Vector3 FindStep(Vector3 direction)
     {
-        float distance = player.CurrentMoveSpeed * QaPlayerController.StepDurationSeconds;
+        float distance = MoveDistance;
         foreach (float angle in DodgeAngles)
         {
             Vector3 step = Quaternion.AngleAxis(angle, Vector3.up) * direction;
@@ -469,7 +520,7 @@ public sealed class QaGameplayAgent : IDisposable
         if (move.sqrMagnitude < 0.0001f)
             return true;
         Vector3 at = actor.transform.position + Vector3.ClampMagnitude(move, 1f) *
-            (player.CurrentMoveSpeed * QaPlayerController.StepDurationSeconds);
+            MoveDistance;
         return recovery.HasFloor(at);
     }
 

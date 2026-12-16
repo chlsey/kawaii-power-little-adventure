@@ -1,0 +1,67 @@
+# Catacombs PCG policy, curriculum phase 2 (pcg_qa_loop.py). Relative paths resolve from this file.
+# Resumes the phase 1 retrain (run 1212-110518, update 40) with the full-game QA agent (QaGameplayAgent,
+# merged from qa-updated-levels): it pulls levers, fights the Imp, Brute and Caster with dodging and blocking,
+# and clears every key, lever and arena before it takes the exit. The content is the agent's benchmark
+# profile: the three monsters (weights 1/1/1) in rooms and arenas, champion arenas, 2 lever puzzle rooms,
+# windup scale 1. The model's 20 inputs and 7 outputs are unchanged, so it continues from its checkpoint.
+level: catacombs
+resume: ../../rein-powered-QA-framework/examples/dungeon-navigation/runs/pcg/1212-110518/checkpoints/update-0040.zip
+run_root: ../../rein-powered-QA-framework/examples/dungeon-navigation/runs/pcg   # keep short: Windows path limit
+framework: ../../rein-powered-QA-framework
+rl_package: ../../unity-reinforcement-learning
+image: qa-catacombs:phase2                            # fixtures/catacombs/build.ps1 -Image qa-catacombs:phase2
+# The full-game agent's movement actor (Assets/DemoModels/QAFullGameplay/cathedral_waypoint_mean.onnx, same
+# SHA-256 af667067...).
+qa_model: ../../rein-powered-QA-framework/examples/dungeon-navigation/models/cathedral-ppo/mean.onnx
+unity_editor: C:/Program Files/Unity/Hub/Editor/6000.3.4f1/Editor/Unity.exe
+conversion_cache: ../../rein-powered-QA-framework/examples/dungeon-navigation/runs/model-cache
+
+trained_actions: [grid_width, grid_height, max_room_size, exit_key_count, enemy_count, arena_room_count, arena_enemies]
+updates: 40
+environments: 6                # containers per suite run; must divide the levels per update
+max_concurrent_containers: 6
+seed: 0
+
+# The same simulated players as phase 1 (player_state.py), so the resumed policy keeps its inputs.
+players:
+  reaction_seconds: [0.0, 0.3, 0.6, 1.0]
+  move_speed_scale: [1.0, 0.75, 0.5]
+  copies: 4                    # 12 profiles x 4 = 48 players, 48 PPO samples per update
+  seeds_per_player: 2          # 96 levels per update
+  history_rounds: 4
+  session_updates: 5
+
+# Used only for a fresh start; a resumed run keeps the checkpoint's PPO settings.
+ppo:
+  learning_rate: 3.0e-4
+  batch_size: 24
+  n_epochs: 10
+  gamma: 0.0
+  ent_coef: 0.0
+  log_std_init: -1.0
+  net_arch: [64, 64]
+
+# Phase 1 reward v3 (arenas 1.5). The time cap moves 1000 steps later: the agent now solves 2 lever rooms
+# and clears every arena before exiting (benchmark median 3,300 actions with 3 keys, 2 levers, 1 arena).
+reward:
+  clear: 1.0
+  death: -0.5
+  generation_failed: -1.0
+  pressure: 1.0
+  damage_full: [2, 6]
+  damage_zero: [0, 9]
+  rooms: 0.0
+  keys: 0.0
+  enemies: 0.0
+  kills: 0.75
+  kills_max: 15
+  arenas: 1.5
+  arenas_max: 2
+  steps_cap: [4400, 6400]
+
+trial:
+  gameplay_agent: true
+  action_limit: 7200           # the agent's evaluated cap
+  arena_basic_enemies: false   # champion arenas
+  puzzle_room_count: 2
+  monster_weights: [1, 1, 1]   # Imp, Brute, Caster

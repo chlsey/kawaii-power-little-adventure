@@ -103,6 +103,32 @@ class RewardWeights:
     arenas: float = 0.0
     arenas_max: float = 2.0                          # arenas cleared for full arena credit
     steps_cap: tuple[float, float] = (3400.0, 5400.0)  # content credit falls from full to 0 across these steps
+    # Per-player pressure band: damage_full and damage_zero are the most skilled player's band, scaled down to
+    # band_min_scale for the least skilled. Skill comes from the player profile (reaction time and move
+    # speed), weighted by band_reaction_weight. band_min_scale 1 gives every player the same band.
+    band_min_scale: float = 1.0
+    band_reaction_weight: float = 0.7
+    band_reaction_max: float = 1.0                   # reaction seconds at which the reaction skill reaches 0
+    band_speed_min: float = 0.5                      # move speed scale at which the speed skill reaches 0
+
+
+def player_skill(evidence: dict, weights: RewardWeights) -> float:
+    """0 (slowest reaction and movement) to 1 (instant reaction, full speed), from the profile the trial played."""
+    reaction = float(evidence.get("player_reaction_seconds") or 0.0)
+    speed = float(evidence.get("player_move_speed_scale") or 1.0)
+    reaction_skill = float(np.clip(1.0 - reaction / weights.band_reaction_max, 0.0, 1.0))
+    speed_skill = float(np.clip((speed - weights.band_speed_min) / (1.0 - weights.band_speed_min), 0.0, 1.0))
+    return weights.band_reaction_weight * reaction_skill + (1.0 - weights.band_reaction_weight) * speed_skill
+
+
+def damage_band(evidence: dict, weights: RewardWeights) -> tuple[tuple[float, float], tuple[float, float]]:
+    """The (full, zero) damage band for this level's player."""
+    if weights.band_min_scale >= 1.0:
+        return weights.damage_full, weights.damage_zero
+    scale = weights.band_min_scale + (1.0 - weights.band_min_scale) * player_skill(evidence, weights)
+    full = (weights.damage_full[0] * scale, weights.damage_full[1] * scale)
+    zero = (weights.damage_zero[0] * scale, weights.damage_zero[1] * scale)
+    return full, zero
 
 
 def step_band(steps: float, full: Sequence[float], zero: Sequence[float]) -> float:
@@ -131,7 +157,7 @@ def score(evidence: dict, weights: RewardWeights) -> tuple[float, dict]:
         return weights.death, {"death": 1.0}
     if not evidence["reached_exit"]:
         return 0.0, {"clear": 0.0}
-    pressure = step_band(evidence["damage_taken"], weights.damage_full, weights.damage_zero)
+    pressure = step_band(evidence["damage_taken"], *damage_band(evidence, weights))
     cap_full, cap_zero = weights.steps_cap
     in_time = float(np.clip((cap_zero - evidence["steps"]) / (cap_zero - cap_full), 0.0, 1.0))
     rooms = min(evidence["room_count"] / weights.rooms_max, 1.0)
@@ -449,7 +475,15 @@ def main() -> int:
     args = parser.parse_args()
     config = yaml.safe_load(args.config.read_text(encoding="utf-8"))
     check_action_size(level_of(config))
-    root = train(config, args.config.resolve().parent, args.updates or config["updates"], args.resume)
+    base = args.config.resolve().parent
+    # A config may name its parent checkpoint (`resume:`, relative to the config); --resume overrides it.
+    resume = args.resume or (base / config["resume"] if config.get("resume") else None)
+    if resume is not None:
+        resume = resume.resolve()
+        if not resume.is_file():
+            raise FileNotFoundError(f"Resume checkpoint {resume} does not exist")
+        config["resume"] = str(resume)
+    root = train(config, base, args.updates or config["updates"], resume)
     print(f"Run saved to {root}")
     return 0
 

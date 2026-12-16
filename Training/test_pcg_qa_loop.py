@@ -218,3 +218,36 @@ def test_cathedral_training_loop_with_fake_suite(tmp_path):
     row = json.loads((root / "candidates.jsonl").read_text(encoding="utf-8").splitlines()[0])
     assert row["cathedral"] == {"GridWidth": 50} and "catacombs" not in row
     assert (root / "pcg-cathedral.onnx").stat().st_size > 0
+
+
+# per-player band: off by default; on, the fastest profile keeps the band and the slowest gets band_min_scale
+def test_damage_band_by_profile():
+    fast = {"player_reaction_seconds": 0.0, "player_move_speed_scale": 1.0}
+    slow = {"player_reaction_seconds": 1.0, "player_move_speed_scale": 0.5}
+    assert loop.damage_band(slow, loop.RewardWeights()) == ((2.0, 6.0), (0.0, 9.0))
+    weights = loop.RewardWeights(band_min_scale=0.4)
+    assert loop.damage_band(fast, weights) == ((2.0, 6.0), (0.0, 9.0))
+    full, zero = loop.damage_band(slow, weights)
+    assert full == pytest.approx((0.8, 2.4)) and zero == pytest.approx((0.0, 3.6))
+    middle = {"player_reaction_seconds": 0.5, "player_move_speed_scale": 0.75}
+    assert loop.player_skill(middle, weights) == pytest.approx(0.5)
+    # 4 damage is full pressure for the fast player and none for the slow one
+    level = {"end_reason": "exit", "reached_exit": True, "damage_taken": 4.0, "steps": 1000, "room_count": 10,
+             "exit_keys_required": 1, "enemies_spawned": 5}
+    _, fast_parts = loop.score({**level, **fast}, weights)
+    _, slow_parts = loop.score({**level, **slow}, weights)
+    assert fast_parts["pressure"] == 1.0 and slow_parts["pressure"] == 0.0
+
+
+# phase 2 configs resume their phase 1 runs with the same outputs and players, on the gameplay agent
+@pytest.mark.parametrize("name,parent", [("pcg-catacombs-phase2.yaml", PHASE1), ("pcg-cathedral-phase2.yaml", CATHEDRAL)])
+def test_phase2_configs(name, parent):
+    config = yaml.safe_load((Path(__file__).parent / name).read_text(encoding="utf-8"))
+    phase1 = yaml.safe_load(parent.read_text(encoding="utf-8"))
+    assert loop.level_of(config).name == loop.level_of(phase1).name
+    assert config["trained_actions"] == phase1["trained_actions"] and config["players"] == phase1["players"]
+    assert config["resume"].endswith("checkpoints/update-0040.zip")
+    trial = config["trial"]
+    assert trial["gameplay_agent"] is True and trial["arena_basic_enemies"] is False
+    assert trial["monster_weights"] == [1, 1, 1] and trial["puzzle_room_count"] == 2
+    loop.RewardWeights(**{key: tuple(v) if isinstance(v, list) else v for key, v in config["reward"].items()})
