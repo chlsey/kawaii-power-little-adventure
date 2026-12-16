@@ -16,6 +16,7 @@ public sealed class LeverPuzzle : RoomPuzzle, IInteractable
             handle.localRotation *= Quaternion.Euler(pulledAngle, 0f, 0f);
 
         MarkSolved();
+        player?.ReportPuzzleSolved();
         return true;
     }
 }

@@ -78,6 +78,8 @@ public sealed class CaveVisuals : MonoBehaviour
         collider.size = new Vector3(1f, 1.3f, 1f);
         collider.center = Vector3.up * 0.6f;
         collider.enabled = !bridge;
+        if (!bridge)
+            tile.AddComponent<ModelSensorTarget>().HitId = QaObjectType.Wall;
     }
 
     private Mesh lavaMesh;

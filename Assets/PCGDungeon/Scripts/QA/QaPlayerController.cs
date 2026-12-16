@@ -31,12 +31,18 @@ public sealed class QaPlayerController : MonoBehaviour
     public bool EpisodeActive => episodeActive;
     public QaEpisodeMetrics Metrics => metrics;
     public event Action EpisodeEnded;
+    public event Action<QaLootPickup> ItemCollected;
+    internal event Action<QaEnemy> EnemyDefeated;
     public PlayerEquipment Equipment => equipment;
     // Name of the last item used and when, so the HUD can confirm a pickup did something.
     public string LastPickupName { get; private set; }
     public float LastPickupTime { get; private set; }
     public float Health => health;
     public float MaxHealth => maxHealth;
+    public float CurrentAttackRange => equipment.AttackRange(attackRange);
+    public float CurrentMoveSpeed => equipment.MoveSpeed(moveSpeed);
+    public int PuzzlesSolved { get; private set; }
+    public int ArenasCleared { get; private set; }
     public bool IsDead => health <= 0f;
     // Held with the block ability while a shield is equipped. Stops incoming damage until
     // the shield breaks, but the player can't attack.
@@ -67,6 +73,8 @@ public sealed class QaPlayerController : MonoBehaviour
         stepsSinceStuckCheck = 0;
         attackCooldownRemaining = 0f;
         IsBlocking = false;
+        PuzzlesSolved = 0;
+        ArenasCleared = 0;
         equipment.ResetLoadout();
         episodeActive = true;
     }
@@ -78,7 +86,9 @@ public sealed class QaPlayerController : MonoBehaviour
     }
 
     // Applies one QA command and returns the resulting observation, matching QAEnvironment.step.
-    public QaObservation ApplyAction(QaAction action)
+    public QaObservation ApplyAction(QaAction action) => ApplyAction(action, true);
+
+    internal QaObservation ApplyAction(QaAction action, bool allowExitInteraction)
     {
         if (!episodeActive)
             throw new InvalidOperationException("Call BeginTest before applying actions.");
@@ -96,7 +106,7 @@ public sealed class QaPlayerController : MonoBehaviour
             PerformAttack();
 
         if (action.Interact)
-            PerformInteract();
+            PerformInteract(allowExitInteraction);
 
         UpdateStuckTracking();
 
@@ -141,13 +151,16 @@ public sealed class QaPlayerController : MonoBehaviour
             if (blocked) continue;
             QaEnemy enemy = hit.GetComponentInParent<QaEnemy>();
             if (enemy != null && damaged.Add(enemy) && enemy.TakeDamage(damage))
+            {
                 metrics.EnemiesKilled++;
+                EnemyDefeated?.Invoke(enemy);
+            }
             BreakableCover cover = hit.GetComponentInParent<BreakableCover>();
             if (cover != null && damaged.Add(cover)) cover.TakeDamage(damage);
         }
     }
 
-    private void PerformInteract()
+    private void PerformInteract(bool allowExitInteraction)
     {
         Collider[] hits = Physics.OverlapSphere(transform.position, interactRange);
         var used = new System.Collections.Generic.HashSet<IInteractable>();
@@ -155,12 +168,18 @@ public sealed class QaPlayerController : MonoBehaviour
         {
             // An object with several colliders is still only used once per Interact.
             IInteractable interactable = hit.GetComponentInParent<IInteractable>();
+            if (!allowExitInteraction && interactable is QaExitZone)
+                continue;
             if (interactable != null && used.Add(interactable))
                 interactable.Interact(this);
 
             CollectLoot(hit);
         }
     }
+
+    internal void ReportPuzzleSolved() => PuzzlesSolved++;
+
+    internal void ReportArenaCleared() => ArenasCleared++;
 
     public bool TryCollectLootInReach(Collider hit)
     {
@@ -175,6 +194,7 @@ public sealed class QaPlayerController : MonoBehaviour
         powerupCount++;
         metrics.PowerupsUsed++;
         UseItem(loot.Item);
+        ItemCollected?.Invoke(loot);
         return true;
     }
 

@@ -4,7 +4,8 @@ using UnityEngine;
 public enum QaPolicyMode
 {
     Random,
-    Trained
+    Trained,
+    WaypointGameplay
 }
 
 /// <summary>Chooses player commands using either the local trained ONNX policy or the seeded random baseline.</summary>
@@ -17,12 +18,29 @@ public class QaPolicyRunner : MonoBehaviour
 
     private int episodeSeed;
     private int stepIndex;
+    internal bool UsesWaypointGameplay => mode == QaPolicyMode.WaypointGameplay;
+    internal QaGameplayAgent GameplayAgent { get; private set; }
 
     // Begins a new episode's random command sequence, seeded for reproducibility.
     public void BeginEpisode(int seed)
     {
         episodeSeed = seed;
         stepIndex = 0;
+    }
+
+    internal void BeginGameplayEpisode(QaPlayerController player, ModelSensorPackage sensors,
+        int requiredKeys, int requiredPuzzles, int requiredArenas, DungeonType dungeonType)
+    {
+        EndGameplayEpisode();
+        GameplayAgent = new QaGameplayAgent(player, sensors, modelRunner.Predict, episodeSeed,
+            QaGameplayAgent.CathedralActionDeviation, requiredKeys, requiredPuzzles, requiredArenas,
+            surveyCatacombs: dungeonType == DungeonType.Catacombs);
+    }
+
+    internal void EndGameplayEpisode()
+    {
+        GameplayAgent?.Dispose();
+        GameplayAgent = null;
     }
 
     public QaAction Decide(QaObservation observation, ModelSensorSnapshot sensors)

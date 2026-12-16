@@ -26,6 +26,22 @@ The current system combines a deterministic observed-map/navigation orchestrator
 
 Select the config with `--config Training/<name>.yaml` from the game directory. The [scene guide](../Assets/Scenes/QaSingleRoomTraining.README.md#waypoint-reaching-skill-drill) owns complete launch commands and preflight behavior; the [checkpoint index](../SavedModels/qa/local-waypoint-v1/README.md) and [QA changelog](changelog/qa-player.md) own results and lineage. All positive waypoint rewards share a +5 attempt budget, below the current +50 local-objective reward floor. Skill arrival ends only the drill; the exit environment requires actual game completion. `test_waypoint_reach.py` and `test_waypoint_reach_batch.py` are the earlier frozen diagnostic launchers, not unit tests or the curriculum runner.
 
+### Full-game QA evaluation
+
+Run the waypoint gameplay bot on seeded Cathedral, Caves, Catacombs, and Hell levels with Unity 6000.3.2f1. From the game directory, with this Unity project closed:
+
+```powershell
+.\Training\run_gameplay_evaluation.ps1 -Episodes 100 -Seed 924000
+```
+
+The runner assigns a distinct seed range to each level and uses a 7,200-action cap (720 simulated seconds). A full clear requires the in-game exit, the required keys, every generated lever puzzle, and every generated arena. Invalid layouts count as failures. The Catacombs profile requests three keys, two sealed lever rooms, and one arena. It alternates the basic-enemy and champion arenas and enables the Imp, Brute, and Caster mix. The other levels use their authored settings.
+
+Use `-Level Catacombs -Seed 934000` to reproduce the Catacombs holdout on layout seeds 936000–936099.
+
+Each run writes `config.json`, `source.json`, `episodes.jsonl`, `summary.json`, and the Unity log under `Logs/qa-updated-levels/`. The per-level summary reports full clears and compares the rate with 95%. The episode records include defeated enemy names, objective counts, and movement action counts. Use `-Level` to select one level and `-Agent control` for a matched waypoint-only comparison with basic attack and interact inputs.
+
+For interactive play, select **Waypoint Gameplay** on the scene's `QaPolicyRunner`, assign an `RlModelRunner`, and set its model to [the frozen Cathedral waypoint actor](../Assets/DemoModels/QAFullGameplay/cathedral_waypoint_mean.onnx). Set **Max QA Steps** to 7200 and **Auto Reset Interval Seconds** to 0 on the `PcgDungeonManager` to match the batch episode budget. The model uses the existing 134-input, two-output waypoint contract with seeded movement sampling. The gameplay layer selects observed keys, levers, arenas, and enemies and issues standard player commands. See [the QA changelog](changelog/qa-player.md) for checkpoint provenance and measured results.
+
 ### Frozen observed-dungeon navigation checks
 
 Use `evaluate_navigation_clearance.py` for frozen QA-50 with the real observed-map coordinator, generated two-room layouts and capsule-verified local grid refinement. This differs from the historical `evaluate_two_room_navigation.py` default, which uses a privileged test-only floor/exit heuristic. The observed run never constructs that heuristic or supplies generator destinations to navigation.

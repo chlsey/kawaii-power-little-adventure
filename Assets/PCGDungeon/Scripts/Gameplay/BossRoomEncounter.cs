@@ -108,6 +108,7 @@ public sealed class BossRoomEncounter : MonoBehaviour
     private void Clear()
     {
         State = EncounterState.Cleared;
+        player?.ReportArenaCleared();
         foreach (GameObject barrier in barriers) if (barrier != null) barrier.SetActive(false);
         foreach (EnemyProjectile shot in GetComponentsInChildren<EnemyProjectile>()) shot.Cancel();
         Physics.SyncTransforms();
