@@ -1,0 +1,64 @@
+# Hell PCG policy, preliminary run (pcg_qa_loop.py). Relative paths resolve from this file.
+# Hell is a chain of sealed arenas: each locks until its monsters die and the exit waits for all of them.
+# The model reads the same 20-feature player state as the Catacombs and Cathedral models and sets all 11
+# HellPolicyMapping actions: arenas to get through (skewed to today's 4), waves per arena, monsters per
+# wave, Imp/Brute/Caster weights, boss rooms, windup and health scales, cover crates and room size.
+# Played by the full-game QA agent with the simulated player profiles. Fresh start.
+level: hell
+run_root: ../../rein-powered-QA-framework/examples/dungeon-navigation/runs/pcg   # keep short: Windows path limit
+framework: ../../rein-powered-QA-framework
+rl_package: ../../unity-reinforcement-learning
+image: qa-hell:prelim         # fixtures/catacombs/build.ps1 -Level Hell -GameRevision <this branch> -Image qa-hell:prelim
+qa_model: ../../rein-powered-QA-framework/examples/dungeon-navigation/models/cathedral-ppo/mean.onnx
+unity_editor: C:/Program Files/Unity/Hub/Editor/6000.3.4f1/Editor/Unity.exe
+conversion_cache: ../../rein-powered-QA-framework/examples/dungeon-navigation/runs/model-cache
+
+updates: 40
+trained_actions: [room_count, waves_per_room, enemies_per_wave, imp_weight, brute_weight, caster_weight,
+                  boss_room_count, enemy_windup_scale, enemy_health_scale, cover_crates, room_size]
+environments: 6
+max_concurrent_containers: 6
+seed: 0
+
+players:
+  reaction_seconds: [0.0, 0.3, 0.6, 1.0]
+  move_speed_scale: [1.0, 0.75, 0.5]
+  copies: 4
+  seeds_per_player: 2
+  history_rounds: 4
+  session_updates: 5
+
+ppo:
+  learning_rate: 3.0e-4
+  batch_size: 24
+  n_epochs: 10
+  gamma: 0.0
+  ent_coef: 0.0
+  log_std_init: -1.0           # initial spread about 0.37: room count stays at 4 unless |a| > 0.5
+  net_arch: [64, 64]
+
+# Reward v3 with the per-player pressure band (as Cathedral phase 2). Every arena must be cleared to exit,
+# so arena clears pay nothing extra (they would only pay for more rooms); kills pay up to 24 (today's
+# levels hold about 9 monsters with the Warden).
+reward:
+  clear: 1.0
+  death: -0.5
+  generation_failed: -1.0
+  pressure: 1.0
+  damage_full: [2, 6]
+  damage_zero: [0, 9]
+  band_min_scale: 0.4
+  band_reaction_weight: 0.7
+  band_reaction_max: 1.0
+  band_speed_min: 0.5
+  rooms: 0.0
+  keys: 0.0
+  enemies: 0.0
+  kills: 1.0
+  kills_max: 24
+  arenas: 0.0
+  steps_cap: [3400, 5400]
+
+trial:
+  gameplay_agent: true
+  action_limit: 7200

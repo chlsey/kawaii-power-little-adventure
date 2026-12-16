@@ -251,3 +251,16 @@ def test_phase2_configs(name, parent):
     assert trial["gameplay_agent"] is True and trial["arena_basic_enemies"] is False
     assert trial["monster_weights"] == [1, 1, 1] and trial["puzzle_room_count"] == 2
     loop.RewardWeights(**{key: tuple(v) if isinstance(v, list) else v for key, v in config["reward"].items()})
+
+
+# the Hell prelim config trains every HellPolicyMapping action, fresh, on the gameplay agent
+def test_hell_prelim_config():
+    config = yaml.safe_load((Path(__file__).parent / "pcg-hell-prelim.yaml").read_text(encoding="utf-8"))
+    level = loop.level_of(config)
+    assert level.name == "hell" and list(level.action_names) == config["trained_actions"]
+    source = level.mapping.read_text(encoding="utf-8")
+    for index, name in enumerate(level.action_names):
+        constant = "".join(part.capitalize() for part in name.split("_"))
+        assert f"public const int {constant} = {index};" in source
+    assert "resume" not in config and config["trial"]["gameplay_agent"] is True
+    loop.RewardWeights(**{key: tuple(v) if isinstance(v, list) else v for key, v in config["reward"].items()})

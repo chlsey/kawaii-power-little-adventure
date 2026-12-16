@@ -65,6 +65,9 @@ LEVELS = {
     "cathedral": Level("cathedral", "Cathedral", POLICY_DIR / "CathedralPolicyMapping.cs",
                        ("grid_width", "grid_height", "room_size", "treasure_room_chance", "exit_key_count",
                         "enemy_count", "arena_room_count", "arena_enemies", "puzzle_room_count")),
+    "hell": Level("hell", "Hell", POLICY_DIR / "HellPolicyMapping.cs",
+                  ("room_count", "waves_per_room", "enemies_per_wave", "imp_weight", "brute_weight", "caster_weight",
+                   "boss_room_count", "enemy_windup_scale", "enemy_health_scale", "cover_crates", "room_size")),
 }
 
 
