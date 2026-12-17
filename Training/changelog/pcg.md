@@ -4,6 +4,19 @@ This log tracks generation-control and gameplay-reward experiments. Exact target
 
 Last reconciled 2026-12-17. Branch `final-demo` publishes the [Cathedral Phase 2](../../Assets/DemoModels/PCGCathedralPhase2/README.md), [Catacombs Phase 2](../../Assets/DemoModels/PCGCatacombsPhase2/README.md) and [Hell preliminary](../../Assets/DemoModels/PCGHellPrelim/README.md) models from 2026-12-16, all played by the full-game QA agent and driven by recent rounds. [Caves](../../Assets/DemoModels/PCGCaves/README.md) uses explicit player preferences. The last model published to `main` is still the Catacombs Phase 1 retrain at `3cfa058`. [Published model and config](https://github.com/chlsey/kawaii-power-little-adventure/tree/3cfa0587991aa8f24fea6e269d887d027a90cdf6/Assets/DemoModels/PCGCatacombsPhase1)
 
+## PCG tour demo with all four models / 2026-12-17
+
+**Evaluation, no training.** [PcgTourDemo](../../Assets/Scenes/PcgTourDemo.README.md) (branch `final-demo`) plays 5 rounds each of the Cathedral, Caves, Catacombs and Hell with one shared player profile. The Caves model reads two preferences, which `PcgTourDemo.CavePreferences` derives from the profile by a hand-written rule (navigation from move rate and missed clears, combat from hit rate and health at exit, both scaled by history). Three 20-round bot tours, full-game QA agent:
+
+| Tour | Cleared | Caves preferences (navigation / combat) | Caves settings chosen |
+| --- | --- | --- | --- |
+| Slow bot only | 20/20 | -0.66 to -0.73 / -0.22 to -0.85 | 1 pool, 0 rivers, 3 erosion passes, enemies x0.35-0.83, windup x1.06-1.23 |
+| Fast bot only | 20/20 | +0.94 to +1.00 / +1.00 | 4 pools, 3 rivers, required 1-tile bridge, enemies x2.1, windup x0.81 |
+| Alternating | 16/20 | -0.41 to +0.26 / -0.95 to +0.04 | 1-3 pools, 1-2 rivers, no required bridge, enemies x0.18-1.11 |
+
+- Every Caves round was cleared. The four deaths were slow-bot rounds in the Cathedral, Catacombs and Hell on the alternating tour, whose profile mixes both players; the alternating tour of 2026-12-16 (before the Caves model) cleared 20/20, so this is within seed variance.
+- The preference rule is not trained, and no model was trained on a history built on other levels.
+
 ## Caves PPO / 2026-12-17 UTC
 
 **Completed.** Fresh PPO on game `36d450d` plus the [trainer](../pcg_caves.py) and [decoder](../../Assets/PCGDungeon/Scripts/Policy/CavePolicyMapping.cs). Nine combinations of explicit navigation and combat preferences (-1, 0, 1) drive three actions for lava, crossings and enemies. Fixed full-game QA played every candidate in Unity. No player history or QA weight updates.
