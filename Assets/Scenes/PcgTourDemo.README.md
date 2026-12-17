@@ -36,7 +36,7 @@ round; it is recorded like a failed round if any action was played.
 1. Reads the shared `CatacombsPlayerState` (the 20-feature summary of the last 4 rounds).
 2. Runs the current level's model and decodes it with `CathedralPolicyMapping`, `CatacombsPolicyMapping` or
    `HellPolicyMapping`, with the overrides used in training (2 lever rooms, all three monsters, and for the
-   Cathedral the exit waiting for the keys). The Caves model is decoded with `CavePolicyMapping`.
+   Cathedral the exit waiting for the keys). The Caves are decoded with `CavesPolicyMapping`.
 3. Generates the level (up to 5 seeds for the same decision) and starts the chosen player.
 4. Measures the round with `PcgRoundTracker`, a copy of the training trial's measurements, and adds it to the
    profile.
@@ -44,7 +44,7 @@ round; it is recorded like a failed round if any action was played.
 | Level | Model | Settings asset |
 |---|---|---|
 | Cathedral | `DemoModels/PCGCathedralPhase2` | `Settings.asset` (type set to Cathedral) |
-| Caves | `DemoModels/PCGCaves` (two preferences, see below) | `CavesSettings.asset` |
+| Caves | none yet: the authored flooded cave (player-profile model in training) | `CavesSettings.asset` |
 | Catacombs | `DemoModels/PCGCatacombsBand` (phase 2 + per-player damage band) | `Settings.asset` |
 | Hell | `DemoModels/PCGHellPrelim` (preliminary) | `HellGenerationSettings.asset` |
 
@@ -52,13 +52,12 @@ Each model was trained only on rounds from its own level. Carrying the profile f
 property of the shared player state, but how well each model reads a history built on another level has not been
 tested.
 
-The Caves model was trained on two explicit preferences, navigation challenge and combat intensity (each -1 to 1),
-not on player history. `PcgTourDemo.CavePreferences` derives them from the profile by a hand-written rule:
-navigation follows `move_rate` (minus a point per missed clear), combat follows a low `hit_rate` and high
-`health_at_exit`, and both are scaled by `history` so a new player gets the authored cave. The panel shows both.
-On the bot tours the fast bot got about +1 / +1 (4 pools, 3 rivers, a required one-tile bridge, enemies x2.1) and
-the slow bot about -0.7 / -0.5 (1 pool, no rivers, enemies x0.35-0.83, longer windups).
-
+The Caves are flooded: lava fills the cave except chambers around the encounter areas and the winding land paths
+and bridges between them, so the lava walls the player in like dungeon rooms. They also hold swarms of Imp, Brute
+and Caster monsters, loot chests, and lava that splashes onto land next to it (a glowing disc marks the spot for
+0.6 s; stay on it and the splash hurts). All of it is set by `CaveParameters` (`CavesSettings.asset` holds the
+authored values). The player-profile Caves model, which sets all 14 `CavesPolicyMapping` actions from the same
+20-feature profile as the other levels, is in training; until it is published the tour uses the authored cave.
 ## Rebuilding and checking
 
 - **Rebuild the scene:** Tools > PCG Tour Demo > Create Scene (or batch `-executeMethod PcgTourDemoSetup.Create`).
