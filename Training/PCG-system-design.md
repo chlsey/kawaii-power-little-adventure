@@ -179,11 +179,11 @@ The [scene guide](../Assets/Scenes/QaSingleRoomTraining.README.md#waypoint-navig
 
 **Full-game local decisions.** The optional `WaypointGameplay` mode runs a frozen two-output movement actor with Navigator 4. The game supplies objective counts at reset, and the agent finds keys, levers, enemies, arena cover, and the exit through local sensing. It uses ordinary attack, block, and interact actions. Combat pauses navigation stall accounting, and the next navigation decision rechecks the route. Recovery can follow verified, observed floor tiles or return along the player's own trail to a remembered exit view. In Catacombs, floor recovery samples visible tile centers to resolve one-tile openings between the standard navigation rays. The evaluator checks the game's exit and the completed objective counts. [Full-game evaluation workflow](README.md#full-game-qa-evaluation)
 
-**Planned PCG connection.** Use frozen full-game QA attempts to supply actual completion and requirement outcomes to a separate PCG clearability reward. The waypoint rewards belong to QA movement training. The existing generation-training path and the planned QA-to-PCG loop are described below.
+**PCG connection.** Caves uses frozen full-game QA to score each generated level. Waypoint rewards belong to QA movement training.
 
 ## PCG
 
-The goal is to train a PCG model to generate clearable maps. A trained QA bot will attempt to complete each generated map, and its results will provide feedback for PCG training.
+The Caves policy takes navigation and combat preferences and tunes lava, crossings and enemies. [The trainer](pcg_caves.py) sends one action and seed to Unity, waits for the QA result, then scores completion and profile fit.
 
 ### Current Dungeon Generation
 
@@ -196,7 +196,7 @@ The game generates a complete dungeon from a seed and a set of parameters. `PcgP
 - **Layout and content:** the player spawn is selected using distance from the boss room. Walls, corners, and configured content are added, with an exit zone in the boss room. The checked-in settings currently have no enemy, boss, or decoration prefabs assigned.
 - **Validation:** `DungeonValidator` checks generated objects/player spawn and structural puzzle-room requirements: requested room count placed, rooms exclude spawn/boss and enemies, puzzle exists inside its room and doors can bound it. These checks do not independently establish that the exit or every room can be reached, or that the local movement-only policy can solve a puzzle.
 
-The trained examples control room count alone or room count plus regular-room width and height. The existing generator chooses individual room positions and corridor routes from those parameters and the seed. Adding QA feedback is the next training objective.
+The original room-count and size policies leave room positions and corridors to the seeded generator.
 
 ### PCG Training Loop
 
@@ -250,7 +250,7 @@ The boxes show which repository owns each layer. The arrows show requests going 
 
 #### Target QA Feedback Loop
 
-The next objective is to train the PCG policy from actual gameplay attempts. The external Python backend learns the PCG policy through the PCG bridge. Inside Unity, the game controller runs the deployed player model. The optional QA adapter reports final evidence to Python for evaluation against developer-defined requirements. For this PCG use case, the requirement is to clear the generated level under the configured conditions.
+The diagram shows the proposed shared PCG bridge. Caves uses a local file exchange with `QaGameplayEvaluation` instead. Catacombs uses [QA framework suites](pcg_qa_loop.py).
 
 - Keep the QA player model fixed throughout a PCG training run so the bot's capabilities stay consistent.
 - Train that player model separately through its curriculum, then export and validate a new ONNX version before using it in a later PCG run.
@@ -363,15 +363,16 @@ The deterministic orchestrator is already implemented in the game integration; i
 
 ## Implemented examples
 
-The examples below use the same shared environment/host and model runner. Their inputs, rewards, ports, scenes, and evaluation outcomes are game-specific choices.
+Inputs, rewards, ports, scenes, and evaluation outcomes are game-specific choices.
 
 | Example | Implementation and configuration | Contract, results, and deployment |
 | --- | --- | --- |
 | Room-count generation | `PcgRlEnvironment`, `PcgPolicyMapping`, [pcg.yaml](pcg.yaml) | [Model provenance](../Assets/DemoModels/PCGRoomCount/README.md), [demo scene](../Assets/Scenes/PcgModelDemo.README.md) |
+| Caves generation | `CavePolicyMapping`, [pcg_caves.py](pcg_caves.py) | [Profile inputs and reward](../Assets/DemoModels/PCGCaves/README.md), [training and replay](README.md#caves-qa-gameplay-level) |
 | Room count and size | `PcgRlEnvironment` with room-size training enabled, `PcgLayoutPolicyMapping`, [pcg-layout.yaml](pcg-layout.yaml) | [Model provenance](../Assets/DemoModels/PCGLayout/README.md), [demo scene](../Assets/Scenes/PcgLayoutModelDemo.README.md) |
 | Player navigation | `QaPlayerRlEnvironment`, `QaPlayerPolicyMapping`, [qa-player-grid.yaml](qa-player-grid.yaml) | [Training and artifacts](README.md#qa-player-training), [sensor contract](../Assets/PCGDungeon/Scripts/QA/ModelSensorPackage.README.md), [model-test scene](../Assets/Scenes/QaPlayerModelTest.README.md) |
 | Local waypoint skill | `QaWaypointReachRlEnvironment`, `QaWaypointPolicyMapping`, [8-12 skill config](qa-player-waypoint-reach-8to12.yaml) | [Skill drill](../Assets/Scenes/QaSingleRoomTraining.README.md#waypoint-reaching-skill-drill), [checkpoint index](../SavedModels/qa/local-waypoint-v1/README.md) |
 | Orchestrated exit navigation | `QaSingleRoomRlEnvironment`, `QaNavigationCoordinator`, [frozen integration config](qa-player-waypoint-distant-exit-test.yaml) | [Distant-exit scenario and control](../Assets/Scenes/QaSingleRoomTraining.README.md#frozen-distant-exit-integration-test), [system contract](#overall-navigation-and-action-design) |
 | Attempt reporting | `DungeonQaAdapter`, game-owned Python recorder | [QA setup, evidence, and logs](../QA/README.md) |
 
-The generation models reward parameter matching, not completion. The player-training scene omits QA recording components; reporting is enabled explicitly in the QA scenes. Completion-based PCG feedback and curriculum scheduling remain planned integrations.
+The player-training scene omits QA recording components. QA scenes enable reporting explicitly. Curriculum advancement remains manual.

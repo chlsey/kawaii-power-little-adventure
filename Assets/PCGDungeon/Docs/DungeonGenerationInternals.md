@@ -176,12 +176,12 @@ The dotted branches are what Catacombs do instead of the step they leave from.
 
 Caves skip the predungeon entirely: `RunProgram` hands them to `GenerateCaves` (`Generator.Caves.cs`), which plans the level with `CaveLayout` and builds it directly. `CaveLayout` uses its own `System.Random` seeded from the level seed, so it does not share Unity's random stream.
 
-**Planning (`CaveLayout.Create`)**, up to 8 attempts, each reseeded with seed + attempt x 7919:
+**Planning (`CaveLayout.Create`)** uses the [Caves settings](DungeonTypesAndSettings.md#caves) and tries up to 32 layouts, each seeded with seed + attempt x 7919.
 
 1. **Bud**: grow rough rectangular blocks out from each other, keeping only those joined by at least three tiles, then drop any fragment that ended up disconnected.
-2. **Erode**: two passes turn rock with 6 or more floor neighbours (or 4 or more, one time in four) into floor, then open diagonal pinches.
+2. **Erode** rock with 6 or more floor neighbours (or 4 or more, one time in four) for the chosen number of passes, then open diagonal pinches.
 3. **Select centres**: the entrance is the grid centre (or the first open tile), the exit is the open tile farthest from it on foot, and the remaining encounter areas are placed farthest-point, stopping when the next one would sit within 2 tiles of another.
-4. **Add lava**: 1 to 4 pools (a small plus shape) and 1 to 3 rivers (7 to 10 tiles straight), each with a bridge at its middle, rejected if they would cut the cave in two or sit next to a centre.
+4. **Add lava** away from encounter centres, with a bridge in the middle of each river. With **Require Bridge** on, the first river runs from wall to wall and must cut off the exit without its bridge.
 5. **Accept** the plan only if every walkable tile can be reached from the entrance.
 
 **Building (`GenerateCaves`)**:
@@ -189,7 +189,7 @@ Caves skip the predungeon entirely: `RunProgram` hands them to `GenerateCaves` (
 1. One region object per centre: `Cave Entrance` (spawn), `Cave Exit` (boss and exit), `Cavern N`. Each acts as a `Room` so enemy leashes and metrics still work.
 2. Each floor tile goes under the region whose centre is nearest.
 3. Rock models line the cave boundary; lava, bridge tiles and pool lights are added by `CaveVisuals` using the Cave materials.
-4. Puzzle rooms and the exit key are switched off, then `SpawnEntities` and `SpawnQaPlaceholders` run as for other types.
+4. Puzzle rooms and the exit key are switched off. `SpawnEntities` scales enemy counts, then `GenerateCaves` scales attack windups and calls `SpawnQaPlaceholders`.
 5. Pickup colliders become triggers, so loot never blocks a one-tile bridge.
 
 ## Validation, determinism and debugging

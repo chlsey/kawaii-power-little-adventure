@@ -20,7 +20,7 @@ Rooms And Corridors, Cathedral, Catacombs and Hell share one pipeline: a pure-da
 
 ## Where settings live
 
-All level settings come from the `GenerationSettings` asset assigned to the scene's **Generator** component. The policy only supplies the seed, room count and area size for each level.
+Level defaults come from the `GenerationSettings` asset assigned to the scene's **Generator** component. The policy supplies the seed, room count and area size for each level.
 
 ```mermaid
 flowchart LR
@@ -40,7 +40,7 @@ flowchart LR
 - **Hell** uses `HellGenerationSettings.asset` for common prefabs/spawn counts and `Hell Settings.asset` for layout parameters and the sigil prefab. Monster stats live on prefabs under `Prefabs/Enemies/Hell`.
 - **Cathedral** points at a separate `Cathedral Settings` asset, which also holds the column and arch prefabs. **Catacombs** parameters are stored inline.
 - The **Generator** component itself has one option, **Log Predungeon**, which prints each layout as ASCII.
-- `PcgGenerationParameters.Cathedral`, `.Catacombs` and `.Hell` are optional per-level overrides, for a policy that wants to set layout parameters itself.
+- `PcgGenerationParameters.Cathedral`, `.Catacombs`, `.Caves` and `.Hell` are optional per-level overrides.
 
 ## Shared settings reference
 
@@ -142,12 +142,18 @@ Catacombs never place doors or puzzle rooms. With Exit Requires Key on, the exit
 
 ### Caves
 
-Caves use their own settings asset, `CavesSettings.asset` (made by `CaveLevelSetup` from the main one), used by the `CavesQaTraining` scene.
+`CaveLevelSetup` creates `CavesSettings.asset` for `CavesQaTraining`. Tune **Caves** in the asset or edit the copy in `PcgGenerationParameters.Caves` for one player.
 
 | Field | Default | Effect |
 | --- | --- | --- |
-| Cave Lava Pools | 2 (1 to 4) | Lava pools carved into the cave |
-| Cave Lava Rivers | 1 (1 to 3) | Lava rivers, each crossed by bridges |
+| Erosion Passes | 2 (0 to 4) | More passes open up narrow areas |
+| Lava Pools | 2 (0 to 4) | Pools carved into the cave |
+| Lava Rivers | 1 (0 to 3) | One bridge per river |
+| Require Bridge | Off | The player must cross the first river to reach the exit. Needs at least one river |
+| Bridge Width | 1 (1 to 3) | Walkable tiles side by side |
+| Min / Max River Length | 7 (5 to 8) / 10 (5 to 12) | Length in tiles for rivers the player can walk around |
+| Enemy Count Scale | 1 (0 to 3) | Multiplies the enemy count per encounter area. Set to 0 for no enemies |
+| Enemy Windup Scale | 1 (0.5 to 2) | Higher values give the player more time to dodge |
 | Cave Floor / Rock / Lava / Wood Material | | Materials for floor, rock walls, lava and bridges |
 | Area Width / Height | 64 / 64 | Cave size; must be at least 24 |
 
