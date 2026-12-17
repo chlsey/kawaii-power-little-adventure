@@ -8,6 +8,23 @@ public sealed class PcgModelDemo : MonoBehaviour
 
     private void OnGUI()
     {
+        if (policyRunner.UsesCaveProfile)
+        {
+            GUILayout.BeginArea(new Rect(16, 16, 310, 215), GUI.skin.box);
+            policyRunner.UseTrainedPolicy = GUILayout.Toggle(policyRunner.UseTrainedPolicy, "Use trained Caves policy");
+            if (policyRunner.UseTrainedPolicy)
+            {
+                GUILayout.Label($"Navigation challenge: {policyRunner.NavigationChallenge:F2}");
+                policyRunner.NavigationChallenge = GUILayout.HorizontalSlider(policyRunner.NavigationChallenge, -1f, 1f);
+                GUILayout.Label($"Combat intensity: {policyRunner.CombatIntensity:F2}");
+                policyRunner.CombatIntensity = GUILayout.HorizontalSlider(policyRunner.CombatIntensity, -1f, 1f);
+            }
+            GUILayout.Label("Seed: " + policyRunner.Parameters.Seed);
+            if (GUILayout.Button("Generate cave (R)")) dungeonManager.StartEpisode();
+            GUILayout.EndArea();
+            return;
+        }
+
         int panelHeight = 230;
         if (policyRunner.UsesLayoutPolicy)
             panelHeight = 370;

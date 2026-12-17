@@ -44,8 +44,11 @@ public static class CaveLevelSetup
             PcgPolicyRunner policy = UnityEngine.Object.FindFirstObjectByType<PcgPolicyRunner>();
             Set(policy, "generationSettings", settings);
             var policyData = new SerializedObject(policy);
-            policyData.FindProperty("mode").enumValueIndex = 0; // Random generation, no Cathedral-trained model assumption.
+            policyData.FindProperty("mode").enumValueIndex = (int)PcgPolicyRunner.PolicyMode.Random;
+            policyData.FindProperty("parametersMode").enumValueIndex = (int)PcgPolicyRunner.PolicyParameters.CaveProfile;
             policyData.ApplyModifiedPropertiesWithoutUndo();
+            Set(policy.GetComponent<Kcccr.UnityReinforcementLearning.RlModelRunner>(), "modelAsset",
+                AssetDatabase.LoadMainAssetAtPath("Assets/DemoModels/PCGCaves/pcg_caves.onnx"));
             PcgDungeonManager manager = UnityEngine.Object.FindFirstObjectByType<PcgDungeonManager>();
             // The adapter reads PcgDungeonManager from its own GameObject, so it needs no reference.
             if (manager.GetComponent<DungeonQaAdapter>() == null) manager.gameObject.AddComponent<DungeonQaAdapter>();

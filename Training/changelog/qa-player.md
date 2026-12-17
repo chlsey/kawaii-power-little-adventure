@@ -4,6 +4,8 @@ Updated through 2026-12-16. Dates below follow the UTC run records where availab
 
 ## Current position
 
+**Caves PCG evaluation, 2026-12-17 UTC.** Frozen full-game QA cleared **36/36** caves from the selected policy and **36/36** defaults on seeds 971000–971035, capped at 7,200 actions. The Unity scene replay on 961000–961035 also cleared **36/36**. Only PCG weights changed. [PCG run](pcg.md#caves-ppo--2026-12-17-utc)
+
 **Caves crossing verification, 2026-12-16.** Replayed seeds 925000–925099 on the local Caves changes based on `313e10d`. Used the same frozen Cathedral PPO mean (`af667067255fd9b923dd840ba1ccd2c94b530f0fd01da0da466722e65669a7d2`), full-game controller and 7,200-action limit. No training or curriculum changes.
 
 - Enabled only `RequireBridge` with the original two pools, one river and one-tile crossing. The agent cleared **100/100** with 326 kills. The later placement-budget adjustments reproduced the same 100 required-bridge layouts. [Unity results (local)](../../Logs/qa-updated-levels/cave-profile-required/summary.json)

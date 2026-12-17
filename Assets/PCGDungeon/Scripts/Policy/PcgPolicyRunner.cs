@@ -4,7 +4,7 @@ using UnityEngine;
 public class PcgPolicyRunner : MonoBehaviour
 {
     public enum PolicyMode { Random, Trained }
-    public enum PolicyParameters { RoomCount, RoomCountAndSize }
+    public enum PolicyParameters { RoomCount, RoomCountAndSize, CaveProfile }
 
     [SerializeField] private PolicyMode mode;
     [SerializeField] private PolicyParameters parametersMode;
@@ -19,6 +19,15 @@ public class PcgPolicyRunner : MonoBehaviour
 
     public PcgGenerationParameters Parameters;
     public bool UsesLayoutPolicy => parametersMode == PolicyParameters.RoomCountAndSize;
+    public bool UsesCaveProfile => parametersMode == PolicyParameters.CaveProfile;
+    [Range(-1f, 1f)] public float NavigationChallenge;
+    [Range(-1f, 1f)] public float CombatIntensity;
+
+    public bool UseTrainedPolicy
+    {
+        get => mode == PolicyMode.Trained;
+        set => mode = value ? PolicyMode.Trained : PolicyMode.Random;
+    }
 
     public int TargetRoomCount
     {
@@ -40,6 +49,20 @@ public class PcgPolicyRunner : MonoBehaviour
 
     public PcgGenerationParameters Decide(int seed)
     {
+        if (UsesCaveProfile)
+        {
+            // Keep the seeded room roll identical to the QA training scene.
+            Random.InitState(seed);
+            int areas = Random.Range(PcgPolicyMapping.MinRooms, PcgPolicyMapping.MaxRooms + 1);
+            Parameters = PcgPolicyMapping.Parameters(seed, areas, generationSettings);
+            if (UseTrainedPolicy)
+            {
+                float[] profile = { NavigationChallenge, CombatIntensity };
+                CavePolicyMapping.Apply(Parameters.Caves, modelRunner.Predict(profile));
+            }
+            return Parameters;
+        }
+
         if (UsesLayoutPolicy)
         {
             float[] action;

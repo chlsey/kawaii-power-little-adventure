@@ -448,7 +448,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PcgPolicyRunner
   mode: 0
-  parametersMode: 0
+  parametersMode: 2
   generationSettings: {fileID: 11400000, guid: 49d72d36ca95a5744804661306dacc68, type: 2}
   modelRunner: {fileID: 2013417434}
   targetRoomCount: 12
@@ -511,7 +511,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0d88e4bc7fca4e61958c7391c9cbcc40, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Kcccr.UnityReinforcementLearning.Runtime::Kcccr.UnityReinforcementLearning.RlModelRunner
-  modelAsset: {fileID: 5022602860645237092, guid: 9666063c8ad69f041a342487689330e5, type: 3}
+  modelAsset: {fileID: 5022602860645237092, guid: 7b11d45b86cf4340b6202a14195bc904, type: 3}
 --- !u!114 &2013417435
 MonoBehaviour:
   m_ObjectHideFlags: 0

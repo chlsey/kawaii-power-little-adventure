@@ -29,6 +29,9 @@ public sealed class QaGameplayEvaluation : MonoBehaviour
     private string output;
     private int seedsPerLevel, firstSeed, actionLimit, caseIndex;
     private bool control;
+    private bool caveTraining;
+    private PcgPolicyRunner cavePolicy;
+    private CaveTrial trial;
     private QaPlayerController player;
     private QaGameplayAgent agent;
     private Episode current;
@@ -41,7 +44,10 @@ public sealed class QaGameplayEvaluation : MonoBehaviour
 
     public static void Run()
     {
-        EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+        string scene = ScenePath;
+        if (Argument("-qaCavePolicy", "0") == "1")
+            scene = "Assets/Scenes/CavesQaTraining.unity";
+        EditorSceneManager.OpenScene(scene, OpenSceneMode.Single);
         SessionState.SetBool(Pending, true);
         EditorApplication.EnterPlaymode();
     }
@@ -92,6 +98,17 @@ public sealed class QaGameplayEvaluation : MonoBehaviour
         firstSeed = int.Parse(Argument("-qaSeed", "904000"));
         actionLimit = int.Parse(Argument("-qaActionLimit", "7200"));
         control = Argument("-qaAgent", "gameplay") == "control";
+        caveTraining = Argument("-caveTraining", "0") == "1";
+        bool evaluateCaves = Argument("-qaCavePolicy", "0") == "1";
+        if ((caveTraining || evaluateCaves) && (levels.Length != 1 || levels[0] != DungeonType.Caves || control))
+            throw new ArgumentException("Cave PCG requires the Caves gameplay agent.");
+        if (evaluateCaves)
+        {
+            cavePolicy = manager.GetComponent<PcgPolicyRunner>();
+            if (caveTraining || !cavePolicy.UsesCaveProfile)
+                throw new InvalidOperationException("Choose either training actions or the Caves scene policy.");
+            cavePolicy.UseTrainedPolicy = true;
+        }
         if (!control)
         {
             // Drive the same gameplay policy instance the scene manager creates for play mode.
@@ -117,6 +134,8 @@ public sealed class QaGameplayEvaluation : MonoBehaviour
             seedsPerLevel = seedsPerLevel,
             actionLimit = actionLimit,
             agent = control ? "control" : "gameplay",
+            cavePolicy = evaluateCaves,
+            caveTraining = caveTraining,
             modelSha256 = BitConverter.ToString(modelHash).Replace("-", "").ToLowerInvariant(),
             policyContract = QaWaypointPolicyMapping.Version,
             movementDeviation = QaGameplayAgent.CathedralActionDeviation,
@@ -156,6 +175,13 @@ public sealed class QaGameplayEvaluation : MonoBehaviour
         }
         try
         {
+            // The trainer publishes the next action atomically after scoring the last episode.
+            if (caveTraining)
+            {
+                string path = Path.Combine(output, caseIndex + ".json");
+                if (!File.Exists(path)) return;
+                trial = JsonUtility.FromJson<CaveTrial>(File.ReadAllText(path));
+            }
             BeginCase();
         }
         catch (Exception error)
@@ -177,14 +203,31 @@ public sealed class QaGameplayEvaluation : MonoBehaviour
         int seedIndex = caseIndex / levels.Length;
         DungeonType type = levels[levelIndex];
         int seed = firstSeed + Array.IndexOf(AllLevels, type) * 1000 + seedIndex;
-        current = new Episode { level = type.ToString(), seed = seed, objectives_met_step = -1 };
+        if (caveTraining) seed = trial.seed;
+        current = caveTraining || cavePolicy != null ? new CaveEpisode() : new Episode();
+        current.level = type.ToString();
+        current.seed = seed;
+        current.objectives_met_step = -1;
         GenerationSettings selected = settings[levelIndex];
         generatorProperties.Update();
         generatorProperties.FindProperty("generationSettings").objectReferenceValue = selected;
         generatorProperties.ApplyModifiedPropertiesWithoutUndo();
-        UnityEngine.Random.InitState(seed);
-        int rooms = UnityEngine.Random.Range(PcgPolicyMapping.MinRooms, PcgPolicyMapping.MaxRooms + 1);
-        PcgGenerationParameters parameters = PcgPolicyMapping.Parameters(seed, rooms, selected);
+        PcgGenerationParameters parameters;
+        if (cavePolicy != null)
+        {
+            // Same nine profiles, in the same order as the paired ONNX holdout.
+            cavePolicy.NavigationChallenge = seedIndex / 3 % 3 - 1;
+            cavePolicy.CombatIntensity = seedIndex % 3 - 1;
+            parameters = cavePolicy.Decide(seed);
+        }
+        else
+        {
+            UnityEngine.Random.InitState(seed);
+            int rooms = UnityEngine.Random.Range(PcgPolicyMapping.MinRooms, PcgPolicyMapping.MaxRooms + 1);
+            parameters = PcgPolicyMapping.Parameters(seed, rooms, selected);
+            if (caveTraining) CavePolicyMapping.Apply(parameters.Caves, trial.actions);
+        }
+        if (current is CaveEpisode caveEpisode) caveEpisode.cave = parameters.Caves;
         if (type == DungeonType.Catacombs)
         {
             var catacombs = CatacombsPolicyMapping.Decode(new float[CatacombsPolicyMapping.ActionSize],
@@ -213,6 +256,12 @@ public sealed class QaGameplayEvaluation : MonoBehaviour
         current.puzzles = puzzles.Length;
         current.arenas = arenas.Length;
         current.rooms = manager.GeneratedRoomCount;
+        if (current is CaveEpisode generated)
+        {
+            generated.enemies = generator.GetComponentsInChildren<QaEnemy>().Length;
+            foreach (bool lava in generator.CurrentCaveLayout.Lava)
+                if (lava) generated.lava_tiles++;
+        }
         current.exit_position = manager.ExitPosition;
 
         if (type == DungeonType.Catacombs && (current.keys_required != 3 || current.puzzles != 2 || current.arenas != 1))
@@ -300,6 +349,8 @@ public sealed class QaGameplayEvaluation : MonoBehaviour
             current.puzzles_solved == current.puzzles && current.arenas_cleared == current.arenas;
         string result = JsonUtility.ToJson(current);
         File.AppendAllText(Path.Combine(output, "episodes.jsonl"), result + Environment.NewLine);
+        if (caveTraining)
+            File.Move(Path.Combine(output, caseIndex + ".json"), Path.Combine(output, caseIndex + ".done"));
         Debug.Log("QA GAMEPLAY CASE " + result);
         current = null;
         agent = null;
@@ -322,10 +373,25 @@ public sealed class QaGameplayEvaluation : MonoBehaviour
         public Vector2 movementDeviation;
         public int catacombsKeyCount, catacombsPuzzleCount, catacombsArenaCount;
         public bool alternatesBasicArenaEnemies;
+        public bool cavePolicy, caveTraining;
     }
 
     [Serializable]
-    private sealed class Episode
+    private sealed class CaveTrial
+    {
+        public int seed;
+        public float[] actions;
+    }
+
+    [Serializable]
+    private sealed class CaveEpisode : Episode
+    {
+        public CaveParameters cave;
+        public int enemies, lava_tiles;
+    }
+
+    [Serializable]
+    private class Episode
     {
         public string level, reason, detail, arena_profile, navigation_status, objective;
         public int seed, steps, rooms, keys_required, keys, puzzles, puzzles_solved, arenas, arenas_cleared, kills;

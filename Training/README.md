@@ -143,11 +143,11 @@ Assign the export to `RlModelRunner` in [QaPlayerModelTest](../Assets/Scenes/QaP
 | [Baseline model](../Assets/DemoModels/QAPlayerBaseline/README.md) | Retained 119-input model, provenance, deployment checks, and results. |
 | [Million-step model](../Assets/DemoModels/QAPlayer1M/README.md) | Retained 119-input model, provenance, and 100-attempt QA results. |
 
-The grid smoke verifies the training pipeline; it does not demonstrate learned level clearing. A full grid-policy training and evaluation run is still required. QA outcomes do not currently feed PCG rewards.
+The grid smoke verifies the training pipeline. A full grid-policy training and evaluation run is still required.
 
 ## PCG parameter training
 
-See [the game-specific design](PCG-system-design.md) for generator architecture and planned player-evaluation feedback.
+See [the game-specific design](PCG-system-design.md) for generator architecture. [Caves](#caves-qa-gameplay-level) and [Catacombs](pcg-catacombs-phase1.yaml) use QA gameplay outcomes. The earlier examples below train on parameter matching.
 
 Second model: [PCG room count and size](../Assets/DemoModels/PCGLayout/README.md) learns three controls using the same bridge and ONNX runner. Open `Assets/Scenes/PcgLayoutTraining.unity` and use `Training/pcg-layout.yaml` on port 7779 to train it. Open `Assets/Scenes/PcgLayoutModelDemo.unity` to run its saved model. The instructions below describe the original room-count-only example on port 7777.
 
@@ -190,7 +190,11 @@ Background run: The standalone player, trainer snapshot, config, and export depe
 
 ## Caves QA gameplay level
 
-Open `Assets/Scenes/CavesQaTraining.unity` and press Play. This is a separate QA gameplay environment; the Cathedral scenes/settings remain available. Press Tab for keyboard control (WASD, Space attack, E interact), and R for another seeded cave. The scene uses random generation rather than treating the Cathedral PCG model as a Cave-trained model.
+Open `Assets/Scenes/CavesQaTraining.unity` and press Play. Enable **Use trained Caves policy**, set navigation challenge and combat intensity, then press R to generate. Leave it off for the authored defaults. Tab switches to keyboard control (WASD, Space attack, E interact).
+
+From the game root, with Unity closed, run `python Training/pcg_caves.py` to train PPO against frozen gameplay QA for 14 updates. Checkpoints, ONNX and paired results go to `Logs/pcg-caves/<run>/`. The [bundled model](../Assets/DemoModels/PCGCaves/README.md) uses update 8.
+
+Replay the bundled ONNX in Unity with `./Training/run_gameplay_evaluation.ps1 -Level Caves -CavePolicy -Episodes 36 -Seed 960000`. The Caves offset adds 1,000 to the seed.
 
 The Cave layout follows the rough-block budding and erosion ideas from [Dungeon Generation in Diablo 1](https://www.boristhebrave.com/2019/07/14/dungeon-generation-in-diablo-1/#Caves), with connected open caverns, rocky boundaries, lava pools and wooden river crossings. It reuses the Cathedral floor/wall meshes, player, enemies, loot table and exit. Four new materials and small runtime mesh variations supply the different appearance. Lava is an impassable obstacle, not a new damage/action type.
 

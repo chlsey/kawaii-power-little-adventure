@@ -9,11 +9,15 @@ param(
     [int] $ActionLimit = 7200,
     [ValidateSet('gameplay', 'control')]
     [string] $Agent = 'gameplay',
+    [switch] $CavePolicy,
     [string] $Output,
     [string] $Unity = 'C:/Program Files/Unity/Hub/Editor/6000.3.2f1/Editor/Unity.exe'
 )
 
 $ErrorActionPreference = 'Stop'
+if ($CavePolicy -and ($Level -ne 'Caves' -or $Agent -ne 'gameplay')) {
+    throw '-CavePolicy requires -Level Caves and the gameplay agent.'
+}
 $project = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '..')).Path
 if (!$Output) {
     $timestamp = [DateTime]::UtcNow.ToString('yyyyMMdd-HHmmss')
@@ -39,6 +43,14 @@ $sourcePaths = @(
     'Assets/PCGDungeon/Scripts/Generation/PcgDungeonManager.cs',
     'Training/run_gameplay_evaluation.ps1'
 )
+if ($CavePolicy) {
+    $sourcePaths += @(
+        'Assets/DemoModels/PCGCaves/pcg_caves.onnx',
+        'Assets/Scenes/CavesQaTraining.unity',
+        'Assets/PCGDungeon/Scripts/Policy/CavePolicyMapping.cs',
+        'Assets/PCGDungeon/Scripts/Policy/PcgPolicyRunner.cs'
+    )
+}
 $hashes = [ordered]@{}
 foreach ($source in $sourcePaths) {
     $hashes[$source] = (Get-FileHash -LiteralPath (Join-Path $project $source) -Algorithm SHA256).Hash.ToLowerInvariant()
@@ -53,6 +65,7 @@ $unityArguments = @(
     '-qaLevel', $Level, '-qaEpisodes', $Episodes, '-qaSeed', $Seed, '-qaActionLimit', $ActionLimit,
     '-qaAgent', $Agent, '-qaOutput', ('"' + $run + '"')
 )
+if ($CavePolicy) { $unityArguments += @('-qaCavePolicy', '1') }
 $process = Start-Process -FilePath $Unity -ArgumentList $unityArguments -WindowStyle Hidden -PassThru
 Write-Output "QA evaluation PID $($process.Id), output $run"
 $process.WaitForExit()

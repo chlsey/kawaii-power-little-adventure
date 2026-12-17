@@ -2,7 +2,18 @@
 
 This log tracks generation-control and gameplay-reward experiments. Exact target matching and simulated level clears are evaluated separately.
 
-Last reconciled 2026-12-16. The latest recorded PCG checkpoint is the Catacombs Phase 1 retrain from 2026-12-12. The 20-input, seven-output runtime is in the game checkout at `d73f2d2`. The matching checkpoint and ONNX export are stored on game `main` at `3cfa058`. Local PCG training is idle and Phase 2 remains pending. [Published model and config](https://github.com/chlsey/kawaii-power-little-adventure/tree/3cfa0587991aa8f24fea6e269d887d027a90cdf6/Assets/DemoModels/PCGCatacombsPhase1)
+Last reconciled 2026-12-17 UTC. [Caves](../../Assets/DemoModels/PCGCaves/README.md) uses explicit player preferences. [Catacombs Phase 1](https://github.com/chlsey/kawaii-power-little-adventure/tree/3cfa0587991aa8f24fea6e269d887d027a90cdf6/Assets/DemoModels/PCGCatacombsPhase1) uses recent rounds with the 20-input, seven-output runtime from `d73f2d2`. Catacombs Phase 2 remains pending.
+
+## Caves PPO / 2026-12-17 UTC
+
+**Completed.** Fresh PPO on game `36d450d` plus the [trainer](../pcg_caves.py) and [decoder](../../Assets/PCGDungeon/Scripts/Policy/CavePolicyMapping.cs). Nine combinations of explicit navigation and combat preferences (-1, 0, 1) drive three actions for lava, crossings and enemies. Fixed full-game QA played every candidate in Unity. No player history or QA weight updates.
+
+- Seed 495, 14 updates of 18 one-step episodes, training seeds 951000–951251. Two 32-unit layers, learning rate 0.004, 8 epochs, gamma 0, initial log standard deviation -0.7. Each level allows 7,200 actions.
+- Clears earn 1 plus up to 2 for matching lava tiles, required crossings and kills, discounted for high damage and slow clears. Death or falling earns -0.5, invalid generation -1 and timeout 0.
+- QA cleared **252/252** training episodes. Mean reward rose from 2.108 on the first batch to 2.486 on the last. On seeds 961000–961035, update 14 and the defaults each cleared **36/36**. Fit was **80.0% vs 59.5%**, but update 14 skipped the required bridge when both preferences were high. [Local run](../../Logs/pcg-caves/20261216-215938/evaluation.json)
+- Retained update 8 (144 training episodes), the last checkpoint matching all nine bridge preferences. On fresh seeds 971000–971035 both policies cleared **36/36**. Fit improved from **59.1% to 81.8%**, with gains on 30/36 pairs. Low, medium and high navigation averaged 2.0, 19.8 and 55.9 lava tiles. Combat averaged 1.2, 2.0 and 7.8 kills against targets of 0, 4 and 8. ONNX actions matched PPO within 1.8e-7. [Evaluation](../../Assets/DemoModels/PCGCaves/evaluation.json) · [Local episodes](../../Logs/pcg-caves/20261216-220606/scores.jsonl)
+
+- Replaying update 8 in the Unity scene on 961000–961035 gave **36/36** clears and **82.9%** fit against update 14's **80.0%** on the same seeds. [Unity replay (local)](../../Logs/pcg-caves/20261216-220606/unity-policy/episodes.jsonl)
 
 ## Caves generation controls / 2026-12-16
 
