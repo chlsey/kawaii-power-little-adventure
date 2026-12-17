@@ -16,7 +16,9 @@ public sealed class PlayerHud : MonoBehaviour
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     private static void Install()
     {
-        if (FindFirstObjectByType<PcgDungeonManager>() != null && FindFirstObjectByType<PlayerHud>() == null)
+        // The tour demo draws its own panel.
+        if (FindFirstObjectByType<PcgTourDemo>() == null && FindFirstObjectByType<PcgDungeonManager>() != null
+            && FindFirstObjectByType<PlayerHud>() == null)
             new GameObject("PlayerHud").AddComponent<PlayerHud>();
     }
 

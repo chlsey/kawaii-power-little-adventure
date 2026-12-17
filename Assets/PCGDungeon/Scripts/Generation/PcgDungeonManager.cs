@@ -63,6 +63,20 @@ public class PcgDungeonManager : MonoBehaviour
         }
     }
 
+    // A demo owns round progression: R, Tab, auto reset and the step cap are off, and only keyboard play is
+    // stepped here (the demo steps its own bot).
+    public bool DemoControl { get; set; }
+    public bool ManualControl
+    {
+        get => manualControl;
+        set
+        {
+            manualControl = value;
+            qaStepTimer = 0f;
+            manualAttackQueued = manualInteractQueued = false;
+        }
+    }
+
     // External RL training owns stepping while enabled; local play stays idle.
     public bool RemoteControlActive
     {
@@ -91,6 +105,13 @@ public class PcgDungeonManager : MonoBehaviour
     {
         if (remoteControlActive)
             return;
+
+        if (DemoControl)
+        {
+            if (manualControl)
+                DriveQaPlayer();
+            return;
+        }
 
         if (activePlayer != null && maxQaSteps > 0 && activePlayer.Metrics.StepCount >= maxQaSteps)
             EndPlayerEpisode("max_steps");

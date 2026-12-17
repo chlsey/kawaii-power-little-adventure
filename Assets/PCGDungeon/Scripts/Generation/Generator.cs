@@ -114,6 +114,8 @@ public partial class Generator : MonoBehaviour
     public List<ObjectList> Enemies { get => enemies; }
     public int AmountOfAdjacentRoomsToConnect { get => amountOfAdjacentRoomsToConnect; }
     public GenerationSettings GenerationSettings { get => generationSettings; }
+    // Lets one scene generate several level types (the tour demo swaps settings between rounds).
+    public void SetGenerationSettings(GenerationSettings settings) => generationSettings = settings;
     public List<Room> PuzzleRooms { get => puzzleRooms; }
     public int RequestedPuzzleRoomCount { get => puzzleRoomCount; }
     public bool ExitRequiresKey { get => exitRequiresKey; }
