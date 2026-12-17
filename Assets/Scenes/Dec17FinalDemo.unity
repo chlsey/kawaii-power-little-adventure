@@ -119,7 +119,7 @@ NavMeshSettings:
     debug:
       m_Flags: 0
   m_NavMeshData: {fileID: 0}
---- !u!1 &235531832
+--- !u!1 &120925614
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -127,8 +127,8 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 235531834}
-  - component: {fileID: 235531833}
+  - component: {fileID: 120925616}
+  - component: {fileID: 120925615}
   m_Layer: 0
   m_Name: Catacombs PCG model
   m_TagString: Untagged
@@ -136,35 +136,35 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &235531833
+--- !u!114 &120925615
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 235531832}
+  m_GameObject: {fileID: 120925614}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 0d88e4bc7fca4e61958c7391c9cbcc40, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Kcccr.UnityReinforcementLearning.Runtime::Kcccr.UnityReinforcementLearning.RlModelRunner
   modelAsset: {fileID: 5022602860645237092, guid: 1c0f4c95249788645a7b46cccfe222ca, type: 3}
---- !u!4 &235531834
+--- !u!4 &120925616
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 235531832}
+  m_GameObject: {fileID: 120925614}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 932401604}
+  m_Father: {fileID: 399255293}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &932401602
+--- !u!1 &399255291
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -172,8 +172,8 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 932401604}
-  - component: {fileID: 932401603}
+  - component: {fileID: 399255293}
+  - component: {fileID: 399255292}
   m_Layer: 0
   m_Name: PCG Tour Demo
   m_TagString: Untagged
@@ -181,13 +181,13 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &932401603
+--- !u!114 &399255292
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 932401602}
+  m_GameObject: {fileID: 399255291}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 42a1f1779fab79d429b4038c4686aa55, type: 3}
@@ -195,47 +195,47 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PcgTourDemo
   manager: {fileID: 2013417432}
   generator: {fileID: 1068265557}
-  waypointModel: {fileID: 1830175580}
+  waypointModel: {fileID: 817327717}
   levels:
   - type: 1
     settings: {fileID: 11400000, guid: 1a976e4400faa1644be6c249c2e76f9b, type: 2}
-    model: {fileID: 2135481813}
+    model: {fileID: 613926245}
     modelName: the Cathedral phase 2 model
   - type: 3
     settings: {fileID: 11400000, guid: 49d72d36ca95a5744804661306dacc68, type: 2}
-    model: {fileID: 1392020233}
+    model: {fileID: 1385880115}
     modelName: the player-profile Caves model
   - type: 2
     settings: {fileID: 11400000, guid: 1a976e4400faa1644be6c249c2e76f9b, type: 2}
-    model: {fileID: 235531833}
+    model: {fileID: 120925615}
     modelName: the Catacombs per-player band model
   - type: 4
     settings: {fileID: 11400000, guid: 04c6912416770624e91431a09033d657, type: 2}
-    model: {fileID: 979703084}
-    modelName: the preliminary Hell model
+    model: {fileID: 1923928842}
+    modelName: the final Hell model (contextual bandit)
   roundsPerLevel: 5
   actionLimit: 7200
---- !u!4 &932401604
+--- !u!4 &399255293
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 932401602}
+  m_GameObject: {fileID: 399255291}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 1830175581}
-  - {fileID: 2135481814}
-  - {fileID: 1392020234}
-  - {fileID: 235531834}
-  - {fileID: 979703085}
+  - {fileID: 817327718}
+  - {fileID: 613926246}
+  - {fileID: 1385880116}
+  - {fileID: 120925616}
+  - {fileID: 1923928843}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &979703083
+--- !u!1 &613926244
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -243,42 +243,87 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 979703085}
-  - component: {fileID: 979703084}
+  - component: {fileID: 613926246}
+  - component: {fileID: 613926245}
   m_Layer: 0
-  m_Name: Hell PCG model
+  m_Name: Cathedral PCG model
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &979703084
+--- !u!114 &613926245
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 979703083}
+  m_GameObject: {fileID: 613926244}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 0d88e4bc7fca4e61958c7391c9cbcc40, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Kcccr.UnityReinforcementLearning.Runtime::Kcccr.UnityReinforcementLearning.RlModelRunner
-  modelAsset: {fileID: 5022602860645237092, guid: 63d8aacf972544839689f2f3dd75eae4, type: 3}
---- !u!4 &979703085
+  modelAsset: {fileID: 5022602860645237092, guid: a95b0898e933469fb3345aa3c0b589a0, type: 3}
+--- !u!4 &613926246
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 979703083}
+  m_GameObject: {fileID: 613926244}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 932401604}
+  m_Father: {fileID: 399255293}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &817327716
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 817327718}
+  - component: {fileID: 817327717}
+  m_Layer: 0
+  m_Name: QA agent movement model
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &817327717
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 817327716}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0d88e4bc7fca4e61958c7391c9cbcc40, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Kcccr.UnityReinforcementLearning.Runtime::Kcccr.UnityReinforcementLearning.RlModelRunner
+  modelAsset: {fileID: 5022602860645237092, guid: a75277656b5000b42b32a227483e513f, type: 3}
+--- !u!4 &817327718
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 817327716}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 399255293}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1068265556
 GameObject:
@@ -609,7 +654,7 @@ MonoBehaviour:
     m_VarianceClampScale: 0.9
     m_ContrastAdaptiveSharpening: 0
   m_Version: 2
---- !u!1 &1392020232
+--- !u!1 &1385880114
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -617,8 +662,8 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 1392020234}
-  - component: {fileID: 1392020233}
+  - component: {fileID: 1385880116}
+  - component: {fileID: 1385880115}
   m_Layer: 0
   m_Name: Caves PCG model
   m_TagString: Untagged
@@ -626,35 +671,35 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &1392020233
+--- !u!114 &1385880115
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1392020232}
+  m_GameObject: {fileID: 1385880114}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 0d88e4bc7fca4e61958c7391c9cbcc40, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Kcccr.UnityReinforcementLearning.Runtime::Kcccr.UnityReinforcementLearning.RlModelRunner
   modelAsset: {fileID: 5022602860645237092, guid: de1d2bf8cfcd5b4418d073490f340e80, type: 3}
---- !u!4 &1392020234
+--- !u!4 &1385880116
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1392020232}
+  m_GameObject: {fileID: 1385880114}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 932401604}
+  m_Father: {fileID: 399255293}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &1830175579
+--- !u!1 &1923928841
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -662,42 +707,42 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 1830175581}
-  - component: {fileID: 1830175580}
+  - component: {fileID: 1923928843}
+  - component: {fileID: 1923928842}
   m_Layer: 0
-  m_Name: QA agent movement model
+  m_Name: Hell PCG model
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &1830175580
+--- !u!114 &1923928842
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1830175579}
+  m_GameObject: {fileID: 1923928841}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 0d88e4bc7fca4e61958c7391c9cbcc40, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Kcccr.UnityReinforcementLearning.Runtime::Kcccr.UnityReinforcementLearning.RlModelRunner
-  modelAsset: {fileID: 5022602860645237092, guid: a75277656b5000b42b32a227483e513f, type: 3}
---- !u!4 &1830175581
+  modelAsset: {fileID: 5022602860645237092, guid: 2ab93dbc8fb64f2b991b2dfecf641d11, type: 3}
+--- !u!4 &1923928843
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1830175579}
+  m_GameObject: {fileID: 1923928841}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 932401604}
+  m_Father: {fileID: 399255293}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &2013417429
 GameObject:
@@ -992,51 +1037,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9996b1f8b3164b648b0265bafeaae184, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DungeonStateSource
---- !u!1 &2135481812
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 2135481814}
-  - component: {fileID: 2135481813}
-  m_Layer: 0
-  m_Name: Cathedral PCG model
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!114 &2135481813
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2135481812}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 0d88e4bc7fca4e61958c7391c9cbcc40, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Kcccr.UnityReinforcementLearning.Runtime::Kcccr.UnityReinforcementLearning.RlModelRunner
-  modelAsset: {fileID: 5022602860645237092, guid: a95b0898e933469fb3345aa3c0b589a0, type: 3}
---- !u!4 &2135481814
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2135481812}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 932401604}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
@@ -1045,4 +1045,4 @@ SceneRoots:
   - {fileID: 1211519646}
   - {fileID: 1068265558}
   - {fileID: 2013417433}
-  - {fileID: 932401604}
+  - {fileID: 399255293}

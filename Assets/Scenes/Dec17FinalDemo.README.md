@@ -46,7 +46,7 @@ round; it is recorded like a failed round if any action was played.
 | Cathedral | `DemoModels/PCGCathedralPhase2` | `Settings.asset` (type set to Cathedral) |
 | Caves | `DemoModels/PCGCavesProfile` (player profile, flooded caves) | `CavesSettings.asset` |
 | Catacombs | `DemoModels/PCGCatacombsBand` (phase 2 + per-player damage band) | `Settings.asset` |
-| Hell | `DemoModels/PCGHellPrelim` (preliminary) | `HellGenerationSettings.asset` |
+| Hell | `DemoModels/PCGHellBandit` (final: contextual bandit from `hell-pcg-training`) | `HellGenerationSettings.asset` |
 
 Each model was trained only on rounds from its own level. Carrying the profile from one level to the next is a
 property of the shared player state, but how well each model reads a history built on another level has not been

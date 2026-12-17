@@ -44,7 +44,7 @@ public static class PcgTourDemoSetup
         Level(levels.GetArrayElementAtIndex(2), DungeonType.Catacombs, Settings + "Settings.asset",
             Runner(root, "Catacombs PCG model", Models + "PCGCatacombsBand/pcg_catacombs_band.onnx"), "the Catacombs per-player band model");
         Level(levels.GetArrayElementAtIndex(3), DungeonType.Hell, Settings + "HellGenerationSettings.asset",
-            Runner(root, "Hell PCG model", Models + "PCGHellPrelim/pcg_hell_prelim.onnx"), "the preliminary Hell model");
+            Runner(root, "Hell PCG model", Models + "PCGHellBandit/pcg_hell_bandit.onnx"), "the final Hell model (contextual bandit)");
         properties.ApplyModifiedPropertiesWithoutUndo();
 
         EditorSceneManager.SaveScene(scene, ScenePath);

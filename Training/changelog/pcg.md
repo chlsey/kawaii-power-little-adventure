@@ -4,6 +4,13 @@ This log tracks generation-control and gameplay-reward experiments. Exact target
 
 Last reconciled 2026-12-17. Branch `final-demo` publishes the [Cathedral Phase 2](../../Assets/DemoModels/PCGCathedralPhase2/README.md), [Catacombs Phase 2](../../Assets/DemoModels/PCGCatacombsPhase2/README.md) and [Hell preliminary](../../Assets/DemoModels/PCGHellPrelim/README.md) models from 2026-12-16, all played by the full-game QA agent and driven by recent rounds. It also publishes the [player-profile Caves](../../Assets/DemoModels/PCGCavesProfile/README.md) model (2026-12-17), which the tour now uses; Kevin's preference-driven [Caves](../../Assets/DemoModels/PCGCaves/README.md) model is kept but unused there. The last model published to `main` is still the Catacombs Phase 1 retrain at `3cfa058`. [Published model and config](https://github.com/chlsey/kawaii-power-little-adventure/tree/3cfa0587991aa8f24fea6e269d887d027a90cdf6/Assets/DemoModels/PCGCatacombsPhase1)
 
+## Final Hell model in the Dec17FinalDemo tour / 2026-12-17
+
+**Evaluation, no training.** The tour's Hell slot now uses Kevin's contextual-bandit [PCGHellBandit](../../Assets/DemoModels/PCGHellBandit/README.md) model from `hell-pcg-training` (`d8c157f`) instead of the preliminary PPO model. The bandit keeps the 20-input, 11-output Hell contract and picks one of [five fixed settings](../hell-bandit-actions.json). Its training script, `hell_bandit.py`, stays on `hell-pcg-training` because it needs that branch's `pcg_qa_loop.py`. The player-profile Caves model was added to `final models/` on `hell-pcg-training`.
+
+- Hell-only tour, 6 rounds per bot. Fast bot **6/6** cleared. From round 2 the model chose the hardest setting (Casters, a warden, slower windup, more health): 8 kills and 0-4 damage per round. Slow bot **6/6** cleared on the two-room settings: 2 kills and about 3.5 damage per round, about 110 steps.
+- Hell rounds are now much shorter than with the preliminary model, as Kevin's benchmark reports (two rooms in most levels).
+
 ## Player-profile Caves model / 2026-12-17
 
 **Completed, run `1217-024830`.** `Training/pcg-caves-profile.yaml`, fresh start, 40 updates, all 14 flooded-Caves actions, 0 generation failures. Published as [PCGCavesProfile](../../Assets/DemoModels/PCGCavesProfile/README.md); the PCG tour now uses it for the Caves.
