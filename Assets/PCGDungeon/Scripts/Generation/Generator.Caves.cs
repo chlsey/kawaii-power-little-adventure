@@ -1,12 +1,16 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 public partial class Generator
 {
     public CaveLayout CurrentCaveLayout { get; private set; }
+    // The cave parameters this level was built with (the monster mix reads them through Challenge).
+    public CaveParameters CurrentCaves { get; private set; }
 
     private bool GenerateCaves(PcgGenerationParameters parameters)
     {
         CaveParameters caves = parameters.Caves ?? generationSettings.generation.caves;
+        CurrentCaves = caves;
         CurrentCaveLayout = CaveLayout.Create(parameters, caves);
         if (CurrentCaveLayout == null)
         {
@@ -41,7 +45,7 @@ public partial class Generator
         for (int x = 1; x < plan.Width - 1; x++) for (int y = 1; y < plan.Height - 1; y++)
         {
             if (!plan.Walkable(x, y)) continue;
-            if (caves.RequireBridge && plan.Bridge[x, y])
+            if ((caves.RequireBridge || caves.Flooded) && plan.Bridge[x, y])
                 occupiedTiles.Add(new Vector2Int(x, y));
             int owner = CaveOwner(x, y);
             GameObject tile = Instantiate(flooring[0].gameObject, new Vector3(x, 0f, y), Quaternion.identity, parents[owner].transform);
@@ -78,13 +82,93 @@ public partial class Generator
         puzzleRoomCount = 0; // This open cave has no artificial door-locked rooms.
         exitRequiresKey = false; // Nor doors to lock the exit behind, so the validator must not expect a key.
         SpawnEntities(Mathf.Clamp(caves.EnemyCountScale, 0f, 3f));
+        SpawnCaveSwarms(caves);
         ScaleEnemyWindups(Mathf.Clamp(caves.EnemyWindupScale, 0.5f, 2f));
+        PlaceCaveLootChests(caves);
+        if (caves.LavaSplashChance > 0f)
+        {
+            var splashes = new GameObject("Lava splashes").AddComponent<LavaSplashes>();
+            splashes.transform.SetParent(transform, false);
+            splashes.Initialize(plan, caves.LavaSplashChance, caves.LavaSplashDamage, parameters.Seed, generationSettings.generation.caveLavaMaterial);
+        }
         SpawnQaPlaceholders();
         // Pickups must not turn a validated one-tile bridge/passage into an obstacle.
         foreach (QaLootPickup pickup in GetComponentsInChildren<QaLootPickup>())
             foreach (Collider collider in pickup.GetComponentsInChildren<Collider>()) collider.isTrigger = true;
         Physics.SyncTransforms();
         return true;
+    }
+
+    // Swarms: SwarmCount encounter areas (never the entrance) each get SwarmSize extra monsters on free floor
+    // near the area's centre, drawn from the monster mix when its weights are set.
+    private void SpawnCaveSwarms(CaveParameters caves)
+    {
+        int swarms = Mathf.Clamp(caves.SwarmCount, 0, 6);
+        if (swarms == 0 || (enemies.Count == 0 && !UsesMonsterMix())) return;
+        // Encounter areas in random order with the exit chamber last, so small counts put swarms on the way.
+        var areas = new List<int>();
+        for (int i = 2; i < parentRooms.Length; i++) areas.Insert(Random.Range(0, areas.Count + 1), i);
+        if (parentRooms.Length > 1) areas.Add(1);
+        int size = Mathf.Clamp(caves.SwarmSize, 2, 8);
+        for (int s = 0; s < Mathf.Min(swarms, areas.Count); s++)
+        {
+            Room room = parentRooms[areas[s]];
+            Vector3 centre = room.transform.position;
+            var free = new List<Transform>();
+            foreach (Transform child in room.transform)
+                if (child.CompareTag("Floor") && !IsOccupied(child) && (child.position - centre).sqrMagnitude <= 16f) free.Add(child);
+            for (int m = 0; m < size && free.Count > 0; m++)
+            {
+                int index = Random.Range(0, free.Count);
+                Vector3 pos = free[index].position;
+                free.RemoveAt(index);
+                ObjectList pick = UsesMonsterMix() ? generationSettings.generation.catacombsMonsters[PickMonster()] : Enemies[Random.Range(0, Enemies.Count)];
+                GameObject monster = Instantiate(pick.gameObject, new Vector3(pos.x, pos.y + pick.gameObject.transform.position.y, pos.z),
+                    Quaternion.Euler(0, Random.Range(0, 360), 0), room.transform);
+                monster.name = pick.name;
+                occupiedTiles.Add(new Vector2Int(Mathf.RoundToInt(pos.x), Mathf.RoundToInt(pos.z)));
+            }
+        }
+    }
+
+    // Loot chests on interior floor (all eight neighbours walkable), so a chest never blocks a path or bridge.
+    // Encounter areas take turns, the entrance last.
+    private void PlaceCaveLootChests(CaveParameters caves)
+    {
+        int count = Mathf.Clamp(caves.LootCrates, 0, 8);
+        GameObject prefab = generationSettings.generation.caveLootChest;
+        if (count == 0) return;
+        if (prefab == null)
+        {
+            Debug.LogError("Caves loot chests are set, but the settings have no Cave Loot Chest prefab; placing none.");
+            return;
+        }
+        CaveLayout plan = CurrentCaveLayout;
+        int placed = 0;
+        for (int pass = 0; pass < 4 && placed < count; pass++)
+            for (int k = 0; k < parentRooms.Length && placed < count; k++)
+            {
+                int i = (k + 1) % parentRooms.Length;   // entrance (0) last
+                var spots = new List<Transform>();
+                foreach (Transform child in parentRooms[i].transform)
+                {
+                    if (!child.CompareTag("Floor") || IsOccupied(child)) continue;
+                    int x = Mathf.RoundToInt(child.position.x), y = Mathf.RoundToInt(child.position.z);
+                    bool interior = true;
+                    for (int dx = -1; dx <= 1; dx++) for (int dy = -1; dy <= 1; dy++)
+                        interior &= plan.Walkable(x + dx, y + dy) && !plan.Bridge[x + dx, y + dy];
+                    if (interior) spots.Add(child);
+                }
+                if (spots.Count == 0) continue;
+                Transform spot = spots[Random.Range(0, spots.Count)];
+                GameObject chest = Instantiate(prefab, spot.position, Quaternion.Euler(0, 90 * Random.Range(0, 4), 0), parentRooms[i].transform);
+                chest.name = "Loot Chest";
+                foreach (TreasureChest treasure in chest.GetComponentsInChildren<TreasureChest>())
+                    if (treasure.FallbackPickup == null) treasure.FallbackPickup = lootPickup;
+                occupiedTiles.Add(new Vector2Int(Mathf.RoundToInt(spot.position.x), Mathf.RoundToInt(spot.position.z)));
+                placed++;
+            }
+        if (placed < count) Debug.LogWarning($"Placed {placed} of {count} cave loot chests: not enough open floor.");
     }
 
     private int CaveOwner(int x, int y)

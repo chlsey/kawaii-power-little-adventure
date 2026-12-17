@@ -32,6 +32,8 @@ public class Data
     public Material caveFloorMaterial;
     public Material caveRockMaterial;
     public Material caveLavaMaterial;
+    [Tooltip("Chest placed by the Caves' Loot Crates setting (a TreasureChest; its contents are its own).")]
+    public GameObject caveLootChest;
     public Material caveWoodMaterial;
     // Parameters for the Cathedral dungeon type. Empty uses the CathedralParameters defaults.
     [SerializeField] public CathedralSettings cathedral;

@@ -7,7 +7,8 @@ using UnityEngine;
 
 // Plays the whole PCG tour with a bot in Play Mode and logs every round, then exits the Editor.
 //   Unity.exe -batchmode -projectPath <project> -executeMethod PcgTourDemoVerification.Run
-//     [-tourPlayer fast|slow|alternate] [-tourSpeed 50] [-tourOutput Logs/pcg-tour/fast] -logFile <log>
+//     [-tourPlayer fast|slow|alternate] [-tourSpeed 50] [-tourOutput Logs/pcg-tour/fast]
+//     [-tourLevel 1 -tourRounds 8] (one level: 0 Cathedral, 1 Caves, 2 Catacombs, 3 Hell) -logFile <log>
 // Do not pass -quit: the method enters Play Mode. It first checks a keyboard round can start and be abandoned
 // without adding history (no step was played) and that Restart clears the tour, then plays every round.
 public sealed class PcgTourDemoVerification : MonoBehaviour
@@ -49,6 +50,9 @@ public sealed class PcgTourDemoVerification : MonoBehaviour
             tour.AbandonRound();
             if (tour.History.Count != 0 || tour.RoundIndex != 0) throw new InvalidOperationException("An abandoned round with no steps was recorded.");
             tour.RestartTour();
+            int level = int.Parse(Argument("-tourLevel", "-1"));
+            if (level >= 0 && !tour.ConfigureTour(level, int.Parse(Argument("-tourRounds", "10"))))
+                throw new InvalidOperationException("Could not set the tour to level " + level);
             Debug.Log("PCG TOUR CHECK keyboard start/abandon/restart ok");
 
             tour.SetBotSpeed(speed);

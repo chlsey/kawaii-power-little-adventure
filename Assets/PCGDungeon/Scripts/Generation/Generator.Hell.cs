@@ -109,6 +109,14 @@ public partial class Generator
                     ImpWeight = c.ImpWeight, BruteWeight = c.BruteWeight, CasterWeight = c.CasterWeight, EnemyWindupScale = c.EnemyWindupScale,
                 };
             }
+            // Caves: only the monster mix. Not Active, so the dungeon's sealed arenas and scales stay off
+            // (GenerateCaves applies its own enemy count and windup).
+            if (dungeonType == DungeonType.Caves && CurrentCaves != null)
+                return new LevelChallenge
+                {
+                    EnemyCountScale = 1f, EnemyWindupScale = 1f,
+                    ImpWeight = CurrentCaves.ImpWeight, BruteWeight = CurrentCaves.BruteWeight, CasterWeight = CurrentCaves.CasterWeight,
+                };
             return new LevelChallenge { EnemyCountScale = 1f, EnemyWindupScale = 1f };
         }
     }

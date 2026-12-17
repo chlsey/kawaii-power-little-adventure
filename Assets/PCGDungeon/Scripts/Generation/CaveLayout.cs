@@ -40,18 +40,19 @@ public sealed class CaveLayout
         for (int attempt = 0; attempt < 32; attempt++)
         {
             var plan = new CaveLayout(parameters.AreaWidth, parameters.AreaHeight, unchecked(parameters.Seed + attempt * 7919));
-            if (!plan.Bud(parameters)) continue;
+            // Flooded caves grow from more blocks, so the chambers spread out with lava between them.
+            if (!plan.Bud(parameters, caves.Flooded ? 5 : 3)) continue;
             plan.Erode(Mathf.Clamp(caves.ErosionPasses, 0, 4));
             plan.SelectCentres(parameters.RoomCount);
             if (plan.Centres.Count != parameters.RoomCount) continue;
-            if (!plan.AddLava(caves)) continue;
+            if (caves.Flooded ? !plan.Flood(caves) : !plan.AddLava(caves)) continue;
             plan.WalkableCount = plan.CountWalkable();
             if (plan.Distances(plan.Centres[0]).Count == plan.WalkableCount) return plan;
         }
         return null;
     }
 
-    private bool Bud(PcgGenerationParameters parameters)
+    private bool Bud(PcgGenerationParameters parameters, int blocksPerRoom)
     {
         int minSize = Mathf.Clamp(Mathf.Min(parameters.MinRoomWidth, parameters.MinRoomHeight) / 2, 3, 5);
         int maxSize = Mathf.Clamp(Mathf.Max(parameters.MaxRoomWidth, parameters.MaxRoomHeight) / 2, minSize + 1, 7);
@@ -59,7 +60,7 @@ public sealed class CaveLayout
         var blocks = new List<RectInt> { first };
         Draw(first);
         Floor[Width / 2, Height / 2] = true;
-        int target = parameters.RoomCount * 3;
+        int target = parameters.RoomCount * blocksPerRoom;
         for (int tries = 0; tries < target * 100 && blocks.Count < target; tries++)
         {
             RectInt source = blocks[random.Next(blocks.Count)];
@@ -288,6 +289,195 @@ public sealed class CaveLayout
         }
         return false;
     }
+
+    // Flooded caves: lava fills the cave except a dry chamber around every encounter centre and land paths
+    // between them (a spanning tree plus one loop), so the lava walls the player into room-like chambers with
+    // openings. Some paths cross the lava on bridges. Flooding uses smoothed noise, so lava forms broad lakes
+    // rather than speckles, and any dry land cut off from the spawn is flooded too.
+    private bool Flood(CaveParameters caves)
+    {
+        int radius = Mathf.Clamp(caves.ChamberRadius, 2, 5);
+        int pathWidth = Mathf.Clamp(caves.PathWidth, 1, 3);
+        var dry = new bool[Width, Height];
+        foreach (Vector2Int centre in Centres)
+        {
+            int r = radius + random.Next(2);
+            for (int x = centre.x - r; x <= centre.x + r; x++) for (int y = centre.y - r; y <= centre.y + r; y++)
+                if (InBounds(x, y) && Floor[x, y] && (new Vector2Int(x, y) - centre).sqrMagnitude <= r * r + 1) dry[x, y] = true;
+        }
+
+        // Paths wind: each step costs 1 to 6 by a smoothed noise field, so routes bend around rather than run straight.
+        var cost = new float[Width, Height];
+        for (int x = 0; x < Width; x++) for (int y = 0; y < Height; y++) cost[x, y] = (float)random.NextDouble();
+        cost = Blur(cost, 1);
+        var paths = new List<List<Vector2Int>>();
+        foreach ((int a, int b) in ChamberLinks())
+        {
+            List<Vector2Int> path = FloorPath(Centres[a], Centres[b], cost);
+            if (path == null) return false;
+            paths.Add(path);
+            foreach (Vector2Int p in path) Widen(dry, p, pathWidth);
+        }
+
+        // Smoothed noise: random values blurred twice, then the lowest LavaFlood share of the open cells floods.
+        var noise = new float[Width, Height];
+        for (int x = 0; x < Width; x++) for (int y = 0; y < Height; y++) noise[x, y] = (float)random.NextDouble();
+        noise = Blur(Blur(noise, 2), 2);
+        var open = new List<Vector2Int>();
+        for (int x = 1; x < Width - 1; x++) for (int y = 1; y < Height - 1; y++)
+            if (Floor[x, y] && !dry[x, y]) open.Add(new Vector2Int(x, y));
+        open.Sort((p, q) => noise[p.x, p.y].CompareTo(noise[q.x, q.y]));
+        int flooded = Mathf.RoundToInt(Mathf.Clamp01(caves.LavaFlood) * open.Count);
+        for (int i = 0; i < flooded; i++) Lava[open[i].x, open[i].y] = true;
+
+        // Bridges: the middle of a long path becomes a bridge over a strip of lava across it.
+        var order = new List<int>();
+        for (int i = 0; i < paths.Count; i++) if (paths[i].Count >= 2 * radius + 6) order.Add(i);
+        Shuffle(order);
+        int bridges = Mathf.Min(Mathf.Clamp(caves.Bridges, 0, 6), order.Count);
+        for (int k = 0; k < bridges; k++)
+        {
+            List<Vector2Int> path = paths[order[k]];
+            int middle = path.Count / 2;
+            for (int i = middle - 1; i <= middle + 1; i++)
+            {
+                Vector2Int p = path[i];
+                for (int dx = -pathWidth; dx <= pathWidth; dx++) for (int dy = -pathWidth; dy <= pathWidth; dy++)
+                {
+                    int x = p.x + dx, y = p.y + dy;
+                    if (!InBounds(x, y) || !Floor[x, y] || Protected(new Vector2Int(x, y))) continue;
+                    Lava[x, y] = true;
+                    // The path's own cells stay walkable as the bridge deck; the cells beside it are lava.
+                    if (dry[x, y]) Bridge[x, y] = true;
+                }
+            }
+            Pools.Add(path[middle]);
+        }
+
+        // Dry land the spawn cannot reach would be an island the player can see but never use: flood it.
+        Dictionary<Vector2Int, int> reachable = Distances(Centres[0]);
+        for (int x = 0; x < Width; x++) for (int y = 0; y < Height; y++)
+            if (Walkable(x, y) && !reachable.ContainsKey(new Vector2Int(x, y))) Lava[x, y] = true;
+        foreach (Vector2Int centre in Centres) if (!reachable.ContainsKey(centre)) return false;
+
+        // Lights over a few lava lakes, far apart.
+        for (int i = 0; i < flooded && Pools.Count < 8; i += Mathf.Max(1, flooded / 8))
+        {
+            Vector2Int p = open[i];
+            if (Lava[p.x, p.y] && !Bridge[p.x, p.y]) Pools.Add(p);
+        }
+        return true;
+    }
+
+    // Chamber pairs to join: a minimum spanning tree over the centres (by straight-line distance) and,
+    // with four or more chambers, the shortest remaining pair as a loop, so the cave is not a single corridor.
+    private List<(int, int)> ChamberLinks()
+    {
+        var links = new List<(int, int)>();
+        var inTree = new HashSet<int> { 0 };
+        while (inTree.Count < Centres.Count)
+        {
+            (int, int) best = (-1, -1);
+            float bestDistance = float.PositiveInfinity;
+            foreach (int a in inTree)
+                for (int b = 0; b < Centres.Count; b++)
+                {
+                    if (inTree.Contains(b)) continue;
+                    float d = (Centres[a] - Centres[b]).sqrMagnitude;
+                    if (d < bestDistance) { bestDistance = d; best = (a, b); }
+                }
+            links.Add(best);
+            inTree.Add(best.Item2);
+        }
+        if (Centres.Count >= 4)
+        {
+            (int, int) loop = (-1, -1);
+            float loopDistance = float.PositiveInfinity;
+            for (int a = 0; a < Centres.Count; a++)
+                for (int b = a + 1; b < Centres.Count; b++)
+                {
+                    if (links.Contains((a, b)) || links.Contains((b, a))) continue;
+                    float d = (Centres[a] - Centres[b]).sqrMagnitude;
+                    if (d < loopDistance) { loopDistance = d; loop = (a, b); }
+                }
+            if (loop.Item1 >= 0) links.Add(loop);
+        }
+        return links;
+    }
+
+    // Cheapest 4-connected route over cave floor, each step costing 1 + 5 x noise (Dijkstra). Lava is ignored:
+    // none exists yet when paths are planned.
+    private List<Vector2Int> FloorPath(Vector2Int from, Vector2Int to, float[,] noise)
+    {
+        var previous = new Dictionary<Vector2Int, Vector2Int> { [from] = from };
+        var best = new Dictionary<Vector2Int, float> { [from] = 0f };
+        var frontier = new SortedSet<(float, int, int)> { (0f, from.x, from.y) };
+        while (frontier.Count > 0)
+        {
+            (float d, int px, int py) = frontier.Min;
+            frontier.Remove(frontier.Min);
+            var p = new Vector2Int(px, py);
+            if (p == to) break;
+            if (d > best[p]) continue;
+            foreach (Vector2Int direction in Directions)
+            {
+                Vector2Int next = p + direction;
+                if (!InBounds(next.x, next.y) || !Floor[next.x, next.y]) continue;
+                float nd = d + 1f + 5f * noise[next.x, next.y];
+                if (best.TryGetValue(next, out float old) && old <= nd) continue;
+                if (best.ContainsKey(next)) frontier.Remove((old, next.x, next.y));
+                best[next] = nd;
+                previous[next] = p;
+                frontier.Add((nd, next.x, next.y));
+            }
+        }
+        if (!previous.ContainsKey(to)) return null;
+        var path = new List<Vector2Int>();
+        for (Vector2Int p = to; p != from; p = previous[p]) path.Add(p);
+        path.Add(from);
+        path.Reverse();
+        return path;
+    }
+
+    // Marks a path cell and its neighbours dry: width 1 is the cell, 2 adds the cells right and above, 3 a full ring.
+    private void Widen(bool[,] dry, Vector2Int p, int width)
+    {
+        int low = width == 3 ? -1 : 0, high = width >= 2 ? 1 : 0;
+        for (int dx = low; dx <= high; dx++) for (int dy = low; dy <= high; dy++)
+        {
+            int x = p.x + dx, y = p.y + dy;
+            if (InBounds(x, y) && Floor[x, y]) dry[x, y] = true;
+        }
+    }
+
+    private float[,] Blur(float[,] values, int radius)
+    {
+        var result = new float[Width, Height];
+        for (int x = 0; x < Width; x++) for (int y = 0; y < Height; y++)
+        {
+            float sum = 0f;
+            int count = 0;
+            for (int dx = -radius; dx <= radius; dx++) for (int dy = -radius; dy <= radius; dy++)
+            {
+                if (!InBounds(x + dx, y + dy)) continue;
+                sum += values[x + dx, y + dy];
+                count++;
+            }
+            result[x, y] = sum / count;
+        }
+        return result;
+    }
+
+    private void Shuffle(List<int> items)
+    {
+        for (int i = items.Count - 1; i > 0; i--)
+        {
+            int j = random.Next(i + 1);
+            (items[i], items[j]) = (items[j], items[i]);
+        }
+    }
+
+    private bool InBounds(int x, int y) => x >= 1 && y >= 1 && x < Width - 1 && y < Height - 1;
 
     private bool ValidLava(List<Vector2Int> cells)
     {

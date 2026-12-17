@@ -67,11 +67,16 @@ public sealed class PcgRoundTracker : IDisposable
             if (!(pickup.Item is KeyDefinition)) looseLoot++;
         lastPosition = lastObjective = player.transform.position;
         player.ItemCollected += ReachObjective;
+        LavaSplashes.SplashStarted += CountSplash;
     }
+
+    // A Caves lava splash threatens its damage like an enemy attack does.
+    private void CountSplash(float damage) => damageThreatened += damage;
 
     public void Dispose()
     {
         if (player != null) player.ItemCollected -= ReachObjective;
+        LavaSplashes.SplashStarted -= CountSplash;
     }
 
     // One physics step: enemies seen, engaged and attacking, arenas entered, rooms visited, puzzle time, distance.
