@@ -1,4 +1,4 @@
-"""Fit a Hell contextual bandit from balanced QA trials, then export its deterministic policy.
+"""Fit a Hell or Caves contextual bandit from balanced QA trials, then export its deterministic policy.
 
 Every setting is played on the same training seeds by every profile. A classifier estimates
 the profile from prior gameplay only. The policy picks the setting with the highest expected
@@ -117,7 +117,10 @@ def fit(actions, samples, config, updates, seed):
 def calibrate(config, actions, out):
     """One balanced QA dataset. Keep the training seeds outside both evaluation ranges."""
     players = ps.population({**config["players"], "copies": 1})
-    seeds = [*range(20_400_000, 20_400_020), *range(20_500_000, 20_500_048)]
+    if config["level"] == "caves":
+        seeds = range(20_701_000, 20_701_012)
+    else:
+        seeds = [*range(20_400_000, 20_400_020), *range(20_500_000, 20_500_048)]
     candidates = [
         {"id": f"a{i}-p{j}-s{k}", "action": a, "player": p.profile(), "seed": seed}
         for i, a in enumerate(actions) for j, p in enumerate(players) for k, seed in enumerate(seeds)
@@ -133,16 +136,19 @@ def calibrate(config, actions, out):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--level", choices=("hell", "caves"), default="hell")
     parser.add_argument("--data", type=Path, help="reuse a recorded calibration data.jsonl")
     args = parser.parse_args()
     torch.set_num_threads(2)
-    config = yaml.safe_load((loop.HERE / "pcg-hell-prelim.yaml").read_text(encoding="utf-8"))
-    settings = config["evaluation"]
-    settings.update(validation_seed=883000, final_seed=894000)
+    name = "pcg-caves-history.yaml" if args.level == "caves" else "pcg-hell-prelim.yaml"
+    config = yaml.safe_load((loop.HERE / name).read_text(encoding="utf-8"))
+    if args.level == "hell":
+        config["evaluation"].update(validation_seed=883000, final_seed=894000)
     loop.check_evaluation(config)
     loop.check_action_size(loop.level_of(config))
-    actions = json.loads((loop.HERE / "hell-bandit-actions.json").read_text(encoding="utf-8"))
-    out = (loop.HERE / config["run_root"]).resolve() / time.strftime("bh-%m%d-%H%M%S")
+    table = "caves-guards-actions.json" if args.level == "caves" else "hell-bandit-actions.json"
+    actions = json.loads((loop.HERE / table).read_text(encoding="utf-8"))
+    out = (loop.HERE / config["run_root"]).resolve() / time.strftime(f"b{args.level[0]}-%m%d-%H%M%S")
     out.mkdir(parents=True)
     print("Run folder", out, flush=True)
     (out / "config.yaml").write_text(yaml.safe_dump(config, sort_keys=False), encoding="utf-8")
@@ -150,13 +156,22 @@ def main():
         calibrate(config, actions, out)
     data = args.data or out / "data.jsonl"
     samples = [json.loads(line) for line in data.read_text(encoding="utf-8").splitlines()]
+    train(config, actions, samples, out)
+
+
+def train(config, actions, samples, out, play=None):
+    settings = config["evaluation"]
+    level = loop.level_of(config)
+    if any(len(a) != level.action_size or not np.isfinite(a).all() or np.max(np.abs(a)) > 1 for a in actions):
+        raise ValueError(f"Invalid {level.name} action table")
+    (out / "actions.json").write_text(json.dumps(actions, indent=2) + "\n", encoding="utf-8")
     results = []
     for update, model in fit(actions, samples, config, updates=15, seed=42):
         if update % settings["every_updates"]:
             continue
         path = out / f"model-{update}.onnx"
         model.export(path)
-        results.append(loop.evaluate(loop.OnnxPolicy(path), path, config, loop.HERE, out, update, final=False))
+        results.append(loop.evaluate(loop.OnnxPolicy(path), path, config, loop.HERE, out, update, final=False, play=play))
 
     if len(results) < 3 or not all(s["milestones"]["next"]["passed"] for s in results[-3:]):
         print("Three consecutive validation passes required before benchmarking.")
@@ -164,7 +179,7 @@ def main():
     best = max(results[-3:], key=lambda s: (s["passed"], s["target_difficulty"],
                                            s["min_profile_target_rate"], s["pressure_mean"]))
     path = out / best["checkpoint"]
-    loop.evaluate(loop.OnnxPolicy(path), path, config, loop.HERE, out, best["update"], final=True)
+    loop.evaluate(loop.OnnxPolicy(path), path, config, loop.HERE, out, best["update"], final=True, play=play)
 
 
 if __name__ == "__main__":

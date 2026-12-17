@@ -2014,7 +2014,7 @@ public partial class Generator : MonoBehaviour
         return occupiedTiles.Contains(new Vector2Int(Mathf.RoundToInt(tile.position.x), Mathf.RoundToInt(tile.position.z)));
     }
 
-    private void SpawnEntities()
+    private void SpawnEntities(float enemyCountScale = 1f)
     {
         DestroyImmediate(PlayerSpawnRoom.gameObject.GetComponent<BoxCollider>());
 
@@ -2033,7 +2033,9 @@ public partial class Generator : MonoBehaviour
 
         if(enemies.Count > 0)
         {
-            SpawnEnemies();
+            if (Challenge.Active)
+                enemyCountScale = Challenge.EnemyCountScale;
+            SpawnEnemies(enemyCountScale);
         }
 
         SpawnExitZone();
@@ -2226,7 +2228,7 @@ public partial class Generator : MonoBehaviour
         return whole + (Random.value < scaled - whole ? 1 : 0);
     }
 
-    private void SpawnEnemies()
+    private void SpawnEnemies(float enemyCountScale)
     {
         var varietyDeck = new List<int>();
         if(enemies.Count > 0)
@@ -2253,12 +2255,15 @@ public partial class Generator : MonoBehaviour
 
                     int enem = Random.Range(minEnemiesPerRoom, maxEnemiesPerRoom);
                     // Only a non-default scale draws again, so today's levels stay identical.
-                    if (Challenge.Active && Challenge.EnemyCountScale != 1f)
-                        enem = ScaleCount(enem, Challenge.EnemyCountScale);
+                    if (enemyCountScale != 1f)
+                        enem = ScaleCount(enem, enemyCountScale);
+
+                    bool distinctSpawns = generationSettings.generation.distributeEnemyVarieties ||
+                        (dungeonType == DungeonType.Caves && enem > 1);
 
                     for (int a = 0; a < enem; a++)
                     {
-                        if (generationSettings.generation.distributeEnemyVarieties && !HasEnemySpot(parentRooms[i])) break;
+                        if (distinctSpawns && !HasEnemySpot(parentRooms[i])) break;
                         bool isInstantiated = false;
 
                         do
@@ -2277,7 +2282,7 @@ public partial class Generator : MonoBehaviour
                                 int randomRotation = Random.Range(-360, 361);
                                 GameObject tempEnemy = Instantiate(pick.gameObject, new Vector3(pos.x, pos.y + pick.gameObject.transform.position.y, pos.z), Quaternion.Euler(0, randomRotation, 0), parentRooms[i].transform);
                                 tempEnemy.name = pick.name;
-                                if (mixed || generationSettings.generation.distributeEnemyVarieties)
+                                if (mixed || distinctSpawns)
                                     occupiedTiles.Add(new Vector2Int(Mathf.RoundToInt(pos.x), Mathf.RoundToInt(pos.z)));
                                 
 

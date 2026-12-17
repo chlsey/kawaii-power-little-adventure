@@ -6,11 +6,11 @@ public partial class Generator
 
     private bool GenerateCaves(PcgGenerationParameters parameters)
     {
-        CurrentCaveLayout = CaveLayout.Create(parameters, generationSettings.generation.caveLavaPools,
-            generationSettings.generation.caveLavaRivers);
+        CaveParameters caves = parameters.Caves ?? generationSettings.generation.caves;
+        CurrentCaveLayout = CaveLayout.Create(parameters, caves);
         if (CurrentCaveLayout == null)
         {
-            Debug.LogError("Could not create a connected cave with lava and bridges. Use at least a 48x48 area for 8-15 encounter areas.");
+            Debug.LogError($"Could not create connected Caves for seed {parameters.Seed}. Check map size, lava counts and bridge requirements.");
             return false;
         }
         CaveLayout plan = CurrentCaveLayout;
@@ -41,6 +41,8 @@ public partial class Generator
         for (int x = 1; x < plan.Width - 1; x++) for (int y = 1; y < plan.Height - 1; y++)
         {
             if (!plan.Walkable(x, y)) continue;
+            if (caves.RequireBridge && plan.Bridge[x, y])
+                occupiedTiles.Add(new Vector2Int(x, y));
             int owner = CaveOwner(x, y);
             GameObject tile = Instantiate(flooring[0].gameObject, new Vector3(x, 0f, y), Quaternion.identity, parents[owner].transform);
             tile.name = $"Cave Floor ({x}, {y})";
@@ -75,7 +77,27 @@ public partial class Generator
         foreach (Vector2Int pool in plan.Pools) visuals.PoolLight(new Vector3(pool.x + 0.5f, 1f, pool.y + 1f));
         puzzleRoomCount = 0; // This open cave has no artificial door-locked rooms.
         exitRequiresKey = false; // Nor doors to lock the exit behind, so the validator must not expect a key.
-        SpawnEntities();
+        if (caves.GuardCount > 0)
+        {
+            if (caves.GuardPrefab == null) throw new System.InvalidOperationException("Missing cave guard prefab.");
+            // Leave the path behind the player open. Reserve the sentries' tiles before random spawns.
+            int count = Mathf.Clamp(caves.GuardCount, 1, 5);
+            for (int i = 0; i < count; i++)
+            {
+                float angle = count == 1 ? 0f : caves.GuardArc * (i / (count - 1f) - 0.5f);
+                var offset = Quaternion.Euler(0, angle, 0) * Vector3.forward * caves.GuardRadius;
+                var position = playerSpawnRoom.transform.position + offset;
+                // Place the tougher melee guards in the middle, with ranged support on the flanks.
+                int firstWarden = (count - caves.Wardens) / 2;
+                bool warden = i >= firstWarden && i < firstWarden + caves.Wardens;
+                var prefab = warden ? caves.WardenPrefab : caves.GuardPrefab;
+                var guard = Instantiate(prefab, position, Quaternion.LookRotation(-offset), playerSpawnRoom.transform);
+                guard.GetComponent<QaEnemy>().SetHealth(caves.GuardHealth * (warden ? 4 : 1));
+                occupiedTiles.Add(Vector2Int.RoundToInt(new Vector2(position.x, position.z)));
+            }
+        }
+        SpawnEntities(Mathf.Clamp(caves.EnemyCountScale, 0f, 3f));
+        ScaleEnemyWindups(Mathf.Clamp(caves.EnemyWindupScale, 0.25f, 2f));
         SpawnQaPlaceholders();
         // Pickups must not turn a validated one-tile bridge/passage into an obstacle.
         foreach (QaLootPickup pickup in GetComponentsInChildren<QaLootPickup>())

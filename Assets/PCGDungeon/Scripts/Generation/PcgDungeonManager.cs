@@ -20,6 +20,7 @@ public class PcgDungeonManager : MonoBehaviour
     [SerializeField] private float manualStepIntervalSeconds = 0.1f;
 
     private QaPlayerController activePlayer;
+    private PcgRoundTracker caveRound;
     private ModelSensorPackage activeSensors;
     private float qaStepTimer;
     private float autoResetTimer;
@@ -86,6 +87,8 @@ public class PcgDungeonManager : MonoBehaviour
         if (generateOnStart)
             StartEpisode();
     }
+
+    private void FixedUpdate() => caveRound?.Sample();
 
     private void Update()
     {
@@ -237,6 +240,8 @@ public class PcgDungeonManager : MonoBehaviour
         activePlayer.BeginTest();
         Physics.SyncTransforms();
         activeSensors.BeginAttempt();
+        if (!remoteControlActive && policyRunner != null && policyRunner.UsesCaveHistory && parameters.Caves != null)
+            caveRound = new PcgRoundTracker(activePlayer, dungeonGenerator, GeneratedRoomCount);
         activePlayer.EpisodeEnded += OnPlayerEpisodeEnded;
         PlayerEpisodeEndReason = "";
         // QA reporting is opt-in: developers attach the adapter in the scenes that record it.
@@ -271,6 +276,16 @@ public class PcgDungeonManager : MonoBehaviour
         if (activePlayer == null)
             return;
 
+        if (caveRound != null)
+        {
+            if (reason != "reset" && activePlayer.Metrics.StepCount > 0)
+            {
+                caveRound.Sample();
+                policyRunner.CaveHistory.Record(caveRound.Capture(reason == "player_died" ? "death" : reason));
+            }
+            caveRound.Dispose();
+            caveRound = null;
+        }
         PlayerEpisodeEndReason = reason;
         activeSensors.EndAttempt();
         if (qaAdapter != null)

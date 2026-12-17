@@ -14,6 +14,68 @@ public static class CaveLevelVerification
     private static string overview;
     private static string gameplay;
 
+    [Serializable] private class Prediction { public float[] state, action; }
+    [Serializable] private class Predictions { public Prediction[] rows; }
+
+    // Headless contract check. Optionally compare recorded Python predictions with the Unity backend.
+    public static void VerifyHistory()
+    {
+        var settings = AssetDatabase.LoadAssetAtPath<GenerationSettings>(CaveLevelSetup.SettingsPath);
+        var original = JsonUtility.ToJson(settings.generation.caves);
+        var host = new GameObject("Caves policy check");
+        try
+        {
+            var runner = host.AddComponent<Kcccr.UnityReinforcementLearning.RlModelRunner>();
+            var serialized = new SerializedObject(runner);
+            serialized.FindProperty("modelAsset").objectReferenceValue =
+                AssetDatabase.LoadAssetAtPath<Unity.InferenceEngine.ModelAsset>(
+                    "Assets/DemoModels/PCGCavesGuards/pcg_caves_guards.onnx");
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+            var policy = host.AddComponent<PcgPolicyRunner>();
+            var options = new SerializedObject(policy);
+            options.FindProperty("parametersMode").enumValueIndex = (int)PcgPolicyRunner.PolicyParameters.CaveHistory;
+            options.FindProperty("modelRunner").objectReferenceValue = runner;
+            options.FindProperty("generationSettings").objectReferenceValue = settings;
+            options.ApplyModifiedPropertiesWithoutUndo();
+            policy.UseTrainedPolicy = true;
+            var history = policy.CaveHistory;
+            for (int round = 0; round < 5; round++)
+            {
+                float[] state = history.Observe();
+                Check(state.Length == 20 && state[19] == round * 0.5f - 1f, "Invalid history window.");
+                var level = policy.Decide(100000 + round);
+                Check(CaveLayout.Create(level, level.Caves) != null, "History policy produced an invalid cave.");
+                history.Record(new CatacombsRound { MoveRate = 0.75f, Cleared = true });
+            }
+            var baseline = CavePolicyMapping.Parameters(100000, settings, new float[4]);
+            Check(original == JsonUtility.ToJson(baseline.Caves), "Neutral settings changed.");
+            var neutral = CavePolicyMapping.Parameters(100000, settings, new float[CavePolicyMapping.ActionSize]);
+            Check(original == JsonUtility.ToJson(neutral.Caves), "Neutral guard controls changed the cave.");
+            var guards = CavePolicyMapping.Parameters(100000, settings,
+                new[] { 0.3f, 0.7f, -1f, 0f, 0.8f, 1f, 0f, 0f, 1f }).Caves;
+            Check(guards.GuardPrefab && guards.WardenPrefab && guards.GuardCount == 4 && guards.Wardens == 2
+                && guards.GuardHealth == 6 && guards.RequireBridge && guards.EnemyCountScale == 0f,
+                "Caves guard formation failed.");
+            CavePolicyMapping.Apply(baseline.Caves, new[] { 0f, 1f, 1f });
+            Check(baseline.Caves.RequireBridge, "Legacy crossing control failed.");
+            Check(original == JsonUtility.ToJson(settings.generation.caves), "Caves mutated the shared settings.");
+            const string file = "Logs/caves-parity.json";
+            if (File.Exists(file))
+            {
+                var rows = JsonUtility.FromJson<Predictions>(File.ReadAllText(file)).rows;
+                foreach (var row in rows)
+                {
+                    var prediction = runner.Predict(row.state);
+                    for (int i = 0; i < CavePolicyMapping.ActionSize; i++)
+                        Check(Mathf.Abs(prediction[i] - row.action[i]) < 1e-5f, "Caves action mismatch.");
+                }
+                Debug.Log($"Caves matched {rows.Length} ONNX predictions.");
+            }
+            Debug.Log("CAVES HISTORY PASS");
+        }
+        finally { UnityEngine.Object.DestroyImmediate(host); }
+    }
+
     public static void Run()
     {
         CaveLevelSetup.Create();

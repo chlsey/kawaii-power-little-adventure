@@ -14,6 +14,9 @@ public sealed class CaveLayout
     public int Width => Floor.GetLength(0);
     public int Height => Floor.GetLength(1);
     public int WalkableCount { get; private set; }
+    // Keep a clear approach to ranged guards and room to dodge their projectiles.
+    public const int EntranceRadius = 7;
+    private bool guarded;
     private readonly System.Random random;
     private static readonly Vector2Int[] Directions = { Vector2Int.right, Vector2Int.up, Vector2Int.left, Vector2Int.down };
 
@@ -29,16 +32,30 @@ public sealed class CaveLayout
 
     public static CaveLayout Create(PcgGenerationParameters parameters, int pools, int rivers)
     {
+        return Create(parameters, new CaveParameters { LavaPools = pools, LavaRivers = rivers });
+    }
+
+    public static CaveLayout Create(PcgGenerationParameters parameters, CaveParameters caves)
+    {
         if (parameters.AreaWidth < 24 || parameters.AreaHeight < 24 || parameters.RoomCount < 2 || parameters.RoomCount > 32)
             return null;
-        for (int attempt = 0; attempt < 8; attempt++)
+        if (caves.RequireBridge && caves.LavaRivers < 1) return null;
+        for (int attempt = 0; attempt < 32; attempt++)
         {
             var plan = new CaveLayout(parameters.AreaWidth, parameters.AreaHeight, unchecked(parameters.Seed + attempt * 7919));
             if (!plan.Bud(parameters)) continue;
-            plan.Erode();
+            plan.Erode(Mathf.Clamp(caves.ErosionPasses, 0, 4));
+            if (caves.GuardCount > 0)
+            {
+                plan.guarded = true;
+                for (int x = -EntranceRadius; x <= EntranceRadius; x++)
+                    for (int y = -EntranceRadius; y <= EntranceRadius; y++)
+                        if (x * x + y * y <= EntranceRadius * EntranceRadius)
+                            plan.Floor[plan.Width / 2 + x, plan.Height / 2 + y] = true;
+            }
             plan.SelectCentres(parameters.RoomCount);
             if (plan.Centres.Count != parameters.RoomCount) continue;
-            if (!plan.AddLava(pools, rivers)) continue;
+            if (!plan.AddLava(caves)) continue;
             plan.WalkableCount = plan.CountWalkable();
             if (plan.Distances(plan.Centres[0]).Count == plan.WalkableCount) return plan;
         }
@@ -105,9 +122,9 @@ public sealed class CaveLayout
             for (int y = centre.y - 1; y <= centre.y + 1; y++) Floor[x, y] = true;
     }
 
-    private void Erode()
+    private void Erode(int passes)
     {
-        for (int pass = 0; pass < 2; pass++)
+        for (int pass = 0; pass < passes; pass++)
         {
             var add = new List<Vector2Int>();
             for (int x = 2; x < Width - 2; x++) for (int y = 2; y < Height - 2; y++)
@@ -161,13 +178,16 @@ public sealed class CaveLayout
 
     private bool Protected(Vector2Int p)
     {
+        if (guarded && (Centres[0] - p).sqrMagnitude <= EntranceRadius * EntranceRadius) return true;
         foreach (Vector2Int centre in Centres) if ((centre - p).sqrMagnitude < 10) return true;
         return false;
     }
 
-    private bool AddLava(int poolCount, int riverCount)
+    private bool AddLava(CaveParameters caves)
     {
-        for (int pool = 0; pool < Mathf.Clamp(poolCount, 1, 4); pool++)
+        int bridgeWidth = Mathf.Clamp(caves.BridgeWidth, 1, 3);
+        if (caves.RequireBridge && !AddRequiredRiver(bridgeWidth)) return false;
+        for (int pool = 0; pool < Mathf.Clamp(caves.LavaPools, 0, 4); pool++)
         {
             bool placed = false;
             for (int attempt = 0; attempt < 300 && !placed; attempt++)
@@ -185,31 +205,100 @@ public sealed class CaveLayout
             }
             if (!placed) return false;
         }
-        for (int river = 0; river < Mathf.Clamp(riverCount, 1, 3); river++)
+        int minLength = Mathf.Clamp(caves.MinRiverLength, 5, 8);
+        int maxLength = Mathf.Clamp(caves.MaxRiverLength, minLength, 12);
+        // Long or multiple rivers have fewer legal starts. Keep the original
+        // sampling budget on the default path so retries replay the same seeds.
+        int riverAttempts = caves.LavaRivers > 1 || maxLength > 10 ? 2500 : 500;
+        int firstRiver = caves.RequireBridge ? 1 : 0;
+        for (int river = firstRiver; river < Mathf.Clamp(caves.LavaRivers, 0, 3); river++)
         {
             bool placed = false;
-            for (int attempt = 0; attempt < 500 && !placed; attempt++)
+            var cells = new List<Vector2Int>(maxLength);
+            for (int attempt = 0; attempt < riverAttempts && !placed; attempt++)
             {
                 var start = new Vector2Int(random.Next(3, Width - 3), random.Next(3, Height - 3));
                 Vector2Int direction = Directions[random.Next(2)];
-                int length = random.Next(7, 11);
-                var cells = new List<Vector2Int>();
+                int length = random.Next(minLength, maxLength + 1);
+                cells.Clear();
                 for (int i = 0; i < length; i++) cells.Add(start + direction * i);
                 if (!ValidLava(cells)) continue;
-                Vector2Int crossing = cells[length / 2];
-                foreach (Vector2Int cell in cells) Lava[cell.x, cell.y] = true;
-                Bridge[crossing.x, crossing.y] = true;
-                if (!Connected())
-                {
-                    Bridge[crossing.x, crossing.y] = false;
-                    foreach (Vector2Int cell in cells) Lava[cell.x, cell.y] = false;
-                    continue;
-                }
-                placed = true;
+                placed = TryRiver(cells, bridgeWidth, false);
             }
             if (!placed) return false;
         }
         return true;
+    }
+
+    // Any mandatory river must cut a spawn-to-exit path. Try wall-to-wall
+    // runs through one shortest path, keeping encounter centres on dry land.
+    private bool AddRequiredRiver(int bridgeWidth)
+    {
+        var distance = Distances(Centres[0]);
+        var path = new List<Vector2Int>();
+        Vector2Int p = Centres[1];
+        while (p != Centres[0])
+        {
+            path.Add(p);
+            foreach (Vector2Int direction in Directions)
+            {
+                Vector2Int next = p + direction;
+                if (distance.TryGetValue(next, out int d) && d == distance[p] - 1)
+                {
+                    p = next;
+                    break;
+                }
+            }
+        }
+        while (path.Count > 0)
+        {
+            int index = random.Next(path.Count);
+            p = path[index];
+            path.RemoveAt(index);
+            for (int axis = 0; axis < 2; axis++)
+            {
+                Vector2Int along = Directions[axis];
+                Vector2Int across = Directions[1 - axis];
+                Vector2Int start = p;
+                while (Floor[start.x - along.x, start.y - along.y]) start -= along;
+                var cells = new List<Vector2Int>();
+                for (Vector2Int cell = start; Floor[cell.x, cell.y]; cell += along)
+                {
+                    if (Protected(cell)) break;
+                    cells.Add(cell);
+                }
+                Vector2Int end = start + along * cells.Count;
+                if (Floor[end.x, end.y] || cells.Count < bridgeWidth + 2) continue;
+                // Both banks must have room to enter and leave the entire bridge.
+                int first = (cells.Count - bridgeWidth + 1) / 2;
+                bool clear = true;
+                for (int i = first; i < first + bridgeWidth; i++)
+                {
+                    Vector2Int a = cells[i] - across, b = cells[i] + across;
+                    if (!Floor[a.x, a.y] || !Floor[b.x, b.y]) clear = false;
+                }
+                if (clear && TryRiver(cells, bridgeWidth, true)) return true;
+            }
+        }
+        return false;
+    }
+
+    private bool TryRiver(List<Vector2Int> cells, int width, bool required)
+    {
+        foreach (Vector2Int cell in cells) Lava[cell.x, cell.y] = true;
+        if (!required || !Distances(Centres[0]).ContainsKey(Centres[1]))
+        {
+            int first = (cells.Count - width + 1) / 2;
+            for (int i = first; i < first + width; i++)
+                Bridge[cells[i].x, cells[i].y] = true;
+            if (Connected()) return true;
+        }
+        foreach (Vector2Int cell in cells)
+        {
+            Lava[cell.x, cell.y] = false;
+            Bridge[cell.x, cell.y] = false;
+        }
+        return false;
     }
 
     private bool ValidLava(List<Vector2Int> cells)

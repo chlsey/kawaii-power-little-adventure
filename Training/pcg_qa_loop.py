@@ -1,4 +1,4 @@
-"""Train or evaluate a player-conditioned Catacombs, Cathedral or Hell policy against frozen QA.
+"""Train or evaluate a player-conditioned Catacombs, Cathedral, Caves or Hell policy against frozen QA.
 
 A population of persistent simulated players (player_state.py) each has a hidden skill
 profile and a history. Each PPO update, every player's state picks one level setting (an
@@ -68,6 +68,9 @@ LEVELS = {
     "cathedral": Level("cathedral", "Cathedral", POLICY_DIR / "CathedralPolicyMapping.cs",
                        ("grid_width", "grid_height", "room_size", "treasure_room_chance", "exit_key_count",
                         "enemy_count", "arena_room_count", "arena_enemies", "puzzle_room_count")),
+    "caves": Level("caves", "Caves", POLICY_DIR / "CavePolicyMapping.cs", (
+        "lava", "crossing", "enemy_count", "enemy_windup_scale",
+        "guard_count", "guard_health", "guard_radius", "guard_arc", "wardens")),
     "hell": Level("hell", "Hell", POLICY_DIR / "HellPolicyMapping.cs",
                   ("room_count", "waves_per_room", "enemies_per_wave", "imp_weight", "brute_weight", "caster_weight",
                    "boss_room_count", "enemy_windup_scale", "enemy_health_scale", "cover_crates", "room_size")),
@@ -486,6 +489,12 @@ def check_evaluation(config: dict) -> None:
         raise ValueError("Evaluation seeds must be below the training range")
     if validation < final_end and final < validation_end:
         raise ValueError("Validation and final seeds must be disjoint")
+    if "diagnostic_seed" in settings:
+        start = settings["diagnostic_seed"]
+        end = start + rounds * sessions
+        if start < 0 or end > TRAINING_SEED_MIN or any(
+                start < hi and lo < end for lo, hi in ((validation, validation_end), (final, final_end))):
+            raise ValueError("Diagnostic seeds must be separate from training, validation and final seeds")
     profiles = player_state.population({**config["players"], "copies": 1})
     if not profiles or len(profiles) % config["environments"]:
         raise ValueError("Evaluation needs a whole number of profiles per environment")
@@ -586,6 +595,9 @@ def evaluate(model: PPO | OnnxPolicy, checkpoint: Path, config: dict, base: Path
             # Each copy runs an independent session across all profiles, on its own block of seeds.
             states = player_state.states(players)
             means, _ = model.predict(states, deterministic=True)
+            # Earlier four-output Caves exports leave the optional guard encounter off.
+            if level.name == "caves" and means.shape == (len(players), 4) and trained == list(range(level.action_size)):
+                means = np.pad(means, ((0, 0), (0, level.action_size - 4)))
             if means.shape != (len(players), len(trained)) or not np.isfinite(means).all():
                 raise ValueError("Invalid deterministic PCG output")
             actions = np.zeros((len(players), level.action_size), dtype=np.float32)
@@ -676,14 +688,20 @@ def main() -> int:
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--resume", type=Path, help="continue from a saved checkpoint")
     mode.add_argument("--evaluate", type=Path, help="play a PPO checkpoint or ONNX export on the final seeds")
+    parser.add_argument("--diagnostic", action="store_true", help="evaluate on a separate diagnostic seed block")
     args = parser.parse_args()
     config = yaml.safe_load(args.config.read_text(encoding="utf-8"))
     check_action_size(level_of(config))
     base = args.config.resolve().parent
+    if args.diagnostic and (not args.evaluate or "diagnostic_seed" not in config.get("evaluation", {})):
+        parser.error("--diagnostic requires --evaluate and a configured diagnostic_seed")
     if args.evaluate:
         if args.updates is not None or not config.get("evaluation"):
             parser.error("--evaluate needs an evaluation config and no --updates")
         check_evaluation(config)
+        if args.diagnostic:
+            config["evaluation"]["final_seed"] = config["evaluation"].pop("diagnostic_seed")
+            config["diagnostic"] = True
         if args.evaluate.suffix.lower() == ".onnx":
             model = OnnxPolicy(args.evaluate)
             update = None

@@ -190,6 +190,23 @@ Background run: The standalone player, trainer snapshot, config, and export depe
 
 ## Caves QA gameplay level
 
+### Caves history policy
+
+The [Caves guards model](../Assets/DemoModels/PCGCavesGuards/pcg_caves_guards.onnx) met [all 13 difficulty goals](../final%20models/README.md#shared-difficulty-goals). It uses four rounds of history to choose between two entrance encounters. Both disable scattered enemies.
+
+1. In `CavesQaTraining`, assign the guards ONNX to the PCG model runner. Set `PcgPolicyRunner` to **Trained** and **CaveHistory**. Completed rounds, deaths and step limits update history. Manual resets skip unfinished rounds.
+2. From `Training`, build the QA fixture with Unity and Docker. The trainer checks all 12 profiles every five updates. Three consecutive passes unlock the benchmark. The last command replays the benchmark seeds.
+
+```powershell
+& ../../rein-powered-QA-framework/examples/dungeon-navigation/fixtures/catacombs/build.ps1 -Level Caves -CavesGuards -Image qa-caves:history
+python hell_bandit.py --level caves
+python pcg_qa_loop.py pcg-caves-history.yaml --evaluate ../Assets/DemoModels/PCGCavesGuards/pcg_caves_guards.onnx
+```
+
+For a new held-out test, reserve unused seeds in [the config](pcg-caves-history.yaml) before training. [Training record](changelog/pcg.md#caves-ranged-encounters--2026-12-17)
+
+### Default scene
+
 Open `Assets/Scenes/CavesQaTraining.unity` and press Play. This is a separate QA gameplay environment; the Cathedral scenes/settings remain available. Press Tab for keyboard control (WASD, Space attack, E interact), and R for another seeded cave. The scene uses random generation rather than treating the Cathedral PCG model as a Cave-trained model.
 
 The Cave layout follows the rough-block budding and erosion ideas from [Dungeon Generation in Diablo 1](https://www.boristhebrave.com/2019/07/14/dungeon-generation-in-diablo-1/#Caves), with connected open caverns, rocky boundaries, lava pools and wooden river crossings. It reuses the Cathedral floor/wall meshes, player, enemies, loot table and exit. Four new materials and small runtime mesh variations supply the different appearance. Lava is an impassable obstacle, not a new damage/action type.

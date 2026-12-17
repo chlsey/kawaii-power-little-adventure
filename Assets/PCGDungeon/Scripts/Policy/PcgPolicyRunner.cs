@@ -4,7 +4,7 @@ using UnityEngine;
 public class PcgPolicyRunner : MonoBehaviour
 {
     public enum PolicyMode { Random, Trained }
-    public enum PolicyParameters { RoomCount, RoomCountAndSize }
+    public enum PolicyParameters { RoomCount, RoomCountAndSize, CaveProfile, CaveHistory }
 
     [SerializeField] private PolicyMode mode;
     [SerializeField] private PolicyParameters parametersMode;
@@ -19,6 +19,17 @@ public class PcgPolicyRunner : MonoBehaviour
 
     public PcgGenerationParameters Parameters;
     public bool UsesLayoutPolicy => parametersMode == PolicyParameters.RoomCountAndSize;
+    public CatacombsPlayerState CaveHistory { get; } = new CatacombsPlayerState();
+    public bool UsesCaveHistory => parametersMode == PolicyParameters.CaveHistory;
+    public bool UsesCaveProfile => parametersMode == PolicyParameters.CaveProfile;
+    [Range(-1f, 1f)] public float NavigationChallenge;
+    [Range(-1f, 1f)] public float CombatIntensity;
+
+    public bool UseTrainedPolicy
+    {
+        get => mode == PolicyMode.Trained;
+        set => mode = value ? PolicyMode.Trained : PolicyMode.Random;
+    }
 
     public int TargetRoomCount
     {
@@ -40,6 +51,15 @@ public class PcgPolicyRunner : MonoBehaviour
 
     public PcgGenerationParameters Decide(int seed)
     {
+        if (UsesCaveHistory || UsesCaveProfile)
+        {
+            float[] action = UsesCaveHistory && UseTrainedPolicy ? modelRunner.Predict(CaveHistory.Observe()) : null;
+            Parameters = CavePolicyMapping.Parameters(seed, generationSettings, action);
+            if (UsesCaveProfile && UseTrainedPolicy)
+                CavePolicyMapping.Apply(Parameters.Caves, modelRunner.Predict(new[] { NavigationChallenge, CombatIntensity }));
+            return Parameters;
+        }
+
         if (UsesLayoutPolicy)
         {
             float[] action;

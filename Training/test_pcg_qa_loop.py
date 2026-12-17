@@ -10,6 +10,7 @@ import pcg_qa_loop as loop
 import player_state
 
 CONFIG = Path(__file__).with_name("pcg-catacombs.yaml")
+CAVES = Path(__file__).with_name("pcg-caves-history.yaml")
 PHASE1 = Path(__file__).with_name("pcg-catacombs-phase1.yaml")
 CATHEDRAL = Path(__file__).with_name("pcg-cathedral-phase1.yaml")
 
@@ -29,6 +30,109 @@ def evidence(steps=1700, exit=True, keys=3, failed=False, candidate_id="c", step
 @pytest.mark.parametrize("level", sorted(loop.LEVELS))
 def test_action_size_matches_csharp(level):
     loop.check_action_size(loop.LEVELS[level])
+
+
+def test_caves_uses_hell_success_criteria():
+    config = yaml.safe_load(CAVES.read_text(encoding="utf-8"))
+    hell = yaml.safe_load(CAVES.with_name("pcg-hell-prelim.yaml").read_text(encoding="utf-8"))
+    loop.check_evaluation(config)
+    assert loop.level_of(config).scene == "Caves"
+    assert config["trained_actions"] == list(loop.level_of(config).action_names)
+    assert config["trained_actions"][4:] == ["guard_count", "guard_health", "guard_radius", "guard_arc", "wardens"]
+    for key in ("players", "trial", "reward", "qa_model"):
+        assert config[key] == hell[key]
+    for key in ("goals", "every_updates", "rounds", "final_sessions"):
+        assert config["evaluation"][key] == hell["evaluation"][key]
+
+
+def test_caves_export_and_diagnostic():
+    import hashlib
+    import numpy as np
+
+    folder = CAVES.parent
+    path = folder.parent / "final models/trial_caves_history.onnx"
+    report = json.loads((folder / "changelog/caves-history-diagnostic.json").read_text())
+    assert report["checkpoint_sha256"] == hashlib.sha256(path.read_bytes()).hexdigest()
+    assert path.read_bytes() == (folder.parent / "Assets/DemoModels/PCGCavesHistory/pcg_caves_history.onnx").read_bytes()
+    config = yaml.safe_load(CAVES.read_text(encoding="utf-8"))
+    evaluation = config["evaluation"]
+    assert report["first_seed"] == evaluation["diagnostic_seed"]
+    assert report["levels"] == 480 and all(p["levels"] == 40 for p in report["profiles"].values())
+    previous = report["milestones"]
+    loop.assess_goals(report, evaluation["goals"])
+    assert report["milestones"] == previous
+    settings = json.loads((folder / "caves-bandit-actions.json").read_text())
+    players = player_state.population({**config["players"], "copies": 1})
+    policy = loop.OnnxPolicy(path)
+    actions, _ = policy.predict(player_state.states(players))
+    assert actions.shape == (12, 4) and np.all(actions == actions[0])
+    assert any(np.allclose(actions[0], row) for row in settings)
+
+
+def test_caves_guards_benchmark():
+    import hashlib
+    import numpy as np
+
+    folder = CAVES.parent
+    path = folder.parent / "final models/pcg_caves_guards.onnx"
+    qa = folder.parent / "final models/cathedral_waypoint_mean.onnx"
+    report = json.loads((folder / "changelog/caves-guards-benchmark.json").read_text())
+    config = yaml.safe_load(CAVES.read_text(encoding="utf-8"))
+    evaluation = config["evaluation"]
+    assert report["qa_sha256"] == hashlib.sha256(qa.read_bytes()).hexdigest()
+    assert report["checkpoint_sha256"] == hashlib.sha256(path.read_bytes()).hexdigest()
+    assert path.read_bytes() == (folder.parent / "Assets/DemoModels/PCGCavesGuards" / path.name).read_bytes()
+    assert report["first_seed"] == evaluation["final_seed"]
+    assert report["levels"] == 480 and len(report["profiles"]) == 12
+    assert all(p["levels"] == 40 for p in report["profiles"].values())
+    assert [v["update"] for v in report["validation"]] == [5, 10, 15]
+    assert all(v["passed"] and v["first_seed"] == evaluation["validation_seed"] for v in report["validation"])
+    assert report["validation"][0]["checkpoint_sha256"] == report["checkpoint_sha256"]
+    loop.assess_goals(report, evaluation["goals"])
+    assert report["passed"] and len(report["checks"]) == 13
+    settings = json.loads((folder / "caves-guards-actions.json").read_text())
+    players = player_state.population({**config["players"], "copies": 1})
+    actions, _ = loop.OnnxPolicy(path).predict(player_state.states(players))
+    assert actions.shape == (12, 9) and np.allclose(actions, settings[0])
+
+
+@pytest.mark.parametrize("seed", [885999, 895039, 999999])
+def test_caves_diagnostic_seeds_are_independent(seed):
+    config = yaml.safe_load(CAVES.read_text(encoding="utf-8"))
+    config["evaluation"]["diagnostic_seed"] = seed
+    with pytest.raises(ValueError, match="Diagnostic seeds"):
+        loop.check_evaluation(config)
+
+
+@pytest.mark.parametrize("outputs", [4, 9])
+def test_caves_frozen_evaluation_resets_sessions(tmp_path, outputs):
+    import numpy as np
+
+    config = yaml.safe_load(CAVES.read_text(encoding="utf-8"))
+    checkpoint = tmp_path / "test.onnx"
+    checkpoint.write_bytes(b"test")
+    first = config["evaluation"]["final_seed"]
+    seen = set()
+
+    class Policy:
+        def predict(self, states, deterministic):
+            assert deterministic and states.shape == (60, 20)
+            assert np.all(states[:, -1] == min(1, len(seen) // 60 / 2 - 1))
+            return np.zeros((60, outputs)), None
+
+    def play(batch, index):
+        for c in batch:
+            assert c["action"] == [0] * 9
+            assert c["seed"] == first + 8 * int(c["player"]["id"].split("-c")[1]) + index - 1
+            seen.add((c["player"]["id"], c["seed"]))
+        return [dict(evidence(steps=1, damage=2), seed=c["seed"], player_id=c["player"]["id"],
+                     player_reaction_seconds=c["player"]["reaction_seconds"],
+                     player_move_speed_scale=c["player"]["move_speed_scale"]) for c in batch]
+
+    result = loop.evaluate(Policy(), checkpoint, config, CAVES.parent, tmp_path, 10, True, play)
+    assert result["levels"] == len(seen) == 480
+    assert len(result["profiles"]) == 12
+    assert len(result["checks"]) == 13 and result["passed"]
 
 
 # configs without a level train the catacombs

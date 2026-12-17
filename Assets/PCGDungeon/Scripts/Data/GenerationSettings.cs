@@ -28,8 +28,7 @@ public class Data
     [Header("Level type")]
     [SerializeField] public DungeonType dungeonType;
     [Header("Caves only")]
-    [Range(1, 4)] public int caveLavaPools = 2;
-    [Range(1, 3)] public int caveLavaRivers = 1;
+    public CaveParameters caves = new CaveParameters();
     public Material caveFloorMaterial;
     public Material caveRockMaterial;
     public Material caveLavaMaterial;

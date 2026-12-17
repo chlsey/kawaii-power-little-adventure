@@ -14,8 +14,23 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   generation:
     dungeonType: 3
-    caveLavaPools: 2
-    caveLavaRivers: 1
+    caves:
+      ErosionPasses: 2
+      LavaPools: 2
+      LavaRivers: 1
+      RequireBridge: 0
+      BridgeWidth: 1
+      MinRiverLength: 7
+      MaxRiverLength: 10
+      EnemyCountScale: 1
+      EnemyWindupScale: 1
+      GuardPrefab: {fileID: 7693112347807048522, guid: d1a7fe4b038ea7a43ac7ae8470339bf3, type: 3}
+      WardenPrefab: {fileID: 1788539492354051378, guid: 02fe9a8775d23924e869b0228125e8fa, type: 3}
+      Wardens: 0
+      GuardCount: 0
+      GuardHealth: 3
+      GuardRadius: 5
+      GuardArc: 180
     caveFloorMaterial: {fileID: 2100000, guid: 0e2b67d4ea6ba324dbf42231aeb1c0aa, type: 2}
     caveRockMaterial: {fileID: 2100000, guid: 5ff714ff0ccdcff47b7a7e735d000c47, type: 2}
     caveLavaMaterial: {fileID: 2100000, guid: 6e0402ac268657c47b109a91be03b646, type: 2}

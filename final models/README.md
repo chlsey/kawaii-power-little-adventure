@@ -1,6 +1,6 @@
 # Final models
 
-**QA cleared 399/400 levels. Hell met all 13 difficulty goals. Caves improved preference fit from 59.1% to 81.8%.** Catacombs and Cathedral still need held-out PCG tests.
+**QA cleared 399/400 levels. Hell and Caves met all 13 difficulty goals.** Catacombs and Cathedral still need held-out PCG tests.
 
 ## 1. Training goals and success criteria
 
@@ -8,13 +8,13 @@
 |---|---|
 | Full-game QA | Clear ≥95 of 100 unseen seeds **per level**. Collect every key, solve every puzzle, clear every arena and use the exit within 7,200 actions. Failed generation counts as a miss. |
 | Room count and layout | Generate a valid level matching every requested dimension exactly. |
-| Caves | Clear the cave and match the requested lava coverage, bridge requirement and kills. Compare fit with authored defaults on the same seeds. |
+| Caves preferences | Clear the cave and match the requested lava coverage, bridge requirement and kills. Compare fit with authored defaults on the same seeds. |
 | Catacombs and Cathedral | Keep exits reachable while adjusting combat pressure to recent play. Track clears, deaths, damage and time to exit by profile. |
-| Hell | Generate a level that QA exits within 3,400 steps while taking damage inside the profile's target range. Meet every threshold in section 3. |
+| Hell and Caves history | Generate a level that QA exits within 3,400 steps while taking damage inside the profile's target range. Meet every threshold in section 3. |
 
 - **Caves fit** weights lava tiles 35%, bridge agreement 15% and kills 50%. Lava and kill credit fall linearly to zero at errors of 48 tiles and 8 kills.
-- **Hell profiles** combine reaction delays of 0, 0.3, 0.6 and 1 second with movement speeds of 100%, 75% and 50%. Only the simulator and scorer see the profile.
-- **Hell pressure** equals 1 from `2s` to `6s` damage and tapers linearly to zero at 0 and `9s`. Here `s = 0.4 + 0.6 × (0.7 × (1 − delay) + 0.3 × (speed − 0.5) / 0.5)`, with speed as a fraction. Failed clears score zero.
+- **Shared profiles** combine reaction delays of 0, 0.3, 0.6 and 1 second with movement speeds of 100%, 75% and 50%. Only the simulator and scorer see the profile.
+- **Shared pressure** equals 1 from `2s` to `6s` damage and tapers linearly to zero at 0 and `9s`. Here `s = 0.4 + 0.6 × (0.7 × (1 − delay) + 0.3 × (speed − 0.5) / 0.5)`, with speed as a fraction. Failed clears score zero.
 - A timely clear below the range is too easy. One above it is too hard. Late clears count separately. The trial stops at 7,200 actions.
 
 ## 2. Training loop
@@ -38,8 +38,9 @@ Player inputs → PCG settings → Unity level → QA playthrough → Score → 
 ```
 
 - **QA stays frozen.** [cathedral_waypoint_mean.onnx](cathedral_waypoint_mean.onnx) maps 134 observations to two movement outputs. The game handles route planning, combat, puzzles and interactions. The room and layout tests score Unity's output directly.
-- **PPO** updates the generator policy from sampled settings and rewards. Caves uses explicit preferences. The other gameplay policies summarize the last four rounds.
+- **PPO** updates the generator policy from sampled settings and rewards. The original Caves model uses explicit preferences. The other gameplay policies summarize the last four rounds.
 - **Final Hell** uses a contextual bandit. It learns from 4,080 recorded QA trials, estimates the player profile and chooses the highest-scoring of five settings. A clear earns 1 plus pressure. Only on-target clears earn 2 extra points and up to 0.5 for 60 kills.
+- **Final Caves** uses the same bandit reward. It learned two guard formations from 288 QA trials. Updates 5, 10 and 15 each hit 92/96 targets on seeds 886000–886007. Update 5 won the tie.
 - **Final Hell validation** runs deterministic predictions every five updates on eight unseen seeds per profile. Updates 5, 10 and 15 scored 90, 91 and 91 of 96 on target. Update 10 went to the final test.
 
 ## 3. Final results
@@ -51,31 +52,33 @@ Player inputs → PCG settings → Unity level → QA playthrough → Score → 
 | Full-game QA | Cathedral 99/100, Caves 100/100, Catacombs 100/100, Hell 100/100. One Cathedral exit timeout. |
 | Room count | 40/40 valid, 15/40 exact. Mean absolute error 0.75 rooms vs 2.725 for random settings. |
 | Layout | 200/200 valid and exact on all three controls vs 2/200 random. |
-| Caves, update 8 | 36/36 clears for both policies on seeds 971000–971035. Fit improved by 22.7 percentage points. All nine preference pairs matched the bridge requirement. |
+| Caves guards, update 5 | 462/480 on target and 480/480 cleared. All 15 expert opening rounds were too easy. After the opener, 102/105 expert rounds were on target. |
+| Caves preferences, update 8 | 36/36 clears for both policies on seeds 971000–971035. Fit rose from 59.1% to 81.8%. All nine preference pairs matched the bridge requirement. |
 | Hell, update 10 | 435/480 on target on the original seeds vs 199/480 for preliminary PPO. On fresh seeds, 440/480 on target and 480/480 cleared. |
 
-### Hell bandit by profile
+### Shared difficulty goals
 
-Each benchmark runs 12 profiles × 5 new sessions × 8 rounds. Original seeds span 892000–892039. Fresh seeds span 894000–894039.
+Each benchmark runs 12 profiles × 5 new sessions × 8 rounds. Hell used seeds 892000–892039 and 894000–894039. The [Caves diagnostic](../Training/changelog/caves-history-diagnostic.json) used 896000–896039 after all three validation checkpoints missed the next goals. The [Caves guards benchmark](../Training/changelog/caves-guards-benchmark.json) used 895000–895039.
 
-| Metric | Next goal | Final goal | Original seeds | Fresh seeds |
-|---|---:|---:|---:|---:|
-| On target | ≥60% | ≥80% | 90.6% | 91.7% |
-| Clear rate | ≥97% | ≥98% | 100% | 100% |
-| Lowest profile clear rate | ≥95% | ≥95% | 100% | 100% |
-| Mean pressure | ≥0.75 | ≥0.85 | 0.932 | 0.942 |
-| Too easy | ≤20% | ≤10% | 7.5% | 6.0% |
-| Too hard | ≤20% | ≤10% | 1.9% | 2.3% |
-| Generation success | 100% | 100% | 100% | 100% |
-| Timeouts | ≤1% | ≤1% | 0% | 0% |
-| Expert on target (0 s) | ≥65% | ≥80% | 85.8% | 88.3% |
-| Skilled on target (0.3 s) | ≥65% | ≥80% | 85.0% | 89.2% |
-| Intermediate on target (0.6 s) | ≥60% | ≥80% | 96.7% | 95.8% |
-| Beginner on target (1 s) | ≥50% | ≥80% | 95.0% | 93.3% |
-| Lowest profile on target | ≥40% | ≥70% | 75.0% | 82.5% |
+| Metric | Next goal | Final goal | Hell original seeds | Hell fresh seeds | Caves diagnostic | Caves guards |
+|---|---:|---:|---:|---:|---:|---:|
+| On target | ≥60% | ≥80% | 90.6% | 91.7% | 38.3% | 96.25% |
+| Clear rate | ≥97% | ≥98% | 100% | 100% | 100% | 100% |
+| Lowest profile clear rate | ≥95% | ≥95% | 100% | 100% | 100% | 100% |
+| Mean pressure | ≥0.75 | ≥0.85 | 0.932 | 0.942 | 0.516 | 0.968 |
+| Too easy | ≤20% | ≤10% | 7.5% | 6.0% | 52.7% | 3.1% |
+| Too hard | ≤20% | ≤10% | 1.9% | 2.3% | 8.3% | 0.4% |
+| Generation success | 100% | 100% | 100% | 100% | 100% | 100% |
+| Timeouts | ≤1% | ≤1% | 0% | 0% | 0% | 0% |
+| Expert on target (0 s) | ≥65% | ≥80% | 85.8% | 88.3% | 0.0% | 85.0% |
+| Skilled on target (0.3 s) | ≥65% | ≥80% | 85.0% | 89.2% | 40.0% | 100% |
+| Intermediate on target (0.6 s) | ≥60% | ≥80% | 96.7% | 95.8% | 55.8% | 100% |
+| Beginner on target (1 s) | ≥50% | ≥80% | 95.0% | 93.3% | 57.5% | 100% |
+| Lowest profile on target | ≥40% | ≥70% | 75.0% | 82.5% | 0.0% | 82.5% |
 
-- **First rounds remain harder to match.** On fresh seeds, 36/60 opening rounds hit the target vs 404/420 later rounds.
-- **Levels got shorter.** On the original seeds, median clear time fell from 464 to 101 steps. The model chose two rooms in 338/480 cases. These tests measure simulated play.
+- **Caves combat** stays at the entrance. Everyone starts with one Warden. Only experts switched to two Wardens and two Casters from round two. Both settings disable scattered enemies. One clear missed the time target.
+- **Hell opening rounds.** On fresh seeds, 36/60 opening rounds hit the target vs 404/420 later rounds.
+- **Hell levels got shorter.** On the original seeds, median clear time fell from 464 to 101 steps. The model chose two rooms in 338/480 cases. These tests measure simulated play.
 
 ### Training results only
 
@@ -98,7 +101,9 @@ All exports take float32 `obs` and return float32 `actions`. Shapes below includ
 |---|---|---|---|
 | [pcg_room_count.onnx](pcg_room_count.onnx) | [1, 1] target | [1, 1] layout 0 | Count only |
 | [pcg_layout.onnx](pcg_layout.onnx) | [1, 3] targets | [1, 3] layout 0–2 | Count and size |
-| **[pcg_caves.onnx](pcg_caves.onnx)** | [1, 2] preferences | [1, 3] Caves 0–2 | Update 8 |
+| **[pcg_caves_guards.onnx](pcg_caves_guards.onnx)** | [1, 20] history | [1, 9] Caves 0–8 | Bandit update 5, 13/13 goals. |
+| [trial_caves_history.onnx](trial_caves_history.onnx) | [1, 20] history | [1, 4] Caves 0–3 | Bandit update 5, below target. |
+| [pcg_caves.onnx](pcg_caves.onnx) | [1, 2] preferences | [1, 3] Caves 0–2 | Update 8 |
 | [trial_caves_215938.onnx](trial_caves_215938.onnx) | [1, 2] preferences | [1, 3] Caves 0–2 | Update 14, 36/36 clears, 80.0% fit. Missed the high/high bridge. |
 | **[pcg_caves_profile.onnx](pcg_caves_profile.onnx)** | [1, 20] history | [1, 14] flooded Caves 0–13 | Player-profile model for the flooded Caves on `final-demo`, run `1217-024830` update 40. Training only: 90% clears over the last 5 updates. Used by the `Dec17FinalDemo` tour. |
 | [pcg_catacombs.onnx](pcg_catacombs.onnx) | [1, 4] legacy history | [1, 5] dungeon 0–4 | Original runtime |
@@ -144,7 +149,13 @@ Each row uses its own action `a` clipped to [−1, 1]. `B` is the authored value
 | Caves | 0 | Erosion passes, lava pools | B + round(2 × max(−a, 0)), B + round(2a). Both 0–4. |
 | Caves | 0 | Rivers, minimum and maximum length | Rivers B + round(a + max(a, 0)), 0–3. Add round(2a) to both lengths. Minimum 5–8, maximum from minimum to 12. |
 | Caves | 1 | Bridge requirement, width | Require above 0.35, disable below −0.35, otherwise keep B. Require at least one river with a bridge. Width B − round(2a), 1–3. |
-| Caves | 2 | Enemy count and windup scales | B × (1 + a + max(a, 0)), 0–3. Windup B × (1 − 0.35a), 0.5–2. |
+| Caves | 2 | Enemy count scale | B × (1 + a + max(a, 0)), 0–3. Only the preference models also set windup to B × (1 − 0.35a), 0.25–2. |
+| Caves history | 3 | Windup scale | B × max(0.25, 1 + a), clamped to 0.25–2. |
+| Caves guards | 4 | Entrance guards | round(5a), 0–5. Positive counts open a seven-tile radius around spawn. |
+| Caves guards | 5 | Guard health | round(3 + 3a), 1–6 HP. Wardens get four times this amount. |
+| Caves guards | 6 | Distance from spawn | 5 + 2a, 3–6 tiles. |
+| Caves guards | 7 | Formation arc | 180 + 120a, 60–300 degrees. |
+| Caves guards | 8 | Wardens | round(2a), 0–2, capped by guard count. Ember Casters fill the remaining positions. |
 | Dungeon | 0, 1 | Grid width, height | B × (1 + 0.3a) per axis, subject to minimum layout size. |
 | Dungeon | 2 | Room size | B × (1 + 0.4a). Catacombs changes maximum room size. Cathedral changes each bud size, minimum 2. |
 | Dungeon | 3 | Exit keys | B + 2a, minimum 1 |
