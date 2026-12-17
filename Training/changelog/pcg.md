@@ -113,4 +113,4 @@ Last reconciled 2026-12-16. The latest PCG checkpoints are the Hell retrain on t
 
 ## Phase 2 status
 
-The new QA gameplay agent cleared 100/100 held-out Catacombs layouts with sealed levers and both arena variants under the authored benchmark profile. Phase 2 training with this agent is done for the Catacombs and the Cathedral, and a preliminary Hell model is trained (entries above). The Caves are not trained yet. Held-out evaluation of these models, with each profile's mean action instead of sampled actions, is pending. [QA results](qa-player.md#current-position)
+The new QA gameplay agent cleared 100/100 held-out Catacombs layouts with sealed levers and both arena variants under the authored benchmark profile. Phase 2 training with this agent is done for the Catacombs and the Cathedral, and a preliminary Hell model is trained (entries above). Held-out evaluation of these models, with each profile's mean action instead of sampled actions, is pending. [QA results](qa-player.md#current-position)
