@@ -4,12 +4,12 @@ using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 
-// Builds Assets/Scenes/PcgTourDemo.unity from the generation scene: the tour controller, one model runner per
+// Builds Assets/Scenes/Dec17FinalDemo.unity from the generation scene: the tour controller, one model runner per
 // trained level and the QA agent's movement model. Menu: Tools/PCG Tour Demo/Create Scene, or batch
 // -executeMethod PcgTourDemoSetup.Create.
 public static class PcgTourDemoSetup
 {
-    public const string ScenePath = "Assets/Scenes/PcgTourDemo.unity";
+    public const string ScenePath = "Assets/Scenes/Dec17FinalDemo.unity";
     private const string SourceScene = "Assets/Scenes/InitialGenerationScene.unity";
     private const string Settings = "Assets/PCGDungeon/Settings/";
     private const string Models = "Assets/DemoModels/";

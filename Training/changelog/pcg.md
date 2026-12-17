@@ -35,7 +35,7 @@ Last reconciled 2026-12-17. Branch `final-demo` publishes the [Cathedral Phase 2
 
 ## PCG tour demo with all four models / 2026-12-17
 
-**Evaluation, no training.** [PcgTourDemo](../../Assets/Scenes/PcgTourDemo.README.md) (branch `final-demo`) plays 5 rounds each of the Cathedral, Caves, Catacombs and Hell with one shared player profile. The Caves model reads two preferences, which `PcgTourDemo.CavePreferences` derives from the profile by a hand-written rule (navigation from move rate and missed clears, combat from hit rate and health at exit, both scaled by history). Three 20-round bot tours, full-game QA agent:
+**Evaluation, no training.** [Dec17FinalDemo](../../Assets/Scenes/Dec17FinalDemo.README.md) (branch `final-demo`) plays 5 rounds each of the Cathedral, Caves, Catacombs and Hell with one shared player profile. The Caves model reads two preferences, which `PcgTourDemo.CavePreferences` derives from the profile by a hand-written rule (navigation from move rate and missed clears, combat from hit rate and health at exit, both scaled by history). Three 20-round bot tours, full-game QA agent:
 
 | Tour | Cleared | Caves preferences (navigation / combat) | Caves settings chosen |
 | --- | --- | --- | --- |

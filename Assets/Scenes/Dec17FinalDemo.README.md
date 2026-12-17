@@ -1,6 +1,6 @@
 # PCG tour demo
 
-Open **Assets/Scenes/PcgTourDemo.unity** and press **Play**.
+Open **Assets/Scenes/Dec17FinalDemo.unity** and press **Play**.
 
 Before the first round you choose the tour:
 

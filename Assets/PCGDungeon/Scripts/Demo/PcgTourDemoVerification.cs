@@ -21,7 +21,7 @@ public sealed class PcgTourDemoVerification : MonoBehaviour
 
     public static void Run()
     {
-        EditorSceneManager.OpenScene("Assets/Scenes/PcgTourDemo.unity", OpenSceneMode.Single);
+        EditorSceneManager.OpenScene("Assets/Scenes/Dec17FinalDemo.unity", OpenSceneMode.Single);
         SessionState.SetBool(Pending, true);
         EditorApplication.EnterPlaymode();
     }
