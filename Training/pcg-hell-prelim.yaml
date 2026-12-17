@@ -14,6 +14,36 @@ unity_editor: C:/Program Files/Unity/Hub/Editor/6000.3.4f1/Editor/Unity.exe
 conversion_cache: ../../rein-powered-QA-framework/examples/dungeon-navigation/runs/model-cache
 
 updates: 40
+# Each check starts fresh. Reuse validation seeds for comparison, reserve final seeds for the end.
+evaluation:
+  every_updates: 5
+  rounds: 8
+  validation_seed: 881000
+  final_seed: 892000
+  final_sessions: 5          # 5 fresh sessions × 8 seeds × 12 profiles
+  goals:
+    next:
+      target_difficulty_rate: 0.60
+      clear_rate: 0.97
+      min_profile_clear_rate: 0.95
+      pressure_mean: 0.75
+      max_too_easy_rate: 0.20
+      max_too_hard_rate: 0.20
+      generation_rate: 1.0
+      max_timeout_rate: 0.01
+      min_profile_target_rate: 0.40
+      target_by_reaction: {0.0: 0.65, 0.3: 0.65, 0.6: 0.60, 1.0: 0.50}
+    final:
+      target_difficulty_rate: 0.80
+      clear_rate: 0.98
+      min_profile_clear_rate: 0.95
+      pressure_mean: 0.85
+      max_too_easy_rate: 0.10
+      max_too_hard_rate: 0.10
+      generation_rate: 1.0
+      max_timeout_rate: 0.01
+      min_profile_target_rate: 0.70
+      target_by_reaction: {0.0: 0.80, 0.3: 0.80, 0.6: 0.80, 1.0: 0.80}
 trained_actions: [room_count, waves_per_room, enemies_per_wave, imp_weight, brute_weight, caster_weight,
                   boss_room_count, enemy_windup_scale, enemy_health_scale, cover_crates, room_size]
 environments: 6
@@ -37,9 +67,8 @@ ppo:
   log_std_init: -1.0           # initial spread about 0.37: room count stays at 4 unless |a| > 0.5
   net_arch: [64, 64]
 
-# Reward v3 with the per-player pressure band (as Cathedral phase 2). Every arena must be cleared to exit,
-# so arena clears pay nothing extra (they would only pay for more rooms); kills pay up to 24 (today's
-# levels hold about 9 monsters with the Warden).
+# Every arena must be cleared to exit, so arena clears pay nothing extra.
+# Keep 1/24 point per kill through 60 kills (4 rooms × 3 waves × 5 enemies).
 reward:
   clear: 1.0
   death: -0.5
@@ -54,8 +83,8 @@ reward:
   rooms: 0.0
   keys: 0.0
   enemies: 0.0
-  kills: 1.0
-  kills_max: 24
+  kills: 2.5
+  kills_max: 60
   arenas: 0.0
   steps_cap: [3400, 5400]
 

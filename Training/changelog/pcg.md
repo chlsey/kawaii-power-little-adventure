@@ -2,7 +2,52 @@
 
 This log tracks generation-control and gameplay-reward experiments. Exact target matching and simulated level clears are evaluated separately.
 
-Last reconciled 2026-12-16. The latest PCG checkpoints are the Hell retrain on this branch (`hell-pcg-training`) and the Catacombs and Cathedral Phase 2 runs from branch `pcg-phase2-training`, all from 2026-12-16 and played by the full-game QA agent. Their checkpoints and ONNX exports are in the framework run folders named below; none is published to `main` yet. The last published model is still the Catacombs Phase 1 retrain at `3cfa058`. [Published model and config](https://github.com/chlsey/kawaii-power-little-adventure/tree/3cfa0587991aa8f24fea6e269d887d027a90cdf6/Assets/DemoModels/PCGCatacombsPhase1)
+Last reconciled 2026-12-17. [PCGHellBandit](../../Assets/DemoModels/PCGHellBandit/README.md) is the latest Hell model. [PCGHellPrelim](../../Assets/DemoModels/PCGHellPrelim/README.md) remains the baseline. The Catacombs and Cathedral Phase 2 runs are on `pcg-phase2-training`. The last published model is still the Catacombs Phase 1 retrain at `3cfa058`. [Published model and config](https://github.com/chlsey/kawaii-power-little-adventure/tree/3cfa0587991aa8f24fea6e269d887d027a90cdf6/Assets/DemoModels/PCGCatacombsPhase1)
+
+## Hell difficulty and personalization goals / 2026-12-17
+
+**First fit complete.** The [new policy](../hell_bandit.py) estimates player skill from the same 20 history features and ranks 16 settings with the same 11 actions. Fresh fit, no PPO weights. Only on-target clears get the two-point bonus and up to 0.5 for kills.
+
+- Full-game QA on the Windows Hell trial (`33f5944`). After exploring enemy mixes, windup, health and arena settings, collected 3,840 calibration episodes (16 settings × 12 profiles × seeds 20400000–20400019). Adam 0.003, seed 42, 15 updates on replayed histories.
+- On validation seeds 882000–882007, updates 5, 10 and 15 all met the [next goals](../pcg-hell-prelim.yaml), with 87, 86 and 83 of 96 on target. Selected update 5 before benchmarking. The other two missed the final 0.6 s target.
+- Linux `qa-hell:prelim`, full-game QA, 7,200-step limit, unchanged damage bands and 3,400-step target. On the original 480 cases, on-target levels rose from **199 to 438**, clears from **478 to 480**. No timeouts or generation failures. Local framework evidence under `examples/dungeon-navigation/runs/pcg/hell-goals-1217/` includes `fit1/data.jsonl` and `bandit1/` with validation and benchmark summaries.
+- On fresh seeds 893000–893039, **419/480** on target, 480 clears, pressure 0.908. Passed the next milestone. The 0.6 s group reached 92/120 and its full-speed profile 25/40, below final goals. Unity CPU and ONNX Runtime agreed on all 1,248 validation and benchmark states.
+
+**Completed, `bandit2`.** Refit from scratch on [five settings](../hell-bandit-actions.json), adding 2,880 QA trials on seeds 20500000–20500047 to 1,200 from the first fit. Same optimizer, seed and budget. All three validation checks on 883000–883007 passed both milestones (90, 91 and 91 of 96). Selected [update 10](../../Assets/DemoModels/PCGHellBandit/pcg_hell_bandit.onnx) before benchmarking.
+
+- On the original seeds 892000–892039, **435/480 on target**, 480 clears, pressure 0.932. The 0.6 s group reached 116/120. Every profile hit its target at least 30/40 times. Median clear length fell from 464 to 101 steps. Of 480 levels, 338 used two rooms.
+- On fresh seeds 894000–894039, **440/480 on target**, 480 clears, pressure 0.942. Every profile hit at least 33/40. Both benchmarks passed all 13 final checks, with no deaths, timeouts or generation failures. [Per-profile comparison](hell-benchmark.csv)
+- Unity CPU matched ONNX Runtime on all 1,248 states. Replaying the recorded data reproduced all three exports byte for byte. Local evidence under `hell-goals-1217/bandit2/` includes `data.jsonl`, `matched/final/`, `fresh/final/` and `full-parity.log`.
+
+## Hell continuation with 60-kill cap / 2026-12-17
+
+**Completed, `1217-025021`.** Resumed [update 40](../../Assets/DemoModels/PCGHellPrelim/final_model.zip) of `1216-172859` for 40 more PPO updates (80 total). Level seed 1, kill weight 2.5, cap 60, unchanged 20 inputs, 11 actions, learning rate 0.0003 and 7,200-step limit. Full-game QA on `qa-hell:prelim` (`33f5944`).
+
+- Training added 3,840 levels (7,680 total), 3,489 clears, 350 deaths, one timeout and 2,539,582 QA steps. Validation on 881000–881007 peaked at 47/96 on target at updates 10 and 15 of the continuation.
+- Frozen comparison against `eval-1217-023736` on the same 12 profiles and 40 seeds (892000–892039) using the same [reward and goals](../pcg-hell-prelim.yaml). On target **199 → 192/480** (99 gained, 106 lost), clears **478 → 458/480**, lowest profile clear rate **97.5% → 82.5%**, pressure **0.625 → 0.590**. No timeouts or generation failures in either benchmark.
+- Mean kills **22.9 → 52.8** and reward **2.57 → 3.26**. At 0 s reaction, on-target levels rose from 51 to 58/120. At 1.0 s, deaths rose from 1 to 19/120. Retained the original model.
+- Local framework evidence under `examples/dungeon-navigation/runs/pcg/1217-025021/` includes `config.yaml`, `checkpoints/update-0040.zip`, `final/summary.json`, `baseline-comparison.csv` and `pcg-hell.onnx`. ONNX matched the checkpoint within `1.8e-7` on all 480 states.
+- Python 3.13 crashed before the first optimizer checkpoint in `1217-024832`. Rebuilt the Python 3.12 checkpoint's constant schedules (clip 0.2, learning rate 0.0003), verified identical policy and optimizer tensors and reused all 96 matching candidates from that first suite once.
+
+## Hell difficulty benchmark / 2026-12-17
+
+**Completed, below target.** Frozen [update 40](../../Assets/DemoModels/PCGHellPrelim/final_model.zip) from `1216-172859`, full-game QA, `qa-hell:prelim` (`33f5944`), 60-kill cap. Each of 12 profiles played five independent eight-round sessions on seeds 892000–892039. [Goals](../pcg-hell-prelim.yaml) · [Evaluator](../pcg_qa_loop.py)
+
+- **199/480 on target (41.5%, goal 80%)**, mean pressure **0.625** (goal 0.85). Of 478 clears, 122 were too easy, 156 too hard and one exceeded 3,400 steps. Two deaths, no timeouts or generation failures. Every profile cleared at least 39/40 (goal 38/40).
+- At 0 s reaction, 67/120 were too easy. At 1.0 s, 98/120 were too hard. ONNX matched all 480 checkpoint outputs within `2.4e-7`. Local framework evidence under `examples/dungeon-navigation/runs/pcg/eval-1217-023736/` includes `config.yaml`, `final/episodes.jsonl` and `final/summary.json`.
+
+## Hell kill reward / 2026-12-17
+
+**Implemented in the [continuation](#hell-continuation-with-60-kill-cap--2026-12-17).** The [Hell config](../pcg-hell-prelim.yaml) raises `kills_max` from 24 to 60 and `kills` from 1.0 to 2.5. Each kill still earns 1/24 point on a timely clear. Pressure, deaths and the time limit are unchanged.
+
+- [Rescoring](../pcg_qa_loop.py) the 96 saved episodes from `eval-1217-005007` reduced clears at the cap from **30 to 2**. Mean reward rose from **2.33 to 2.56**. All 66 clears below 24 kills kept their scores, including all 24 at 1.0 s reaction. No new gameplay or training.
+
+## Hell held-out evaluation / 2026-12-17
+
+**Completed, frozen [update 40](../../Assets/DemoModels/PCGHellPrelim/final_model.zip) from `1216-172859`.** All 12 profiles cleared **8/8 each (96/96)** on seeds 891000–891007. No deaths, timeouts or generation failures. Mean reward **2.33**, median **457 steps**. The full-speed, zero-delay profile averaged 41 kills per level, above the reward cap of 24.
+
+- The [loop](../pcg_qa_loop.py) now checks deterministic actions every five updates on seeds 881000–881007 and uses separate final seeds at the last update. Each profile starts fresh and updates its four-round history after each level. [Hell config](../pcg-hell-prelim.yaml)
+- Full-game QA, `qa-hell:prelim` (`33f5944`), unchanged reward and weights. ONNX matched the checkpoint within `1.8e-7` on all 96 states. Local evidence in the framework under `examples/dungeon-navigation/runs/pcg/eval-1217-005007/` includes `config.yaml`, `final/episodes.jsonl` and `final/summary.json`.
 
 ## Hell floor check for the slowest players / 2026-12-16
 
@@ -18,7 +63,7 @@ Last reconciled 2026-12-16. The latest PCG checkpoints are the Hell retrain on t
 - The QA agent can clear every Hell level at 1.0 s reaction when it is easy enough, so the agent is not the limit.
 - The 15–30% deaths these players had during training came from sampled actions (wave and boss-room actions sit just below the point where an extra one is added), not from the model's mean choices. The training clear and death rates should not be used to judge the deployed model.
 - The mean action approximates the deployed output, which also depends on each player's history.
-- Next: an evaluation that plays each profile's mean action on held-out seeds, and a higher `kills_max` or a reward for extra waves and boss rooms for fast players before a longer run. A stronger death penalty and a softer room-count skew are not needed. [Run report](https://github.com/kcccr123/rein-powered-QA-framework/blob/pcg-phase2-training/docs/pcg-train-log.md#2026-12-16-hell-floor-check-for-the-slowest-players)
+- The floor check supported keeping the death penalty and room-count skew unchanged. [Run report](https://github.com/kcccr123/rein-powered-QA-framework/blob/pcg-phase2-training/docs/pcg-train-log.md#2026-12-16-hell-floor-check-for-the-slowest-players)
 
 ## Hell retrain with recentred monsters per wave / 2026-12-16
 
@@ -113,4 +158,4 @@ Last reconciled 2026-12-16. The latest PCG checkpoints are the Hell retrain on t
 
 ## Phase 2 status
 
-The new QA gameplay agent cleared 100/100 held-out Catacombs layouts with sealed levers and both arena variants under the authored benchmark profile. Phase 2 training with this agent is done for the Catacombs and the Cathedral, and a preliminary Hell model is trained (entries above). Held-out evaluation of these models, with each profile's mean action instead of sampled actions, is pending. [QA results](qa-player.md#current-position)
+The new QA gameplay agent cleared 100/100 held-out Catacombs layouts with sealed levers and both arena variants under the authored benchmark profile. Phase 2 training with this agent is done for the Catacombs and the Cathedral. The new Hell bandit passed the original 480-case benchmark. Catacombs and Cathedral PCG evaluations are pending. [QA results](qa-player.md#current-position)

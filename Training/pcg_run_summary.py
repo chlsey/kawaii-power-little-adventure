@@ -1,4 +1,4 @@
-"""Summarise a PCG training run (pcg_qa_loop.py): overall trend, first vs last 5 updates per player profile,
+"""Summarise held-out PCG checks and, for training runs, overall trend, first vs last 5 updates per player profile,
 and the mean action per profile over the last 5 updates with its correlation to reaction time and move speed.
 
     python pcg_run_summary.py <run folder> [config.yaml]
@@ -16,6 +16,23 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import pcg_qa_loop as loop  # noqa: E402
 
 run = Path(sys.argv[1])
+benchmarks = sorted(run.glob("v*/summary.json")) + list(run.glob("final/summary.json"))
+for path in benchmarks:
+    result = json.loads(path.read_text(encoding="utf-8"))
+    if "checks" in result:
+        label = result["checkpoint"] if result["update"] is None else f"update {result['update']}"
+        print(f"{path.parent.name} ({label})", loop.format_goals(result))
+        if path.parent.name == "final":
+            print("profile         clear   target   easy   hard   late   pressure")
+            for profile, stats in result["profiles"].items():
+                print(f"{profile:12s} {stats['clear_rate']:8.1%} {stats['target_difficulty_rate']:8.1%} "
+                      f"{stats['too_easy']:6d} {stats['too_hard']:6d} {stats['late_clears']:6d} "
+                      f"{stats['pressure_mean']:10.3f}")
+    else:
+        print(path.parent.name, "clear", result["clear_rate"], "pressure", result["pressure_mean"])
+if benchmarks and not (run / "updates.jsonl").exists():
+    sys.exit(0)
+
 config_path = Path(sys.argv[2]) if len(sys.argv) > 2 else run / "config.yaml"
 names = None
 if config_path.exists():
@@ -23,6 +40,8 @@ if config_path.exists():
 updates = [json.loads(line) for line in (run / "updates.jsonl").read_text().splitlines() if line.strip()]
 keys = ["reward_mean", "clear_rate", "death_rate", "pressure_mean", "content_mean", "enemies_mean", "kills_mean",
         "arenas_mean", "damage_mean", "median_steps_cleared"]
+if updates and "target_difficulty_rate" in updates[0]:
+    keys.insert(0, "target_difficulty_rate")
 
 
 def block(rows):

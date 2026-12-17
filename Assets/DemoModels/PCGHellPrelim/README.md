@@ -6,7 +6,8 @@ It was trained with PPO against simulated players (the full-game QA agent with s
 `docs/pcg-train-log.md` in the rein-powered-QA-framework repo, sections "Hell retrain with recentred monsters per
 wave" and "Hell floor check for the slowest players"; summary in `Training/changelog/pcg.md`.
 
-**Preliminary:** 40 updates, one run, not evaluated on held-out seeds.
+**Held-out benchmark:** 478/480 clears, 199/480 on target (41.5%). The model missed the difficulty
+and pressure goals. [Results](../../../Training/changelog/pcg.md#hell-difficulty-benchmark--2026-12-17)
 
 ## Use
 
@@ -52,21 +53,28 @@ Last 5 updates, decoded from each profile's mean action:
 | 1.0 s | 2 | ×0.86-0.90 | 9-12 |
 
 - Windup is longer for everyone (×1.23-1.32). Rooms, waves and boss rooms stay at their defaults for every profile.
-- Training clear rate 0.93, deaths 0.07. Training samples actions around the mean, and that noise caused the
-  slowest players' training deaths: on fixed seeds, the 1.0 s profiles' mean actions cleared 24/24 with no deaths,
-  against 21/24 for today's Hell (`Training/hell_floor_check.py --run <run folder>`).
-- Fast players pass the 24-kill cap in the reward, so the reward no longer pushes them to harder levels.
+- Training clear rate 0.93, deaths 0.07. On the fixed floor-check seeds, the 1.0 s profiles' mean actions
+  cleared 24/24, against 21/24 for default Hell (`Training/hell_floor_check.py --run <run folder>`).
+- Fast players exceeded this model's 24-kill cap. The live training config now rewards up to 60 kills at the same rate.
 
-## Continuing training
+## Evaluation and training
+
+The primary goal is **80% of all attempts on target**. Each must generate, clear within 3,400 steps and
+finish inside the profile's damage band. Passing also requires at least 95% clears per profile, mean
+pressure ≥0.85, 100% generation and at most 1% timeouts.
 
 1. Check out `hell-pcg-training` with the rein-powered-QA-framework and unity-reinforcement-learning repos next
    to this one (the config's relative paths expect that layout), and the Python environment used for
    `Training/pcg_qa_loop.py`.
-2. Build the trial image: in the framework, `examples/dungeon-navigation/fixtures/catacombs/build.ps1 -Level Hell
+2. In the framework on `pcg-phase2-training`, build the trial image with
+   `examples/dungeon-navigation/fixtures/catacombs/build.ps1 -Level Hell
    -Image qa-hell:prelim` (pinned to game `33f5944`).
-3. Resume: from `Training/`, `python pcg_qa_loop.py pcg-hell-prelim.yaml --resume
-   ../Assets/DemoModels/PCGHellPrelim/final_model.zip`. Change the reward or `updates` in the config first;
-   suggested next steps are in the framework log (a held-out evaluation of mean actions, and a higher
-   `kills_max` or a reward for extra waves and boss rooms).
-4. Summarise a run with `Training/pcg_run_summary.py <run folder>` and check its export with
+3. From `Training/`, evaluate the frozen checkpoint with
+   `python pcg_qa_loop.py pcg-hell-prelim.yaml --evaluate ../Assets/DemoModels/PCGHellPrelim/final_model.zip`.
+   Each profile plays five independent eight-round sessions on seeds 892000–892039. The policy picks the
+   mean action after each history update.
+4. To continue training, replace `--evaluate` with `--resume`. Every five updates the loop checks seeds
+   881000–881007. The last update runs the full 480-level benchmark. Each check saves `episodes.jsonl`
+   and `summary.json` under `v0005/`, `v0010/`, etc. or `final/` in the run folder.
+5. Summarise a run with `Training/pcg_run_summary.py <run folder>` and check its export with
    `Training/pcg_onnx_check.py <checkpoint> <onnx>`.

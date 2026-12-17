@@ -1,16 +1,17 @@
-"""Train a player-conditioned Catacombs or Cathedral PCG policy against the frozen QA agent.
+"""Train or evaluate a player-conditioned Catacombs, Cathedral or Hell policy against frozen QA.
 
 A population of persistent simulated players (player_state.py) each has a hidden skill
 profile and a history. Each PPO update, every player's state picks one level setting (an
 action), which that player plays on a few seeds in a single QA framework suite run. The
 player's reward is the mean score of those levels; the levels then join the player's
 history, so the next state, and the next level, follow how the player has been playing.
-The trial decodes actions with the game's CatacombsPolicyMapping or CathedralPolicyMapping
+The trial decodes actions with the game's level-specific policy mapping
 (the config's `level`), so this script never duplicates the decoder; evidence reports the
 parameters actually used.
 
     python pcg_qa_loop.py pcg-catacombs.yaml [--updates N] [--resume CHECKPOINT]
     python pcg_qa_loop.py pcg-cathedral-phase1.yaml
+    python pcg_qa_loop.py pcg-hell-prelim.yaml --evaluate ../Assets/DemoModels/PCGHellPrelim/final_model.zip
 
 A failed suite run or a missing episode aborts training: infrastructure failures say
 nothing about a level, so they are never scored.
@@ -19,6 +20,7 @@ nothing about a level, so they are never scored.
 from __future__ import annotations
 
 import argparse
+import hashlib
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 import json
@@ -40,6 +42,7 @@ import player_state
 
 HERE = Path(__file__).resolve().parent
 POLICY_DIR = HERE.parent / "Assets/PCGDungeon/Scripts/Policy"
+TRAINING_SEED_MIN = 1_000_000
 
 
 @dataclass(frozen=True)
@@ -160,7 +163,8 @@ def score(evidence: dict, weights: RewardWeights) -> tuple[float, dict]:
         return weights.death, {"death": 1.0}
     if not evidence["reached_exit"]:
         return 0.0, {"clear": 0.0}
-    pressure = step_band(evidence["damage_taken"], *damage_band(evidence, weights))
+    full, zero = damage_band(evidence, weights)
+    pressure = step_band(evidence["damage_taken"], full, zero)
     cap_full, cap_zero = weights.steps_cap
     in_time = float(np.clip((cap_zero - evidence["steps"]) / (cap_zero - cap_full), 0.0, 1.0))
     rooms = min(evidence["room_count"] / weights.rooms_max, 1.0)
@@ -170,7 +174,14 @@ def score(evidence: dict, weights: RewardWeights) -> tuple[float, dict]:
     arenas = min(evidence.get("arenas_cleared", 0) / weights.arenas_max, 1.0)
     content = in_time * (weights.rooms * rooms + weights.keys * keys + weights.enemies * enemies
                          + weights.kills * kills + weights.arenas * arenas)
+    # Only a timely clear can meet the difficulty target. Keep misses separate from failed attempts.
+    low, high = full
+    steps_on_time = evidence["steps"] <= cap_full
     parts = {"clear": 1.0, "pressure": pressure, "in_time": in_time, "rooms": rooms, "keys": keys,
+             "target_difficulty": steps_on_time and low <= evidence["damage_taken"] <= high,
+             "too_easy": steps_on_time and evidence["damage_taken"] < low,
+             "too_hard": steps_on_time and evidence["damage_taken"] > high,
+             "late_clear": not steps_on_time,
              "enemies": enemies, "kills": kills, "arenas": arenas, "content": content}
     return weights.clear + weights.pressure * pressure + content, parts
 
@@ -317,7 +328,7 @@ class PlayerBatchEnv(VecEnv):
 
     def candidates(self) -> list[dict]:
         # Fresh seeds every update, far from the 830000+ holdout and smoke seeds.
-        seeds = self.random.integers(1_000_000, 2_000_000_000, (self.num_envs, self.seeds_per_player))
+        seeds = self.random.integers(TRAINING_SEED_MIN, 2_000_000_000, (self.num_envs, self.seeds_per_player))
         return [{"id": f"u{self.update:04d}-p{index:03d}-k{k}", "seed": int(seeds[index, k]),
                  "action": [round(float(value), 6) for value in self.actions[index]], "player": player.profile()}
                 for index, player in enumerate(self.players) for k in range(self.seeds_per_player)]
@@ -384,8 +395,22 @@ def level_stats(rewards: Sequence[float], parts: list[dict], evidence: list[dict
     cleared = [record["steps"] for record in evidence if record["reached_exit"]]
     built = [record for record in evidence if not generation_failed(record)] or evidence
     mean = lambda key: round(statistics.fmean(record.get(key) or 0 for record in built), 2)
+    on_target = sum(part.get("target_difficulty", False) for part in parts)
+    failed = sum(generation_failed(record) for record in evidence)
+    timeouts = sum(record["end_reason"] == "timeout" for record in evidence)
     return {
         "levels": len(evidence),
+        "target_difficulty": on_target,
+        "target_difficulty_rate": on_target / len(evidence),
+        "too_easy": sum(part.get("too_easy", False) for part in parts),
+        "too_hard": sum(part.get("too_hard", False) for part in parts),
+        "late_clears": sum(part.get("late_clear", False) for part in parts),
+        "clears": len(cleared),
+        "deaths": sum(record["end_reason"] == "death" for record in evidence),
+        "timeouts": timeouts,
+        "timeout_rate": timeouts / len(evidence),
+        "generation_failed": failed,
+        "generation_rate": (len(evidence) - failed) / len(evidence),
         "reward_mean": float(np.mean(rewards)),
         "clear_rate": sum(record["reached_exit"] for record in evidence) / len(evidence),
         "death_rate": sum(record["end_reason"] == "death" for record in evidence) / len(evidence),
@@ -420,7 +445,6 @@ def summarize(update: int, rewards: np.ndarray, parts: list[dict], evidence: lis
         "update": update,
         "seconds": round(seconds, 1),
         **level_stats(rewards, parts, evidence, actions),
-        "generation_failed": sum(generation_failed(record) for record in evidence),
         "action_std": [round(float(value), 3) for value in actions.std(axis=0)],
         "profiles": {key: level_stats(rewards[indices], [parts[i] for i in indices], [evidence[i] for i in indices],
                                       actions[indices]) for key, indices in groups.items()},
@@ -428,12 +452,15 @@ def summarize(update: int, rewards: np.ndarray, parts: list[dict], evidence: lis
 
 
 def format_summary(summary: dict) -> str:
-    lines = [f"update {summary['update']}: reward {summary['reward_mean']:.3f}, clear {summary['clear_rate']:.2f}, "
-             f"death {summary['death_rate']:.2f}, pressure {summary['pressure_mean']:.2f}, "
+    label = "ONNX" if summary["update"] is None else f"update {summary['update']}"
+    lines = [f"{label}: on target {summary['target_difficulty']}/{summary['levels']}, "
+             f"reward {summary['reward_mean']:.3f}, clear {summary['clear_rate']:.1%}, "
+             f"death {summary['death_rate']:.1%}, pressure {summary['pressure_mean']:.2f}, "
              f"content {summary['content_mean']:.2f}, median steps {summary['median_steps_cleared']}, "
              f"generation failures {summary['generation_failed']}, {summary['seconds']:.0f}s"]
     for key, stats in summary["profiles"].items():
-        lines.append(f"  {key:10s} reward {stats['reward_mean']:.2f}  rooms {stats['rooms_mean']:5.1f}  "
+        lines.append(f"  {key:10s} on target {stats['target_difficulty']}/{stats['levels']}  "
+                     f"reward {stats['reward_mean']:.2f}  rooms {stats['rooms_mean']:5.1f}  "
                      f"keys {stats['keys_mean']:.1f}  enemies {stats['enemies_mean']:4.1f}  "
                      f"kills {stats['kills_mean']:4.1f}  arenas {stats['arenas_mean']:.1f} "
                      f"(in {stats['arenas_entered_mean']:.1f}, won {stats['arenas_cleared_mean']:.1f})  "
@@ -447,12 +474,161 @@ def export(checkpoint: Path, output: Path, rl_package: Path) -> None:
     export_onnx(checkpoint, output)
 
 
+def check_evaluation(config: dict) -> None:
+    settings = config["evaluation"]
+    rounds = settings["rounds"]
+    validation, final = settings["validation_seed"], settings["final_seed"]
+    sessions = settings.get("final_sessions", 1)
+    if min(rounds, sessions, settings["every_updates"]) < 1:
+        raise ValueError("Evaluation needs positive rounds, sessions and update interval")
+    validation_end, final_end = validation + rounds, final + rounds * sessions
+    if min(validation, final) < 0 or max(validation_end, final_end) > TRAINING_SEED_MIN:
+        raise ValueError("Evaluation seeds must be below the training range")
+    if validation < final_end and final < validation_end:
+        raise ValueError("Validation and final seeds must be disjoint")
+    profiles = player_state.population({**config["players"], "copies": 1})
+    if not profiles or len(profiles) % config["environments"]:
+        raise ValueError("Evaluation needs a whole number of profiles per environment")
+
+
+def assess_goals(summary: dict, goals: dict) -> None:
+    """Score both milestones on all attempts, including deaths, late clears and failed builds."""
+    profiles = summary["profiles"]
+    summary["min_profile_clear_rate"] = min(x["clear_rate"] for x in profiles.values())
+    summary["min_profile_target_rate"] = min(x["target_difficulty_rate"] for x in profiles.values())
+    summary["too_easy_rate"] = summary["too_easy"] / summary["levels"]
+    summary["too_hard_rate"] = summary["too_hard"] / summary["levels"]
+    groups = {}
+    for key, stats in profiles.items():
+        # Profile keys have the form r0.3-s0.75. Pool counts across movement speeds.
+        reaction = float(key.split("-s")[0][1:])
+        group = groups.setdefault(reaction, {"levels": 0, "target_difficulty": 0})
+        group["levels"] += stats["levels"]
+        group["target_difficulty"] += stats["target_difficulty"]
+    for group in groups.values():
+        group["target_difficulty_rate"] = group["target_difficulty"] / group["levels"]
+    summary["reaction_groups"] = groups
+    # Older run snapshots contain just the original five final goals.
+    stages = goals if "final" in goals else {"final": goals}
+    results = {}
+    for stage, limits in stages.items():
+        checks = {}
+        for name, limit in limits.items():
+            if name == "target_by_reaction":
+                for reaction, target in limit.items():
+                    checks[f"reaction_{reaction:g}s"] = groups[reaction]["target_difficulty_rate"] >= target
+            elif name.startswith("max_"):
+                checks[name] = summary[name.removeprefix("max_")] <= limit
+            else:
+                checks[name] = summary[name] >= limit
+        results[stage] = {
+            "checks": checks, "passed": all(checks.values()),
+            "profiles_below_clear_goal": [k for k, x in profiles.items() if x["clear_rate"] < limits["min_profile_clear_rate"]],
+            "profiles_below_target_goal": [k for k, x in profiles.items()
+                                           if x["target_difficulty_rate"] < limits.get("min_profile_target_rate", 0)],
+        }
+    summary.update(goals=goals, milestones=results, **results["final"])
+
+
+def format_goals(summary: dict) -> str:
+    """Report held-out results separately from the sampled training scores."""
+    lines = [f"On target {summary['target_difficulty']}/{summary['levels']} "
+             f"({summary['target_difficulty_rate']:.1%})  min profile clear {summary['min_profile_clear_rate']:.1%}  "
+             f"pressure {summary['pressure_mean']:.3f}  generated {summary['generation_rate']:.1%}  "
+             f"timeouts {summary['timeout_rate']:.1%}"]
+    if "reaction_groups" in summary:
+        rates = [f"{r}s {x['target_difficulty_rate']:.1%}" for r, x in summary["reaction_groups"].items()]
+        lines.append(f"  Clear {summary['clear_rate']:.1%}  easy {summary['too_easy_rate']:.1%}  "
+                     f"hard {summary['too_hard_rate']:.1%}  min profile target {summary['min_profile_target_rate']:.1%}")
+        lines.append("  On target by reaction: " + ", ".join(rates))
+    for stage, result in summary.get("milestones", {"final": summary}).items():
+        failed = [name for name, passed in result["checks"].items() if not passed]
+        lines.append(f"  {stage}: " + ("FAIL " + ", ".join(failed) if failed else "PASS"))
+        for metric in ("clear", "target"):
+            below = result.get(f"profiles_below_{metric}_goal")
+            if below:
+                lines.append(f"    Below {metric} goal: " + ", ".join(below))
+    return "\n".join(lines)
+
+
+class OnnxPolicy:
+    """Evaluate the exact single-player ONNX export used by the game."""
+
+    def __init__(self, path: Path):
+        import onnxruntime as ort
+        self.session = ort.InferenceSession(str(path), providers=["CPUExecutionProvider"])
+        self.input = self.session.get_inputs()[0].name
+
+    def predict(self, states, deterministic=True):
+        actions = [self.session.run(None, {self.input: state[None]})[0][0] for state in states]
+        return np.stack(actions), None
+
+
+def evaluate(model: PPO | OnnxPolicy, checkpoint: Path, config: dict, base: Path, root: Path, update: int | None,
+             final: bool, play=None) -> dict:
+    """Play the policy mean on fresh sessions. Only these sessions consume evaluation evidence."""
+    settings = config["evaluation"]
+    first = settings["final_seed" if final else "validation_seed"]
+    directory = root / ("final" if final else f"v{update:04d}")
+    directory.mkdir()
+    play = play or SuiteRunner(config, directory, base).play
+    sessions = settings.get("final_sessions", 1) if final else 1
+    players = player_state.population({**config["players"], "copies": sessions})
+    profile_count = len(players) // sessions
+    level = level_of(config)
+    trained = [level.action_names.index(name) for name in config.get("trained_actions", level.action_names)]
+    weights = RewardWeights(**config.get("reward", {}))
+    candidates, evidence, scores = [], [], []
+    started = time.monotonic()
+    print(f"Evaluating {checkpoint.name} on {profile_count} profiles in {directory}", flush=True)
+    with (directory / "episodes.jsonl").open("w", encoding="utf-8") as stream:
+        for index in range(settings["rounds"]):
+            # Each copy runs an independent session across all profiles, on its own block of seeds.
+            states = player_state.states(players)
+            means, _ = model.predict(states, deterministic=True)
+            if means.shape != (len(players), len(trained)) or not np.isfinite(means).all():
+                raise ValueError("Invalid deterministic PCG output")
+            actions = np.zeros((len(players), level.action_size), dtype=np.float32)
+            actions[:, trained] = np.clip(means, -1.0, 1.0)
+            batch = [{"id": f"v{update or 0}-r{index}-p{i}",
+                      "seed": first + (i // profile_count) * settings["rounds"] + index,
+                      "action": actions[i].tolist(), "player": player.profile()}
+                     for i, player in enumerate(players)]
+            records = play(batch, index + 1)
+            for player, state, candidate, record in zip(players, states, batch, records, strict=True):
+                if record["seed"] != candidate["seed"] or record["player_id"] != player.id:
+                    raise RuntimeError(f"Wrong evaluation seed or player for {candidate['id']}")
+                reward, parts = score(record, weights)
+                player.record(record)
+                stream.write(json.dumps({**candidate, "state": state.tolist(), "reward": reward,
+                                         "parts": parts, "evidence": record}) + "\n")
+                candidates.append(candidate)
+                evidence.append(record)
+                scores.append((reward, parts))
+            stream.flush()
+    rewards, parts = zip(*scores)
+    summary = summarize(update, np.asarray(rewards), parts, evidence, candidates, time.monotonic() - started)
+    if settings.get("goals"):
+        assess_goals(summary, settings["goals"])
+    summary.update(first_seed=first, rounds=settings["rounds"] * sessions, sessions=sessions, deterministic=True,
+                   checkpoint=checkpoint.name, checkpoint_sha256=hashlib.sha256(checkpoint.read_bytes()).hexdigest(),
+                   training_timesteps=getattr(model, "num_timesteps", None))
+    (directory / "summary.json").write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
+    print("Held-out " + format_summary(summary), flush=True)
+    if "checks" in summary:
+        print(format_goals(summary), flush=True)
+    return summary
+
+
 def train(config: dict, base: Path, updates: int, resume: Path | None,
           play: Callable[[list[dict], int], list[dict]] | None = None) -> Path:
     root = (base / config["run_root"]).resolve() / time.strftime("%m%d-%H%M%S")
     root.mkdir(parents=True)
     (root / "config.yaml").write_text(yaml.safe_dump(config, sort_keys=False), encoding="utf-8")
-    play = play or SuiteRunner(config, root, base).play
+    evaluation = config.get("evaluation")
+    if evaluation:
+        check_evaluation(config)
+    training_play = play or SuiteRunner(config, root, base).play
     reward = config.get("reward", {})
     weights = RewardWeights(**{key: tuple(value) if isinstance(value, list) else value for key, value in reward.items()})
     setup = config["players"]
@@ -462,7 +638,7 @@ def train(config: dict, base: Path, updates: int, resume: Path | None,
         raise ValueError(f"{levels} levels per update (players x seeds_per_player) must divide across environments")
     level = level_of(config)
     trained = [level.action_names.index(name) for name in config.get("trained_actions", level.action_names)]
-    env = PlayerBatchEnv(players, setup["seeds_per_player"], setup.get("session_updates", 0), play, weights, root,
+    env = PlayerBatchEnv(players, setup["seeds_per_player"], setup.get("session_updates", 0), training_play, weights, root,
                          config["seed"], trained, level)
     ppo = dict(config["ppo"])
     policy_kwargs = {"log_std_init": ppo.pop("log_std_init", 0.0), "net_arch": ppo.pop("net_arch", [64, 64])}
@@ -479,6 +655,8 @@ def train(config: dict, base: Path, updates: int, resume: Path | None,
         model.learn(total_timesteps=env.num_envs, reset_num_timesteps=False)
         checkpoint = checkpoints / f"update-{update:04d}.zip"
         model.save(checkpoint)
+        if evaluation and (update == updates or update % evaluation["every_updates"] == 0):
+            evaluate(model, checkpoint, config, base, root, update, final=update == updates, play=play)
     if checkpoint is not None and config.get("rl_package"):
         export(checkpoint, root / f"pcg-{level.name}.onnx", (base / config["rl_package"]).resolve())
     return root
@@ -495,11 +673,28 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("config", type=Path)
     parser.add_argument("--updates", type=int, help="override the config's update count")
-    parser.add_argument("--resume", type=Path, help="continue from a saved checkpoint")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--resume", type=Path, help="continue from a saved checkpoint")
+    mode.add_argument("--evaluate", type=Path, help="play a PPO checkpoint or ONNX export on the final seeds")
     args = parser.parse_args()
     config = yaml.safe_load(args.config.read_text(encoding="utf-8"))
     check_action_size(level_of(config))
     base = args.config.resolve().parent
+    if args.evaluate:
+        if args.updates is not None or not config.get("evaluation"):
+            parser.error("--evaluate needs an evaluation config and no --updates")
+        check_evaluation(config)
+        if args.evaluate.suffix.lower() == ".onnx":
+            model = OnnxPolicy(args.evaluate)
+            update = None
+        else:
+            model = PPO.load(args.evaluate, device="cpu")
+            update = model.num_timesteps // (model.n_steps * model.n_envs)
+        root = (base / config["run_root"]).resolve() / time.strftime("eval-%m%d-%H%M%S")
+        root.mkdir(parents=True)
+        (root / "config.yaml").write_text(yaml.safe_dump(config, sort_keys=False), encoding="utf-8")
+        evaluate(model, args.evaluate, config, base, root, update, final=True)
+        return 0
     # A config may name its parent checkpoint (`resume:`, relative to the config); --resume overrides it.
     resume = args.resume or (base / config["resume"] if config.get("resume") else None)
     if resume is not None:
