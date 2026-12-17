@@ -39,7 +39,7 @@ round; it is recorded like a failed round if any action was played.
 |---|---|---|
 | Cathedral | `DemoModels/PCGCathedralPhase2` | `Settings.asset` (type set to Cathedral) |
 | Caves | `DemoModels/PCGCaves` (two preferences, see below) | `CavesSettings.asset` |
-| Catacombs | `DemoModels/PCGCatacombsPhase2` | `Settings.asset` |
+| Catacombs | `DemoModels/PCGCatacombsBand` (phase 2 + per-player damage band) | `Settings.asset` |
 | Hell | `DemoModels/PCGHellPrelim` (preliminary) | `HellGenerationSettings.asset` |
 
 Each model was trained only on rounds from its own level. Carrying the profile from one level to the next is a
