@@ -25,6 +25,8 @@ public static class PcgTourDemoSetup
         var managerProperties = new SerializedObject(manager);
         managerProperties.FindProperty("generateOnStart").boolValue = false;
         managerProperties.ApplyModifiedPropertiesWithoutUndo();
+        // The source scene ships the manager disabled; keyboard play is stepped from its Update.
+        manager.enabled = true;
 
         var root = new GameObject("PCG Tour Demo");
         var tour = root.AddComponent<PcgTourDemo>();

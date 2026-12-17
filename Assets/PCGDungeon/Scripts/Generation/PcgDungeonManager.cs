@@ -14,7 +14,7 @@ public class PcgDungeonManager : MonoBehaviour
     [SerializeField] private float autoResetIntervalSeconds;
     [SerializeField] private int maxQaRuns;
 
-    // Tab toggles between the QA policy and keyboard play (WASD move, Space
+    // Tab toggles between the QA policy and keyboard play (WASD or arrows move, Space
     // attack, E interact). Both drive the same QaPlayerController.ApplyAction.
     [SerializeField] private bool manualControl;
     [SerializeField] private float manualStepIntervalSeconds = 0.1f;
@@ -190,8 +190,11 @@ public class PcgDungeonManager : MonoBehaviour
         if (keyboard == null)
             return QaAction.Noop;
 
-        float right = (keyboard.dKey.isPressed ? 1f : 0f) - (keyboard.aKey.isPressed ? 1f : 0f);
-        float forward = (keyboard.wKey.isPressed ? 1f : 0f) - (keyboard.sKey.isPressed ? 1f : 0f);
+        // WASD or the arrow keys.
+        float right = (keyboard.dKey.isPressed || keyboard.rightArrowKey.isPressed ? 1f : 0f)
+            - (keyboard.aKey.isPressed || keyboard.leftArrowKey.isPressed ? 1f : 0f);
+        float forward = (keyboard.wKey.isPressed || keyboard.upArrowKey.isPressed ? 1f : 0f)
+            - (keyboard.sKey.isPressed || keyboard.downArrowKey.isPressed ? 1f : 0f);
 
         // W moves up the screen: rotate input by the follow camera's fixed yaw when there is one.
         Vector3 move = new Vector3(right, 0f, forward);
