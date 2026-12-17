@@ -2,7 +2,42 @@
 
 This log tracks generation-control and gameplay-reward experiments. Exact target matching and simulated level clears are evaluated separately.
 
-Last reconciled 2026-12-16. The latest PCG checkpoints are the Catacombs and Cathedral Phase 2 runs from 2026-12-16 on branch `pcg-phase2-training`, played by the full-game QA agent. Their checkpoints and ONNX exports are in the framework run folders named below; none is published to `main` yet. The last published model is still the Catacombs Phase 1 retrain at `3cfa058`. [Published model and config](https://github.com/chlsey/kawaii-power-little-adventure/tree/3cfa0587991aa8f24fea6e269d887d027a90cdf6/Assets/DemoModels/PCGCatacombsPhase1)
+Last reconciled 2026-12-16. The latest PCG checkpoints are the Hell retrain on this branch (`hell-pcg-training`) and the Catacombs and Cathedral Phase 2 runs from branch `pcg-phase2-training`, all from 2026-12-16 and played by the full-game QA agent. Their checkpoints and ONNX exports are in the framework run folders named below; none is published to `main` yet. The last published model is still the Catacombs Phase 1 retrain at `3cfa058`. [Published model and config](https://github.com/chlsey/kawaii-power-little-adventure/tree/3cfa0587991aa8f24fea6e269d887d027a90cdf6/Assets/DemoModels/PCGCatacombsPhase1)
+
+## Hell floor check for the slowest players / 2026-12-16
+
+**Evaluation, no training.** The three 1.0 s-reaction profiles played 8 fixed seeds each per setup, with the full-game QA agent and image `qa-hell:prelim` (`33f5944`).
+
+| Setup | Cleared | Deaths | Damage taken |
+| --- | --- | --- | --- |
+| Today's Hell (all-zero action) | 21/24 | 3 | 7.3 |
+| Easiest settings, 4 rooms (1 wave of 1 monster, health ×0.5, windup ×1.4, 6 crates) | 24/24 | 0 | 1.2 |
+| Easiest settings, 2 rooms | 24/24 | 0 | 0.7 |
+| Retrain's mean action for each profile (2 per wave, health ×0.90, windup ×1.26) | 24/24 | 0 | 5.6 |
+
+- The QA agent can clear every Hell level at 1.0 s reaction when it is easy enough, so the agent is not the limit.
+- The 15–30% deaths these players had during training came from sampled actions (wave and boss-room actions sit just below the point where an extra one is added), not from the model's mean choices. The training clear and death rates should not be used to judge the deployed model.
+- The mean action approximates the deployed output, which also depends on each player's history.
+- Next: an evaluation that plays each profile's mean action on held-out seeds, and a higher `kills_max` or a reward for extra waves and boss rooms for fast players before a longer run. A stronger death penalty and a softer room-count skew are not needed. [Run report](https://github.com/kcccr123/rein-powered-QA-framework/blob/pcg-phase2-training/docs/pcg-train-log.md#2026-12-16-hell-floor-check-for-the-slowest-players)
+
+## Hell retrain with recentred monsters per wave / 2026-12-16
+
+**Completed, run `1216-172859`.** Monsters per wave was `3 + 2a`, so an action near 0 gave 3, one more than the settings' mean roll of 2. It is now `round(2 + 3a)`, clamped to 1–5; an action of exactly 0 still keeps today's random roll, and the 40 baseline levels are unchanged (`33f5944`). Same config and seed as the first Hell run. The first retrain attempt (`1216-170243`) stopped at update 6 when one container saved all its episodes and then Unity did not exit. The loop now keeps a suite run whose every episode was saved and retries once when episodes are missing (`3a0f3de`).
+
+- Updates 1–5 → 36–40: reward **1.64 → 2.05**, training clears **0.89 → 0.93**, deaths **0.11 → 0.07**, kills per level **11.1 → 20.4**. The first Hell model ended at 1.99 / 0.92 / 0.08.
+- Monsters per wave follow reaction time (action correlation **−0.87**): 4 at 0 s, 3–4 at 0.3–0.6 s, **2** at 1.0 s (the first model gave 3 at 1.0 s).
+- Enemy health is lower for everyone (×0.81–0.90) and windup longer (×1.23–1.32). Rooms, waves and boss rooms stay at their defaults.
+- Fast players reach 31–33 kills per level, past the 24-kill cap, so the cap now limits them.
+- The ONNX export matches the update 40 checkpoint to within `1.8e-7` on 30 random player states. [Run report](https://github.com/kcccr123/rein-powered-QA-framework/blob/pcg-phase2-training/docs/pcg-train-log.md#2026-12-16-hell-retrain-with-recentred-monsters-per-wave)
+
+## Hell parameters and preliminary model / 2026-12-16
+
+**Completed, run `1216-133839`.** `HellParameters` and `HellPolicyMapping` (`c92ddee`, `980d379`) decode 11 actions: rooms to clear (2–8, skewed so it stays at 4 unless |a| > 0.5), waves per room, monsters per wave, Imp/Brute/Caster weights, boss rooms, enemy windup and health, cover crates and room size. An all-zero action gives today's Hell; 40 baseline levels are identical. Fresh start, all 11 actions trained, the per-player damage band from Cathedral Phase 2, kill reward up to 24, image `qa-hell:prelim`, 40 updates. The first Hell image crashed because the built scene saved a null settings reference; the framework build now reloads the settings after tagging prefabs.
+
+- Pre-training check (48 levels): plain **23/24** cleared, two waves per room **20/24**. All four two-wave deaths were 1.0 s players.
+- Updates 1–5 → 36–40: reward **1.51 → 1.99**, training clears **0.79 → 0.92**, deaths **0.21 → 0.08**.
+- Monsters per wave followed reaction time (4 for fast players, 3 for the slowest), and windup was longer for everyone. Rooms, waves and boss rooms stayed at their defaults.
+- The ONNX export matches the update 40 checkpoint to within `1.2e-7`. Monsters per wave could not go below 3 without a large negative action, which the retrain above fixes. [Run report](https://github.com/kcccr123/rein-powered-QA-framework/blob/71e3573/docs/pcg-train-log.md#2026-12-16-hell-parameters-and-preliminary-hell-model)
 
 ## Cathedral Phase 2 / 2026-12-16
 
@@ -78,4 +113,4 @@ Last reconciled 2026-12-16. The latest PCG checkpoints are the Catacombs and Cat
 
 ## Phase 2 status
 
-The new QA gameplay agent cleared 100/100 held-out Catacombs layouts with sealed levers and both arena variants under the authored benchmark profile. Phase 2 training with this agent is done for the Catacombs and the Cathedral (entries above). Held-out evaluation of both models, with each profile's mean action instead of sampled actions, is pending. [QA results](qa-player.md#current-position)
+The new QA gameplay agent cleared 100/100 held-out Catacombs layouts with sealed levers and both arena variants under the authored benchmark profile. Phase 2 training with this agent is done for the Catacombs and the Cathedral, and a preliminary Hell model is trained (entries above). The Caves are not trained yet. Held-out evaluation of these models, with each profile's mean action instead of sampled actions, is pending. [QA results](qa-player.md#current-position)
