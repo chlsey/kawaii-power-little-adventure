@@ -2,7 +2,7 @@ using Kcccr.UnityReinforcementLearning;
 using UnityEngine;
 
 // Chooses the next Hell level's parameters from the player's recent rounds with the trained
-// PCG model (Training/pcg-hell-prelim.yaml; no model is shipped yet). Record each finished round, then call Decide.
+// PCG model (Training/pcg-hell-prelim.yaml; preliminary model in Assets/DemoModels/PCGHellPrelim). Record each finished round, then call Decide.
 // The player state is the Catacombs one: its measures describe the player, not the level.
 public class HellPolicyRunner : MonoBehaviour
 {

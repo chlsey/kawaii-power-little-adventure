@@ -28,7 +28,7 @@ Last reconciled 2026-12-16. The latest PCG checkpoints are the Hell retrain on t
 - Monsters per wave follow reaction time (action correlation **−0.87**): 4 at 0 s, 3–4 at 0.3–0.6 s, **2** at 1.0 s (the first model gave 3 at 1.0 s).
 - Enemy health is lower for everyone (×0.81–0.90) and windup longer (×1.23–1.32). Rooms, waves and boss rooms stay at their defaults.
 - Fast players reach 31–33 kills per level, past the 24-kill cap, so the cap now limits them.
-- The ONNX export matches the update 40 checkpoint to within `1.8e-7` on 30 random player states. [Run report](https://github.com/kcccr123/rein-powered-QA-framework/blob/pcg-phase2-training/docs/pcg-train-log.md#2026-12-16-hell-retrain-with-recentred-monsters-per-wave)
+- The ONNX export matches the update 40 checkpoint to within `1.8e-7` on 30 random player states. The checkpoint, export and config are in [PCGHellPrelim](../../Assets/DemoModels/PCGHellPrelim/README.md), which also explains how to resume training. [Run report](https://github.com/kcccr123/rein-powered-QA-framework/blob/pcg-phase2-training/docs/pcg-train-log.md#2026-12-16-hell-retrain-with-recentred-monsters-per-wave)
 
 ## Hell parameters and preliminary model / 2026-12-16
 
