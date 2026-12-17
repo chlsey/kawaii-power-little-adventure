@@ -119,7 +119,7 @@ NavMeshSettings:
     debug:
       m_Flags: 0
   m_NavMeshData: {fileID: 0}
---- !u!1 &191419215
+--- !u!1 &63521790
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -127,8 +127,8 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 191419217}
-  - component: {fileID: 191419216}
+  - component: {fileID: 63521792}
+  - component: {fileID: 63521791}
   m_Layer: 0
   m_Name: Hell PCG model
   m_TagString: Untagged
@@ -136,35 +136,35 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &191419216
+--- !u!114 &63521791
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 191419215}
+  m_GameObject: {fileID: 63521790}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 0d88e4bc7fca4e61958c7391c9cbcc40, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Kcccr.UnityReinforcementLearning.Runtime::Kcccr.UnityReinforcementLearning.RlModelRunner
   modelAsset: {fileID: 5022602860645237092, guid: 63d8aacf972544839689f2f3dd75eae4, type: 3}
---- !u!4 &191419217
+--- !u!4 &63521792
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 191419215}
+  m_GameObject: {fileID: 63521790}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 535149243}
+  m_Father: {fileID: 777611326}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &381158662
+--- !u!1 &150392433
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -172,44 +172,44 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 381158664}
-  - component: {fileID: 381158663}
+  - component: {fileID: 150392435}
+  - component: {fileID: 150392434}
   m_Layer: 0
-  m_Name: Catacombs PCG model
+  m_Name: Cathedral PCG model
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &381158663
+--- !u!114 &150392434
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 381158662}
+  m_GameObject: {fileID: 150392433}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 0d88e4bc7fca4e61958c7391c9cbcc40, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Kcccr.UnityReinforcementLearning.Runtime::Kcccr.UnityReinforcementLearning.RlModelRunner
-  modelAsset: {fileID: 5022602860645237092, guid: 1c0f4c95249788645a7b46cccfe222ca, type: 3}
---- !u!4 &381158664
+  modelAsset: {fileID: 5022602860645237092, guid: a95b0898e933469fb3345aa3c0b589a0, type: 3}
+--- !u!4 &150392435
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 381158662}
+  m_GameObject: {fileID: 150392433}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 535149243}
+  m_Father: {fileID: 777611326}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &535149241
+--- !u!1 &777611324
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -217,8 +217,8 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 535149243}
-  - component: {fileID: 535149242}
+  - component: {fileID: 777611326}
+  - component: {fileID: 777611325}
   m_Layer: 0
   m_Name: PCG Tour Demo
   m_TagString: Untagged
@@ -226,13 +226,13 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &535149242
+--- !u!114 &777611325
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 535149241}
+  m_GameObject: {fileID: 777611324}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 42a1f1779fab79d429b4038c4686aa55, type: 3}
@@ -240,90 +240,44 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PcgTourDemo
   manager: {fileID: 2013417432}
   generator: {fileID: 1068265557}
-  waypointModel: {fileID: 771165418}
+  waypointModel: {fileID: 1837850588}
   levels:
   - type: 1
     settings: {fileID: 11400000, guid: 1a976e4400faa1644be6c249c2e76f9b, type: 2}
-    model: {fileID: 1615350021}
+    model: {fileID: 150392434}
     modelName: the Cathedral phase 2 model
   - type: 3
     settings: {fileID: 11400000, guid: 49d72d36ca95a5744804661306dacc68, type: 2}
-    model: {fileID: 1380585863}
-    modelName: the Caves model
+    model: {fileID: 0}
+    modelName: 'No player-profile Caves model yet: the authored flooded Caves settings'
   - type: 2
     settings: {fileID: 11400000, guid: 1a976e4400faa1644be6c249c2e76f9b, type: 2}
-    model: {fileID: 381158663}
+    model: {fileID: 1854712868}
     modelName: the Catacombs per-player band model
   - type: 4
     settings: {fileID: 11400000, guid: 04c6912416770624e91431a09033d657, type: 2}
-    model: {fileID: 191419216}
+    model: {fileID: 63521791}
     modelName: the preliminary Hell model
   roundsPerLevel: 5
   actionLimit: 7200
---- !u!4 &535149243
+--- !u!4 &777611326
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 535149241}
+  m_GameObject: {fileID: 777611324}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 771165419}
-  - {fileID: 1615350022}
-  - {fileID: 1380585864}
-  - {fileID: 381158664}
-  - {fileID: 191419217}
+  - {fileID: 1837850589}
+  - {fileID: 150392435}
+  - {fileID: 1854712869}
+  - {fileID: 63521792}
   m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &771165417
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 771165419}
-  - component: {fileID: 771165418}
-  m_Layer: 0
-  m_Name: QA agent movement model
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!114 &771165418
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 771165417}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 0d88e4bc7fca4e61958c7391c9cbcc40, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Kcccr.UnityReinforcementLearning.Runtime::Kcccr.UnityReinforcementLearning.RlModelRunner
-  modelAsset: {fileID: 5022602860645237092, guid: a75277656b5000b42b32a227483e513f, type: 3}
---- !u!4 &771165419
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 771165417}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 535149243}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1068265556
 GameObject:
@@ -654,7 +608,7 @@ MonoBehaviour:
     m_VarianceClampScale: 0.9
     m_ContrastAdaptiveSharpening: 0
   m_Version: 2
---- !u!1 &1380585862
+--- !u!1 &1837850587
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -662,44 +616,44 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 1380585864}
-  - component: {fileID: 1380585863}
+  - component: {fileID: 1837850589}
+  - component: {fileID: 1837850588}
   m_Layer: 0
-  m_Name: Caves PCG model
+  m_Name: QA agent movement model
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &1380585863
+--- !u!114 &1837850588
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1380585862}
+  m_GameObject: {fileID: 1837850587}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 0d88e4bc7fca4e61958c7391c9cbcc40, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Kcccr.UnityReinforcementLearning.Runtime::Kcccr.UnityReinforcementLearning.RlModelRunner
-  modelAsset: {fileID: 5022602860645237092, guid: 7b11d45b86cf4340b6202a14195bc904, type: 3}
---- !u!4 &1380585864
+  modelAsset: {fileID: 5022602860645237092, guid: a75277656b5000b42b32a227483e513f, type: 3}
+--- !u!4 &1837850589
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1380585862}
+  m_GameObject: {fileID: 1837850587}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 535149243}
+  m_Father: {fileID: 777611326}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &1615350020
+--- !u!1 &1854712867
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -707,42 +661,42 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 1615350022}
-  - component: {fileID: 1615350021}
+  - component: {fileID: 1854712869}
+  - component: {fileID: 1854712868}
   m_Layer: 0
-  m_Name: Cathedral PCG model
+  m_Name: Catacombs PCG model
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &1615350021
+--- !u!114 &1854712868
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1615350020}
+  m_GameObject: {fileID: 1854712867}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 0d88e4bc7fca4e61958c7391c9cbcc40, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Kcccr.UnityReinforcementLearning.Runtime::Kcccr.UnityReinforcementLearning.RlModelRunner
-  modelAsset: {fileID: 5022602860645237092, guid: a95b0898e933469fb3345aa3c0b589a0, type: 3}
---- !u!4 &1615350022
+  modelAsset: {fileID: 5022602860645237092, guid: 1c0f4c95249788645a7b46cccfe222ca, type: 3}
+--- !u!4 &1854712869
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1615350020}
+  m_GameObject: {fileID: 1854712867}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 535149243}
+  m_Father: {fileID: 777611326}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &2013417429
 GameObject:
@@ -880,6 +834,18 @@ MonoBehaviour:
       MaxRiverLength: 10
       EnemyCountScale: 1
       EnemyWindupScale: 1
+      LavaFlood: 0
+      ChamberRadius: 3
+      PathWidth: 2
+      Bridges: 0
+      SwarmCount: 0
+      SwarmSize: 4
+      ImpWeight: 0
+      BruteWeight: 0
+      CasterWeight: 0
+      LootCrates: 0
+      LavaSplashChance: 0
+      LavaSplashDamage: 1
     Hell:
       GridSize: 32
       RoomCount: 4
@@ -1033,4 +999,4 @@ SceneRoots:
   - {fileID: 1211519646}
   - {fileID: 1068265558}
   - {fileID: 2013417433}
-  - {fileID: 535149243}
+  - {fileID: 777611326}

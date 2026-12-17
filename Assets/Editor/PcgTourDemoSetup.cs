@@ -40,7 +40,7 @@ public static class PcgTourDemoSetup
         Level(levels.GetArrayElementAtIndex(0), DungeonType.Cathedral, Settings + "Settings.asset",
             Runner(root, "Cathedral PCG model", Models + "PCGCathedralPhase2/pcg_cathedral_phase2.onnx"), "the Cathedral phase 2 model");
         Level(levels.GetArrayElementAtIndex(1), DungeonType.Caves, Settings + "CavesSettings.asset",
-            Runner(root, "Caves PCG model", Models + "PCGCaves/pcg_caves.onnx"), "the Caves model");
+            null, "No player-profile Caves model yet: the authored flooded Caves settings");
         Level(levels.GetArrayElementAtIndex(2), DungeonType.Catacombs, Settings + "Settings.asset",
             Runner(root, "Catacombs PCG model", Models + "PCGCatacombsBand/pcg_catacombs_band.onnx"), "the Catacombs per-player band model");
         Level(levels.GetArrayElementAtIndex(3), DungeonType.Hell, Settings + "HellGenerationSettings.asset",
