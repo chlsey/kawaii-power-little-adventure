@@ -2,7 +2,37 @@
 
 This log tracks generation-control and gameplay-reward experiments. Exact target matching and simulated level clears are evaluated separately.
 
-Last reconciled 2026-12-16. The latest recorded PCG checkpoint is the Catacombs Phase 1 retrain from 2026-12-12. The 20-input, seven-output runtime is in the game checkout at `d73f2d2`. The matching checkpoint and ONNX export are stored on game `main` at `3cfa058`. Local PCG training is idle and Phase 2 remains pending. [Published model and config](https://github.com/chlsey/kawaii-power-little-adventure/tree/3cfa0587991aa8f24fea6e269d887d027a90cdf6/Assets/DemoModels/PCGCatacombsPhase1)
+Last reconciled 2026-12-16. The latest PCG checkpoints are the Catacombs and Cathedral Phase 2 runs from 2026-12-16 on branch `pcg-phase2-training`, played by the full-game QA agent. Their checkpoints and ONNX exports are in the framework run folders named below; none is published to `main` yet. The last published model is still the Catacombs Phase 1 retrain at `3cfa058`. [Published model and config](https://github.com/chlsey/kawaii-power-little-adventure/tree/3cfa0587991aa8f24fea6e269d887d027a90cdf6/Assets/DemoModels/PCGCatacombsPhase1)
+
+## Cathedral Phase 2 / 2026-12-16
+
+**Completed, run `1216-092729`.** Resumed from Cathedral Phase 1 (update 40) and played by the full-game QA agent (`QaGameplayAgent`) with 2 lever puzzle rooms and champion arenas with equal monster weights. The reward's damage band now depends on the player profile: skill = 0.7 × reaction skill + 0.3 × speed skill, and the band is scaled by 0.4 + 0.6 × skill, so a skilled player must be hit more before a level counts as pressure. Image `qa-cathedral:phase2`, 40 updates, `steps_cap` 4400–6400, `action_limit` 7200.
+
+- Pre-training check (48 levels): plain **23/24** cleared, two forced arenas **24/24**. All 48 arenas entered and won, all 96 puzzles solved.
+- Updates 1–5 → 36–40: reward **2.79 → 3.28**, training clears **0.90 → 0.95**, deaths **0.042 → 0.021**.
+- Enemy count now separates players by reaction time (action correlation **−0.94**): about **8.4–9.9** enemies per level at 0–0.3 s, **2.7–3.4** at 1.0 s. In Phase 1 it was 8.6–10 for everyone. Arena enemies, keys and grid height also fall with reaction time, and slower players get bigger rooms.
+- The slowest players gained most: reward at 1.0 s reaction **1.7–2.2 → 2.5–3.0**. The slowest movers clear 0.85–0.93; everyone else 0.93–1.00.
+- Fast players still take little damage (0.5–1.6, under their band) and get the most arenas the settings allow, so harder arenas are needed for more pressure.
+- The ONNX export matches the update 40 checkpoint to within `1.2e-7` on 30 random player states. Not yet evaluated on held-out seeds; the training clear rates include exploration noise. [Run report](https://github.com/kcccr123/rein-powered-QA-framework/blob/71e3573/docs/pcg-train-log.md#2026-12-16-cathedral-phase-2-full-game-qa-agent-per-player-damage-band)
+
+## Catacombs Phase 2 / 2026-12-16
+
+**Completed, run `1216-035159`.** Resumed from the Catacombs Phase 1 retrain (`1212-110518`, update 40) with the same players, actions and reward, now played by the full-game QA agent from `qa-updated-levels` (`2b9a15e`). The profile's `ReactionSeconds` holds back attacks and dodges, and `MoveSpeedScale` shortens each move. Two lever puzzle rooms per level; arenas use the three champion monsters. Image `qa-catacombs:phase2`, 40 updates, `steps_cap` 4400–6400, `action_limit` 7200. The player state reads the move rate from `distance_walked` when no movement samples are recorded (`cd5f411`).
+
+- Pre-training check (48 levels): plain **20/24** cleared, two forced arenas **17/24**. 44 of 47 arenas entered (the old agent entered about a third) and 87 of 96 puzzles solved.
+- Updates 1–5 → 36–40: reward **1.61 → 2.12**, training clears **0.74 → 0.90**, deaths **0.027 → 0.008**, median steps to clear **4370 → 3310**.
+- Every profile improved; the slowest movers most (clears **0.47–0.50 → 0.78–0.80**). Enemy count follows reaction time (action correlation **−0.88**): about **7.7–8.6** enemies at 0 s reaction, **5.5–6.3** at 1.0 s.
+- Fast-reaction players take almost no damage (about 0.4, under the fixed damage band), which led to the per-player band used in Cathedral Phase 2.
+- **21** generation failures over the run, all key layouts that did not fit.
+- The ONNX export matches the update 40 checkpoint to within `9e-8` on 30 random player states. Not yet evaluated on held-out seeds. [Run report](https://github.com/kcccr123/rein-powered-QA-framework/blob/71e3573/docs/pcg-train-log.md#2026-12-16-catacombs-phase-2-full-game-qa-agent)
+
+## Cathedral Phase 1 / 2026-12-15
+
+**Completed, run `1214-235544`.** Branch `cathedral-pcg-training` (`3ac9462`) gives the Cathedral sealed arenas and lever puzzle rooms during budding, and `CathedralPolicyMapping` trains the same seven outputs as the Catacombs, with bud size in place of max room size. With 0 arenas and 0 puzzles, all 200 checked seeds give the old layouts. Fresh start with the Catacombs Phase 1 retrain settings (arena reward 1.5), basic-enemy arenas at 7 HP and no puzzle rooms; earlier QA trial.
+
+- Updates 1–10 → 31–40: reward **1.57 → 1.85**, training clears **0.89 → 0.84**, arenas per level **0.52 → 1.57** (cleared 0.18 → 0.65).
+- Arenas follow reaction speed: **2.3** placed per level at 0 s, **0.8** at 1.0 s. Enemy count did not separate players (8.6–10 for everyone).
+- The ONNX export matches the update 40 checkpoint to within `6e-8`. [Run report](https://github.com/kcccr123/rein-powered-QA-framework/blob/71e3573/docs/pcg-train-log.md#2026-12-15-cathedral-phase-1-sealed-budded-rooms-same-recipe-as-the-catacombs)
 
 ## Catacombs Phase 1 retrain / 2026-12-12 UTC
 
@@ -48,4 +78,4 @@ Last reconciled 2026-12-16. The latest recorded PCG checkpoint is the Catacombs 
 
 ## Phase 2 status
 
-The new QA gameplay agent cleared 100/100 held-out Catacombs layouts with sealed levers and both arena variants under the authored benchmark profile. The recorded PCG runs used the earlier QA trial. The integrated Phase 2 experiment and its held-out evaluation are pending. [QA results](qa-player.md#current-position)
+The new QA gameplay agent cleared 100/100 held-out Catacombs layouts with sealed levers and both arena variants under the authored benchmark profile. Phase 2 training with this agent is done for the Catacombs and the Cathedral (entries above). Held-out evaluation of both models, with each profile's mean action instead of sampled actions, is pending. [QA results](qa-player.md#current-position)
