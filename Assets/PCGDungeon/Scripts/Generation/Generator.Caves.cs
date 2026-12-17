@@ -85,12 +85,14 @@ public partial class Generator
         SpawnCaveSwarms(caves);
         ScaleEnemyWindups(Mathf.Clamp(caves.EnemyWindupScale, 0.5f, 2f));
         PlaceCaveLootChests(caves);
-        if (caves.LavaSplashChance > 0f)
-        {
-            var splashes = new GameObject("Lava splashes").AddComponent<LavaSplashes>();
-            splashes.transform.SetParent(transform, false);
-            splashes.Initialize(plan, caves.LavaSplashChance, caves.LavaSplashDamage, parameters.Seed, generationSettings.generation.caveLavaMaterial);
-        }
+        // Lava splashes are off: the QA agent has not been trained to dodge them. LavaSplashChance and
+        // LavaSplashDamage are still decoded by CavesPolicyMapping but have no effect while this is commented out.
+        // if (caves.LavaSplashChance > 0f)
+        // {
+        //     var splashes = new GameObject("Lava splashes").AddComponent<LavaSplashes>();
+        //     splashes.transform.SetParent(transform, false);
+        //     splashes.Initialize(plan, caves.LavaSplashChance, caves.LavaSplashDamage, parameters.Seed, generationSettings.generation.caveLavaMaterial);
+        // }
         SpawnQaPlaceholders();
         // Pickups must not turn a validated one-tile bridge/passage into an obstacle.
         foreach (QaLootPickup pickup in GetComponentsInChildren<QaLootPickup>())

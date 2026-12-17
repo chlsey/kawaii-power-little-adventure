@@ -272,7 +272,7 @@ public sealed class PcgTourDemo : MonoBehaviour
     {
         DungeonType type = generator.GenerationSettings.generation.dungeonType;
         if (type == DungeonType.Hell) return "Clear every arena, then use the exit (E).";
-        if (type == DungeonType.Caves) return "Cross the lava chambers to the exit (E to use it). Dodge the glowing splashes.";
+        if (type == DungeonType.Caves) return "Cross the lava chambers to the exit (E to use it).";
         return requiredKeys > 0 ? $"Collect {requiredKeys} keys, solve the levers, clear the arenas, then use the exit (E)."
             : "Reach the exit and use it (E).";
     }

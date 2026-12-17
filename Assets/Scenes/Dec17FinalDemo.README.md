@@ -54,8 +54,9 @@ tested.
 
 The Caves are flooded: lava fills the cave except chambers around the encounter areas and the winding land paths
 and bridges between them, so the lava walls the player in like dungeon rooms. They also hold swarms of Imp, Brute
-and Caster monsters, loot chests, and lava that splashes onto land next to it (a glowing disc marks the spot for
-0.6 s; stay on it and the splash hurts). All of it is set by `CaveParameters` (`CavesSettings.asset` holds the
+and Caster monsters and loot chests. Lava splashes onto the land are turned off (commented out in
+`Generator.Caves.cs`) because the QA agent was not trained to dodge them; the model still outputs splash chance
+and damage, but they have no effect. All of it is set by `CaveParameters` (`CavesSettings.asset` holds the
 authored values). The player-profile Caves model, which sets all 14 `CavesPolicyMapping` actions from the same
 20-feature profile as the other levels, picks those settings per player; without it the tour uses the authored
 cave.
