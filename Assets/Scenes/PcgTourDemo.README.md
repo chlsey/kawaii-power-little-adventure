@@ -2,10 +2,14 @@
 
 Open **Assets/Scenes/PcgTourDemo.unity** and press **Play**.
 
-The tour plays 5 rounds each of the Cathedral, the Caves, the Catacombs and Hell, in that order, with one player
-profile kept across all 20 rounds. Before every round you choose who plays:
+Before the first round you choose the tour:
 
-- **Keyboard (you):** WASD move, Space attack, E interact (keys, levers, exit), hold Q to block with a shield.
+- **Full tour:** 5 rounds each of the Cathedral, the Caves, the Catacombs and Hell, in that order (20 rounds).
+- **One level:** pick the level and the number of rounds (1 to 20).
+
+One player profile is kept across every round. Before every round you choose who plays:
+
+- **Keyboard (you):** WASD or arrow keys move, Space attack, E interact (keys, levers, exit), hold Q to block with a shield.
 - **Fast bot:** the full-game QA agent with 0 s reaction at full speed.
 - **Slow bot:** the same agent with 1 s reaction at half speed.
 
@@ -18,10 +22,12 @@ The panel (top left, **Hide details** / **Show details**) shows:
 - the tour position, who is playing and the round's goal;
 - this round: health, damage, kills, keys, levers, arenas, actions and time;
 - the **player profile**: the 20 numbers the models read, built from the last 4 rounds;
-- **this round's settings**: every generation parameter the level's model chose, and the model's raw outputs;
+- **this round's settings**: every generation parameter the level's model chose, and the model's raw outputs. A
+  parameter that differs from the last round of the same level is highlighted in yellow with its change in brackets,
+  e.g. `Enemy count: 12  (+3)` or `Require bridge: yes  (was no)`;
 - the rounds played so far.
 
-**Restart** starts a new player (empty history) at the first Cathedral round. **Abandon round** ends the current
+**Restart** starts a new player (empty history) and returns to the tour choice. **Abandon round** ends the current
 round; it is recorded like a failed round if any action was played.
 
 ## How it works
