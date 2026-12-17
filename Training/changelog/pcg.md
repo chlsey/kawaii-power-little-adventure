@@ -2,7 +2,17 @@
 
 This log tracks generation-control and gameplay-reward experiments. Exact target matching and simulated level clears are evaluated separately.
 
-Last reconciled 2026-12-17. Branch `final-demo` publishes the [Cathedral Phase 2](../../Assets/DemoModels/PCGCathedralPhase2/README.md), [Catacombs Phase 2](../../Assets/DemoModels/PCGCatacombsPhase2/README.md) and [Hell preliminary](../../Assets/DemoModels/PCGHellPrelim/README.md) models from 2026-12-16, all played by the full-game QA agent and driven by recent rounds. [Caves](../../Assets/DemoModels/PCGCaves/README.md) uses explicit player preferences. The last model published to `main` is still the Catacombs Phase 1 retrain at `3cfa058`. [Published model and config](https://github.com/chlsey/kawaii-power-little-adventure/tree/3cfa0587991aa8f24fea6e269d887d027a90cdf6/Assets/DemoModels/PCGCatacombsPhase1)
+Last reconciled 2026-12-17. Branch `final-demo` publishes the [Cathedral Phase 2](../../Assets/DemoModels/PCGCathedralPhase2/README.md), [Catacombs Phase 2](../../Assets/DemoModels/PCGCatacombsPhase2/README.md) and [Hell preliminary](../../Assets/DemoModels/PCGHellPrelim/README.md) models from 2026-12-16, all played by the full-game QA agent and driven by recent rounds. It also publishes the [player-profile Caves](../../Assets/DemoModels/PCGCavesProfile/README.md) model (2026-12-17), which the tour now uses; Kevin's preference-driven [Caves](../../Assets/DemoModels/PCGCaves/README.md) model is kept but unused there. The last model published to `main` is still the Catacombs Phase 1 retrain at `3cfa058`. [Published model and config](https://github.com/chlsey/kawaii-power-little-adventure/tree/3cfa0587991aa8f24fea6e269d887d027a90cdf6/Assets/DemoModels/PCGCatacombsPhase1)
+
+## Player-profile Caves model / 2026-12-17
+
+**Completed, run `1217-024830`.** `Training/pcg-caves-profile.yaml`, fresh start, 40 updates, all 14 flooded-Caves actions, 0 generation failures. Published as [PCGCavesProfile](../../Assets/DemoModels/PCGCavesProfile/README.md); the PCG tour now uses it for the Caves.
+
+- Last 5 updates against the first 5: reward **1.93** (1.76), clears **0.90** (0.93), deaths **0.058** (0.035), enemies per level **21.8** (13.9), kills **14.0** (8.7), chests opened **1.7** of 3 (1.3).
+- It adapts to reaction time: fewer enemies and swarms and slower enemy windup for slower players (enemies per level from about 25 at 0 s to 16-18 at 1.0 s; action correlations -0.87, -0.94, +0.74). Every profile gets more lava and loot than the authored cave.
+- **Weak spot:** 1.0 s players clear less by the end (0.68-0.85, was 0.82-0.90) and do most of the dying.
+- ONNX matches the update 40 checkpoint to within `1.2e-7`.
+- Caves-only tour, 8 rounds: fast bot **8/8** cleared with 10-29 kills (authored cave: 8/8, 2-11 kills); slow bot **7/8**, 1 death (authored: 6/8, 2 deaths). After the slow bot's death the model eased off (fewer swarms, slower windup, less splash damage). Not yet evaluated on held-out seeds or with keyboard play. [Run report](https://github.com/kcccr123/rein-powered-QA-framework/blob/pcg-phase2-training/docs/pcg-train-log.md#2026-12-17-player-profile-caves-model-runspcg1217-024830)
 
 ## Flooded Caves and the player-profile Caves contract / 2026-12-17
 

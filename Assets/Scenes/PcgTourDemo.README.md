@@ -44,7 +44,7 @@ round; it is recorded like a failed round if any action was played.
 | Level | Model | Settings asset |
 |---|---|---|
 | Cathedral | `DemoModels/PCGCathedralPhase2` | `Settings.asset` (type set to Cathedral) |
-| Caves | none yet: the authored flooded cave (player-profile model in training) | `CavesSettings.asset` |
+| Caves | `DemoModels/PCGCavesProfile` (player profile, flooded caves) | `CavesSettings.asset` |
 | Catacombs | `DemoModels/PCGCatacombsBand` (phase 2 + per-player damage band) | `Settings.asset` |
 | Hell | `DemoModels/PCGHellPrelim` (preliminary) | `HellGenerationSettings.asset` |
 
@@ -57,7 +57,9 @@ and bridges between them, so the lava walls the player in like dungeon rooms. Th
 and Caster monsters, loot chests, and lava that splashes onto land next to it (a glowing disc marks the spot for
 0.6 s; stay on it and the splash hurts). All of it is set by `CaveParameters` (`CavesSettings.asset` holds the
 authored values). The player-profile Caves model, which sets all 14 `CavesPolicyMapping` actions from the same
-20-feature profile as the other levels, is in training; until it is published the tour uses the authored cave.
+20-feature profile as the other levels, picks those settings per player; without it the tour uses the authored
+cave.
+
 ## Rebuilding and checking
 
 - **Rebuild the scene:** Tools > PCG Tour Demo > Create Scene (or batch `-executeMethod PcgTourDemoSetup.Create`).
