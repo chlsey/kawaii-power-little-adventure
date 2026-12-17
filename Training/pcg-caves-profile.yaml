@@ -1,0 +1,67 @@
+# Player-profile Caves PCG policy (pcg_qa_loop.py). Relative paths resolve from this file.
+# Flooded Caves: lava fills the cave except chambers around the encounter areas and the winding land paths and
+# bridges between them; swarms of Imp/Brute/Caster monsters, loot chests, and lava that splashes onto land next
+# to it. The model reads the same 20-feature player state as the Catacombs, Cathedral and Hell models and sets
+# all 14 CavesPolicyMapping actions around the authored flooded cave in CavesSettings.asset (all zero = authored).
+# Played by the full-game QA agent with the simulated player profiles. Fresh start.
+level: caves
+run_root: ../../rein-powered-QA-framework/examples/dungeon-navigation/runs/pcg   # keep short: Windows path limit
+framework: ../../rein-powered-QA-framework
+rl_package: ../../unity-reinforcement-learning
+image: qa-caves:profile       # fixtures/catacombs/build.ps1 -Level Caves -GameRevision <this branch> -Image qa-caves:profile
+qa_model: ../../rein-powered-QA-framework/examples/dungeon-navigation/models/cathedral-ppo/mean.onnx
+unity_editor: C:/Program Files/Unity/Hub/Editor/6000.3.4f1/Editor/Unity.exe
+conversion_cache: ../../rein-powered-QA-framework/examples/dungeon-navigation/runs/model-cache
+
+updates: 40
+trained_actions: [lava_flood, chamber_radius, path_width, bridges, enemy_count, swarm_count, swarm_size,
+                  imp_weight, brute_weight, caster_weight, enemy_windup_scale, loot_crates,
+                  lava_splash_chance, lava_splash_damage]
+environments: 6
+max_concurrent_containers: 6
+seed: 0
+
+players:
+  reaction_seconds: [0.0, 0.3, 0.6, 1.0]
+  move_speed_scale: [1.0, 0.75, 0.5]
+  copies: 4
+  seeds_per_player: 2
+  history_rounds: 4
+  session_updates: 5
+
+ppo:
+  learning_rate: 3.0e-4
+  batch_size: 24
+  n_epochs: 10
+  gamma: 0.0
+  ent_coef: 0.0
+  log_std_init: -1.0
+  net_arch: [64, 64]
+
+# Reward v3 with the per-player pressure band (as Cathedral phase 2 and Hell). Lava splashes count as damage,
+# so they give pressure too. Content is the fights won (kills, up to 20) and the loot chests opened (up to 3),
+# so a level is worth more when it holds swarms and chests the player actually gets through.
+reward:
+  clear: 1.0
+  death: -0.5
+  generation_failed: -1.0
+  pressure: 1.0
+  damage_full: [2, 6]
+  damage_zero: [0, 9]
+  band_min_scale: 0.4
+  band_reaction_weight: 0.7
+  band_reaction_max: 1.0
+  band_speed_min: 0.5
+  rooms: 0.0
+  keys: 0.0
+  enemies: 0.0
+  kills: 1.0
+  kills_max: 20
+  arenas: 0.0
+  chests: 0.5
+  chests_max: 3
+  steps_cap: [3400, 5400]
+
+trial:
+  gameplay_agent: true
+  action_limit: 7200

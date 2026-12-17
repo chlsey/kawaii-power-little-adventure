@@ -68,6 +68,10 @@ LEVELS = {
     "hell": Level("hell", "Hell", POLICY_DIR / "HellPolicyMapping.cs",
                   ("room_count", "waves_per_room", "enemies_per_wave", "imp_weight", "brute_weight", "caster_weight",
                    "boss_room_count", "enemy_windup_scale", "enemy_health_scale", "cover_crates", "room_size")),
+    "caves": Level("caves", "Caves", POLICY_DIR / "CavesPolicyMapping.cs",
+                   ("lava_flood", "chamber_radius", "path_width", "bridges", "enemy_count", "swarm_count", "swarm_size",
+                    "imp_weight", "brute_weight", "caster_weight", "enemy_windup_scale", "loot_crates",
+                    "lava_splash_chance", "lava_splash_damage")),
 }
 
 
@@ -105,6 +109,8 @@ class RewardWeights:
     kills_max: float = 15.0                          # enemies killed for full kill credit
     arenas: float = 0.0
     arenas_max: float = 2.0                          # arenas cleared for full arena credit
+    chests: float = 0.0
+    chests_max: float = 3.0                          # chests opened for full chest credit (the Caves)
     steps_cap: tuple[float, float] = (3400.0, 5400.0)  # content credit falls from full to 0 across these steps
     # Per-player pressure band: damage_full and damage_zero are the most skilled player's band, scaled down to
     # band_min_scale for the least skilled. Skill comes from the player profile (reaction time and move
@@ -168,10 +174,11 @@ def score(evidence: dict, weights: RewardWeights) -> tuple[float, dict]:
     enemies = min(evidence["enemies_spawned"] / weights.enemies_max, 1.0)
     kills = min(evidence.get("enemies_killed", 0) / weights.kills_max, 1.0)
     arenas = min(evidence.get("arenas_cleared", 0) / weights.arenas_max, 1.0)
+    chests = min(evidence.get("chests_opened", 0) / weights.chests_max, 1.0)
     content = in_time * (weights.rooms * rooms + weights.keys * keys + weights.enemies * enemies
-                         + weights.kills * kills + weights.arenas * arenas)
+                         + weights.kills * kills + weights.arenas * arenas + weights.chests * chests)
     parts = {"clear": 1.0, "pressure": pressure, "in_time": in_time, "rooms": rooms, "keys": keys,
-             "enemies": enemies, "kills": kills, "arenas": arenas, "content": content}
+             "enemies": enemies, "kills": kills, "arenas": arenas, "chests": chests, "content": content}
     return weights.clear + weights.pressure * pressure + content, parts
 
 
