@@ -86,6 +86,7 @@ Each benchmark runs 12 profiles × 5 new sessions × 8 rounds. Original seeds sp
 | Catacombs Phase 2 | 90% over the last 5 updates | 33 generation failures across the run. |
 | Catacombs Band | 92% over the last 5 updates | 33 generation failures. Instant-reaction players still took about 0.4 damage. |
 | Cathedral Phase 2 | 95% over the last 5 updates | Fast players faced 8.4–9.9 enemies vs 2.7–3.4 for beginners. |
+| Flooded Caves profile | 90% over the last 5 updates | 0 s players faced about 25 enemies vs 16–18 for 1 s players. 1 s players cleared 68–85%. |
 
 [QA record](../Training/changelog/qa-player.md) · [Hell benchmarks](../Training/changelog/hell-benchmark.csv) · [Catacombs and Cathedral runs](https://github.com/chlsey/kawaii-power-little-adventure/blob/1e35f70eaa1b4fb3c9b0e6c487df6bc16af253b9/Training/changelog/pcg.md) · [Caves run](https://github.com/chlsey/kawaii-power-little-adventure/blob/4d2904d5f8b119b3468c7b193c0cbe8fd7928790/Training/changelog/pcg.md)
 
@@ -99,6 +100,7 @@ All exports take float32 `obs` and return float32 `actions`. Shapes below includ
 | [pcg_layout.onnx](pcg_layout.onnx) | [1, 3] targets | [1, 3] layout 0–2 | Count and size |
 | **[pcg_caves.onnx](pcg_caves.onnx)** | [1, 2] preferences | [1, 3] Caves 0–2 | Update 8 |
 | [trial_caves_215938.onnx](trial_caves_215938.onnx) | [1, 2] preferences | [1, 3] Caves 0–2 | Update 14, 36/36 clears, 80.0% fit. Missed the high/high bridge. |
+| **[pcg_caves_profile.onnx](pcg_caves_profile.onnx)** | [1, 20] history | [1, 14] flooded Caves 0–13 | Player-profile model for the flooded Caves on `final-demo`, run `1217-024830` update 40. Training only: 90% clears over the last 5 updates. Used by the `Dec17FinalDemo` tour. |
 | [pcg_catacombs.onnx](pcg_catacombs.onnx) | [1, 4] legacy history | [1, 5] dungeon 0–4 | Original runtime |
 | [pcg_catacombs_phase1.onnx](pcg_catacombs_phase1.onnx) | [1, 20] history | [1, 7] dungeon 0–6 | Basic arenas, no puzzles |
 | [pcg_catacombs_phase2.onnx](pcg_catacombs_phase2.onnx) | [1, 20] history | [1, 7] dungeon 0–6 | Fixed damage range |
@@ -159,6 +161,7 @@ Each row uses its own action `a` clipped to [−1, 1]. `B` is the authored value
 | Hell | 10 | Minimum and maximum room size | B × (1 + 0.2a) for both, minimum 6 tiles |
 
 - **Dungeon setup** uses two lever rooms, champion arenas and equal monster weights for Phase 2 and Band. Cathedral also gates the exit with keys. The original Catacombs model needs the older five-output runner.
+- **Flooded Caves profile** outputs, in order: lava flood, chamber radius, path width, bridges, enemy count, swarm count, swarm size, Imp, Brute and Caster weights, enemy windup, loot crates, lava splash chance, lava splash damage. `CavesPolicyMapping` on `final-demo` decodes them around the authored `CavesSettings.asset`. The [model README](https://github.com/chlsey/kawaii-power-little-adventure/blob/final-demo/Assets/DemoModels/PCGCavesProfile/README.md) gives the ranges and results.
 - **Hell PPO** varies all 11 controls independently. Each bandit selects one complete row from its embedded table.
 
 ### Final Hell settings
