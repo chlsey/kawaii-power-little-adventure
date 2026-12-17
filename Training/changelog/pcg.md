@@ -4,6 +4,16 @@ This log tracks generation-control and gameplay-reward experiments. Exact target
 
 Last reconciled 2026-12-16. The latest PCG checkpoints are the Catacombs and Cathedral Phase 2 runs from 2026-12-16 on branch `pcg-phase2-training`, played by the full-game QA agent. Their checkpoints and ONNX exports are in the framework run folders named below; none is published to `main` yet. The last published model is still the Catacombs Phase 1 retrain at `3cfa058`. [Published model and config](https://github.com/chlsey/kawaii-power-little-adventure/tree/3cfa0587991aa8f24fea6e269d887d027a90cdf6/Assets/DemoModels/PCGCatacombsPhase1)
 
+## Catacombs Phase 2 with the per-player damage band / 2026-12-17
+
+**Completed, run `1216-211048`.** Resumed from Catacombs Phase 2 (`1216-035159`, update 40) with the same players, actions, trial and image (`qa-catacombs:phase2`). The reward's damage band now scales with the player profile as in Cathedral Phase 2 (0.4 + 0.6 × skill). Config `Training/pcg-catacombs-phase2-band.yaml`, 40 updates.
+
+- Last 5 updates against Phase 2's last 5: training clears **0.92** (0.90), deaths **0.006** (0.008), median steps to clear **3003** (3310). The rewards differ, so they are not compared.
+- The model pushes harder for fast-reaction players: about **9.9** enemies per level at 0 s reaction (8.6) and larger arena fights. Arena enemies now follow reaction time (action correlation **-0.92**, was -0.42); enemy count **-0.93** (was -0.88).
+- **The band did not raise damage for fast-reaction players** (still about 0.4). The QA agent at 0 s reaction is rarely hit by any level the seven trained actions can make; more pressure needs a new control such as enemy windup.
+- 33 generation failures over the run (30 key layouts, 3 other), the same count as Phase 2. The gains are small and may be within training noise; not yet evaluated on held-out seeds.
+- The ONNX export matches the update 40 checkpoint to within `1.8e-7` on 30 random player states. Published as [PCGCatacombsBand](https://github.com/chlsey/kawaii-power-little-adventure/tree/final-demo/Assets/DemoModels/PCGCatacombsBand) on `final-demo`, where the PCG tour demo uses it. [Run report](https://github.com/kcccr123/rein-powered-QA-framework/blob/pcg-phase2-training/docs/pcg-train-log.md#2026-12-17-catacombs-phase-2-with-the-per-player-damage-band-runspcg1216-211048)
+
 ## Cathedral Phase 2 / 2026-12-16
 
 **Completed, run `1216-092729`.** Resumed from Cathedral Phase 1 (update 40) and played by the full-game QA agent (`QaGameplayAgent`) with 2 lever puzzle rooms and champion arenas with equal monster weights. The reward's damage band now depends on the player profile: skill = 0.7 × reaction skill + 0.3 × speed skill, and the band is scaled by 0.4 + 0.6 × skill, so a skilled player must be hit more before a level counts as pressure. Image `qa-cathedral:phase2`, 40 updates, `steps_cap` 4400–6400, `action_limit` 7200.
@@ -23,7 +33,7 @@ Last reconciled 2026-12-16. The latest PCG checkpoints are the Catacombs and Cat
 - Updates 1–5 → 36–40: reward **1.61 → 2.12**, training clears **0.74 → 0.90**, deaths **0.027 → 0.008**, median steps to clear **4370 → 3310**.
 - Every profile improved; the slowest movers most (clears **0.47–0.50 → 0.78–0.80**). Enemy count follows reaction time (action correlation **−0.88**): about **7.7–8.6** enemies at 0 s reaction, **5.5–6.3** at 1.0 s.
 - Fast-reaction players take almost no damage (about 0.4, under the fixed damage band), which led to the per-player band used in Cathedral Phase 2.
-- **21** generation failures over the run, all key layouts that did not fit.
+- **33** generation failures over the run, all key layouts that did not fit (first recorded as 21; corrected 2026-12-17).
 - The ONNX export matches the update 40 checkpoint to within `9e-8` on 30 random player states. Not yet evaluated on held-out seeds. [Run report](https://github.com/kcccr123/rein-powered-QA-framework/blob/71e3573/docs/pcg-train-log.md#2026-12-16-catacombs-phase-2-full-game-qa-agent)
 
 ## Cathedral Phase 1 / 2026-12-15
