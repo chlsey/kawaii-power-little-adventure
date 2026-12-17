@@ -10,6 +10,8 @@ using UnityEngine;
 // kept across every round. Before each round the viewer picks who plays (keyboard, or the full-game QA agent as a
 // fast or a slow player). Each level's trained PCG model reads the shared 20-feature player state
 // (CatacombsPlayerState) and picks that level's settings; a level with no model assigned uses its defaults.
+// The Caves model is the exception: it was trained on two explicit preferences (navigation challenge and combat
+// intensity), not on player history, so CavePreferences derives those two from the same profile.
 // Every round is measured as the PCG training trial measures it (PcgRoundTracker), so the models see the same
 // kind of history they were trained on.
 [DefaultExecutionOrder(-100)]
@@ -47,6 +49,8 @@ public sealed class PcgTourDemo : MonoBehaviour
         public string level, mode, outcome;
         public float damage, seconds;
         public float[] state, outputs;
+        [Tooltip("Caves only: the navigation and combat preferences given to the Caves model.")]
+        public float[] preferences;
         public string settings;
         public CatacombsRound measured;
     }
@@ -61,7 +65,7 @@ public sealed class PcgTourDemo : MonoBehaviour
     private QaGameplayAgent agent;
     private PcgRoundTracker tracker;
     private PcgGenerationParameters parameters;
-    private float[] state, outputs;
+    private float[] state, outputs, preferences;
     private int requiredKeys;
     private double nextAction;
     private float started;
@@ -111,7 +115,8 @@ public sealed class PcgTourDemo : MonoBehaviour
             GenerationSettings settings = runtimeSettings[level];
             generator.SetGenerationSettings(settings);
             state = playerState.Observe();
-            outputs = setup.model != null ? setup.model.Predict(state) : Array.Empty<float>();
+            preferences = setup.type == DungeonType.Caves ? CavePreferences(state) : null;
+            outputs = setup.model != null ? setup.model.Predict(preferences ?? state) : Array.Empty<float>();
             foreach (float value in outputs)
                 if (!float.IsFinite(value)) throw new InvalidOperationException("The model returned a non-finite action.");
             // The model's decision is kept across retries; only the procedural seed changes.
@@ -166,12 +171,29 @@ public sealed class PcgTourDemo : MonoBehaviour
             }
             default:
             {
-                // Caves: no PCG model yet; the authored settings with a seeded room count, as the QA evaluation uses.
+                // Caves: the seeded encounter-area roll its training used (PcgPolicyRunner), then the model's decoder.
                 UnityEngine.Random.InitState(seed);
                 int rooms = UnityEngine.Random.Range(PcgPolicyMapping.MinRooms, PcgPolicyMapping.MaxRooms + 1);
-                return PcgPolicyMapping.Parameters(seed, rooms, settings);
+                var p = PcgPolicyMapping.Parameters(seed, rooms, settings);
+                if (trained) CavePolicyMapping.Apply(p.Caves, outputs);
+                return p;
             }
         }
+    }
+
+    // The Caves model's two inputs from the shared profile, each in [-1, 1] (0 = the authored settings).
+    // Navigation challenge follows how fast the player moves, less one point per missed clear.
+    // Combat intensity follows how rarely they are hit and how much health they keep at the exit.
+    // Both are scaled by history, so a new player gets the authored cave.
+    // Hand-written, not trained. On the verification tours it gave about +0.8 / +1.0 for the fast bot and -0.7 / -0.6 for the slow one.
+    public static float[] CavePreferences(float[] profile)
+    {
+        float Feature(string name) => profile[Array.IndexOf(CatacombsPlayerState.Features, name)];
+        float trust = (Feature("history") + 1f) / 2f;
+        float missed = (1f - Feature("clear_rate")) / 2f;
+        float navigation = 2f * Feature("move_rate") - 0.5f - 2f * missed;
+        float combat = -Feature("hit_rate") + 0.5f * Feature("health_at_exit") - 0.25f;
+        return new[] { trust * Mathf.Clamp(navigation, -1f, 1f), trust * Mathf.Clamp(combat, -1f, 1f) };
     }
 
     // Several levels' parameter blocks can be set at once; the level type says which one is used.
@@ -180,6 +202,7 @@ public sealed class PcgTourDemo : MonoBehaviour
         DungeonType.Cathedral => p.Cathedral,
         DungeonType.Catacombs => p.Catacombs,
         DungeonType.Hell => p.Hell,
+        DungeonType.Caves => p.Caves,
         _ => null,
     };
 
@@ -267,6 +290,7 @@ public sealed class PcgTourDemo : MonoBehaviour
             seconds = Time.time - started,
             state = state,
             outputs = outputs,
+            preferences = preferences,
             settings = Describe(CurrentLevel.type, parameters, oneLine: true),
             measured = measured,
         };
@@ -310,7 +334,7 @@ public sealed class PcgTourDemo : MonoBehaviour
         history.Clear();
         roundIndex = 0;
         parameters = null;
-        state = outputs = null;
+        state = outputs = preferences = null;
         phase = Phase.Choosing;
         message = "New player. Choose who plays the first round.";
     }
@@ -387,6 +411,7 @@ public sealed class PcgTourDemo : MonoBehaviour
     private static readonly Dictionary<DungeonType, string[]> OutputNames = new Dictionary<DungeonType, string[]>
     {
         [DungeonType.Cathedral] = new[] { "grid width", "grid height", "room size", "exit keys", "enemy count", "arena rooms", "arena enemies" },
+        [DungeonType.Caves] = new[] { "lava", "crossing", "combat" },
         [DungeonType.Catacombs] = new[] { "grid width", "grid height", "max room size", "exit keys", "enemy count", "arena rooms", "arena enemies" },
         [DungeonType.Hell] = new[] { "rooms to clear", "waves per room", "monsters per wave", "imp weight", "brute weight",
             "caster weight", "boss rooms", "enemy windup", "enemy health", "cover crates", "room size" },
@@ -467,6 +492,9 @@ public sealed class PcgTourDemo : MonoBehaviour
             Section($"{generator.GenerationSettings.generation.dungeonType} settings for this round");
             GUILayout.Label(level.model != null ? $"Chosen by {level.modelName} from the profile above" : $"{level.modelName}", small);
             GUILayout.Label($"Seed {parameters.Seed}   Rooms generated {manager.GeneratedRoomCount}", small);
+            if (preferences != null)
+                GUILayout.Label($"Model input from the profile: navigation challenge {preferences[0]:+0.00;-0.00;0.00}, " +
+                                $"combat intensity {preferences[1]:+0.00;-0.00;0.00}", small);
             GUILayout.Label(Describe(level.type, parameters), small);
             if (outputs != null && outputs.Length > 0 && OutputNames.TryGetValue(level.type, out string[] names))
             {
