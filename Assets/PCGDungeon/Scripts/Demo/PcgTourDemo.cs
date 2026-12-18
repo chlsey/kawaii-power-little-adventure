@@ -443,9 +443,11 @@ public sealed class PcgTourDemo : MonoBehaviour
         if (p == null) return fields;
         object level = LevelBlock(type, p);
         if (level != null)
+        {
             foreach (FieldInfo field in level.GetType().GetFields(BindingFlags.Public | BindingFlags.Instance))
                 if (field.FieldType != typeof(GameObject))
                     fields.Add((field.Name.StartsWith("LavaSplash") ? field.Name + " (off)" : field.Name, field.GetValue(level)));
+        }
         else
             foreach (FieldInfo field in p.GetType().GetFields(BindingFlags.Public | BindingFlags.Instance))
             {
