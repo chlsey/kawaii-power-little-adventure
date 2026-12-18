@@ -2,6 +2,10 @@
 
 Updated through 2026-12-16. Dates below follow the UTC run records where available. This history tracks the player-control agent used for gameplay QA. The QA framework receives and evaluates its reports.
 
+## PCG demo timing / 2026-12-17
+
+The frozen movement ONNX stays unchanged. Align QA adapter decisions with the demo at 10 Hz. [Matched replay and PCG results](pcg.md#demo-integration--2026-12-17).
+
 ## Current position
 
 **Caves PCG evaluation, 2026-12-17 UTC.** Frozen full-game QA cleared **36/36** caves from the selected policy and **36/36** defaults on seeds 971000–971035, capped at 7,200 actions. The Unity scene replay on 961000–961035 also cleared **36/36**. Only PCG weights changed. [PCG run](pcg.md#caves-ppo--2026-12-17-utc)

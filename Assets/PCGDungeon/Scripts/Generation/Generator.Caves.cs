@@ -81,6 +81,25 @@ public partial class Generator
         foreach (Vector2Int pool in plan.Pools) visuals.PoolLight(new Vector3(pool.x + 0.5f, 1f, pool.y + 1f));
         puzzleRoomCount = 0; // This open cave has no artificial door-locked rooms.
         exitRequiresKey = false; // Nor doors to lock the exit behind, so the validator must not expect a key.
+        if (caves.GuardCount > 0)
+        {
+            if (caves.GuardPrefab == null || caves.WardenPrefab == null) throw new System.InvalidOperationException("Missing cave guard prefab.");
+            // Leave the path behind the player open. Reserve the sentries' tiles before random spawns.
+            int count = Mathf.Clamp(caves.GuardCount, 1, 5);
+            for (int i = 0; i < count; i++)
+            {
+                float angle = count == 1 ? 0f : caves.GuardArc * (i / (count - 1f) - 0.5f);
+                var offset = Quaternion.Euler(0, angle, 0) * Vector3.forward * caves.GuardRadius;
+                var position = playerSpawnRoom.transform.position + offset;
+                // Place the tougher melee guards in the middle, with ranged support on the flanks.
+                int firstWarden = (count - caves.Wardens) / 2;
+                bool warden = i >= firstWarden && i < firstWarden + caves.Wardens;
+                var prefab = warden ? caves.WardenPrefab : caves.GuardPrefab;
+                var guard = Instantiate(prefab, position, Quaternion.LookRotation(-offset), playerSpawnRoom.transform);
+                guard.GetComponent<QaEnemy>().SetHealth(caves.GuardHealth * (warden ? 4 : 1));
+                occupiedTiles.Add(Vector2Int.RoundToInt(new Vector2(position.x, position.z)));
+            }
+        }
         SpawnEntities(Mathf.Clamp(caves.EnemyCountScale, 0f, 3f));
         SpawnCaveSwarms(caves);
         ScaleEnemyWindups(Mathf.Clamp(caves.EnemyWindupScale, 0.5f, 2f));

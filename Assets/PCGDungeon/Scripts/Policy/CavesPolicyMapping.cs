@@ -23,13 +23,19 @@ public static class CavesPolicyMapping
     public const int LootCrates = 11;
     public const int LavaSplashChance = 12;
     public const int LavaSplashDamage = 13;
-    public const int ActionSize = 14;
+    public const int GuardCount = 14;
+    public const int GuardHealth = 15;
+    public const int GuardRadius = 16;
+    public const int GuardArc = 17;
+    public const int Wardens = 18;
+    public const int ActionSize = 19;
 
     // The actions the deployed model outputs, in its output order. Must match `trained_actions` in the
     // Caves training config.
     public static readonly int[] TrainedActions =
         { LavaFlood, ChamberRadius, PathWidth, Bridges, EnemyCount, SwarmCount, SwarmSize, ImpWeight, BruteWeight,
-          CasterWeight, EnemyWindupScale, LootCrates, LavaSplashChance, LavaSplashDamage };
+          CasterWeight, EnemyWindupScale, LootCrates, LavaSplashChance, LavaSplashDamage,
+          GuardCount, GuardHealth, GuardRadius, GuardArc, Wardens };
 
     private const float FloodScale = 0.35f;        // settings' share +- 0.35, kept in [0.2, 1]
     private const float ChamberScale = 1.5f;       // radius +- 1.5 tiles
@@ -56,10 +62,10 @@ public static class CavesPolicyMapping
 
     public static float[] ExpandTrained(float[] outputs)
     {
-        if (outputs == null || outputs.Length != TrainedActions.Length)
-            throw new ArgumentException("The Caves model outputs " + TrainedActions.Length + " values");
+        if (outputs == null || (outputs.Length != GuardCount && outputs.Length != TrainedActions.Length))
+            throw new ArgumentException("Expected 14 flooded cave outputs or 19 with guards.");
         var action = new float[ActionSize];
-        for (int i = 0; i < TrainedActions.Length; i++)
+        for (int i = 0; i < outputs.Length; i++)
             action[TrainedActions[i]] = outputs[i];
         return action;
     }
@@ -92,6 +98,11 @@ public static class CavesPolicyMapping
         p.LootCrates = Mathf.Clamp(Mathf.RoundToInt(p.LootCrates + LootScale * Clean(action[LootCrates])), 0, 8);
         p.LavaSplashChance = Mathf.Clamp(p.LavaSplashChance + SplashChanceScale * Clean(action[LavaSplashChance]), 0f, 0.5f);
         p.LavaSplashDamage = Mathf.Clamp(p.LavaSplashDamage * (1f + SplashDamageScale * Clean(action[LavaSplashDamage])), 0.5f, 3f);
+        p.GuardCount = Mathf.RoundToInt(5f * Mathf.Clamp01(Clean(action[GuardCount])));
+        p.GuardHealth = Mathf.RoundToInt(Mathf.Clamp(3f + 3f * Clean(action[GuardHealth]), 1f, 6f));
+        p.GuardRadius = Mathf.Clamp(5f + 2f * Clean(action[GuardRadius]), 3f, 6f);
+        p.GuardArc = Mathf.Clamp(180f + 120f * Clean(action[GuardArc]), 60f, 300f);
+        p.Wardens = Mathf.Min(p.GuardCount, Mathf.RoundToInt(2f * Mathf.Clamp01(Clean(action[Wardens]))));
         return p;
     }
 

@@ -4,6 +4,11 @@ This log tracks generation-control and gameplay-reward experiments. Exact target
 
 Last reconciled 2026-12-17. Branch `final-demo` publishes the [Cathedral Phase 2](../../Assets/DemoModels/PCGCathedralPhase2/README.md), [Catacombs Phase 2](../../Assets/DemoModels/PCGCatacombsPhase2/README.md) and [Hell preliminary](../../Assets/DemoModels/PCGHellPrelim/README.md) models from 2026-12-16, all played by the full-game QA agent and driven by recent rounds. It also publishes the [player-profile Caves](../../Assets/DemoModels/PCGCavesProfile/README.md) model (2026-12-17), which the tour now uses; Kevin's preference-driven [Caves](../../Assets/DemoModels/PCGCaves/README.md) model is kept but unused there. The last model published to `main` is still the Catacombs Phase 1 retrain at `3cfa058`. [Published model and config](https://github.com/chlsey/kawaii-power-little-adventure/tree/3cfa0587991aa8f24fea6e269d887d027a90cdf6/Assets/DemoModels/PCGCatacombsPhase1)
 
+## Demo integration / 2026-12-17
+
+- **Parity pending.** Game base `343d127`, training source `0b61eb3`, QA base `cef6a99`. The QA adapter could act on consecutive physics ticks at a rounding boundary. Use one decision every five 0.02 s ticks in both runtimes. Frozen movement model, 7,200 actions, no weight updates. Replay the eight slow Hell cases from the timing check and fixed cases on each level before training.
+- **Caves.** Append guard count, health, distance, arc and Wardens to the 14 flooded controls. The existing profile model has guards off. Keep swarms, bridges, loot and the disabled lava splash setting.
+
 ## Final Hell model in the Dec17FinalDemo tour / 2026-12-17
 
 **Evaluation, no training.** The tour's Hell slot now uses Kevin's contextual-bandit [PCGHellBandit](../../Assets/DemoModels/PCGHellBandit/README.md) model from `hell-pcg-training` (`d8c157f`) instead of the preliminary PPO model. The bandit keeps the 20-input, 11-output Hell contract and picks one of [five fixed settings](../hell-bandit-actions.json). Its training script, `hell_bandit.py`, stays on `hell-pcg-training` because it needs that branch's `pcg_qa_loop.py`. The player-profile Caves model was added to `final models/` on `hell-pcg-training`.

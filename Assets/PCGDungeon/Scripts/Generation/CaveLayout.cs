@@ -43,6 +43,7 @@ public sealed class CaveLayout
             // Flooded caves grow from more blocks, so the chambers spread out with lava between them.
             if (!plan.Bud(parameters, caves.Flooded ? 5 : 3)) continue;
             plan.Erode(Mathf.Clamp(caves.ErosionPasses, 0, 4));
+            if (caves.GuardCount > 0) plan.OpenEntrance();
             plan.SelectCentres(parameters.RoomCount);
             if (plan.Centres.Count != parameters.RoomCount) continue;
             if (caves.Flooded ? !plan.Flood(caves) : !plan.AddLava(caves)) continue;
@@ -133,6 +134,12 @@ public sealed class CaveLayout
             if (Floor[x, y] && Floor[x + 1, y + 1] && !Floor[x + 1, y] && !Floor[x, y + 1]) Floor[x + 1, y] = true;
             if (!Floor[x, y] && !Floor[x + 1, y + 1] && Floor[x + 1, y] && Floor[x, y + 1]) Floor[x, y] = true;
         }
+    }
+
+    private void OpenEntrance()
+    {
+        for (int x = -7; x <= 7; x++) for (int y = -7; y <= 7; y++)
+            if (x*x + y*y <= 49) Floor[Width / 2 + x, Height / 2 + y] = true;
     }
 
     private void SelectCentres(int count)
@@ -305,6 +312,11 @@ public sealed class CaveLayout
             for (int x = centre.x - r; x <= centre.x + r; x++) for (int y = centre.y - r; y <= centre.y + r; y++)
                 if (InBounds(x, y) && Floor[x, y] && (new Vector2Int(x, y) - centre).sqrMagnitude <= r * r + 1) dry[x, y] = true;
         }
+
+        // Keep the formation on dry ground. A bridge crossing the entrance remains walkable.
+        if (caves.GuardCount > 0)
+            for (int x = -7; x <= 7; x++) for (int y = -7; y <= 7; y++)
+                if (x*x + y*y <= 49) dry[Centres[0].x + x, Centres[0].y + y] = true;
 
         // Paths wind: each step costs 1 to 6 by a smoothed noise field, so routes bend around rather than run straight.
         var cost = new float[Width, Height];

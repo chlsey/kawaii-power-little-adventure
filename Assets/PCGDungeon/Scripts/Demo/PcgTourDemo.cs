@@ -71,7 +71,7 @@ public sealed class PcgTourDemo : MonoBehaviour
     private PcgGenerationParameters parameters;
     private float[] state, outputs;
     private int requiredKeys;
-    private double nextAction;
+    private Kcccr.QaFramework.QaDecisionClock clock;
     private float started;
     private float botSpeed = 1f;
     private string message = "Choose who plays the first round.";
@@ -261,7 +261,7 @@ public sealed class PcgTourDemo : MonoBehaviour
                 MoveSpeedScale = speed,
             };
             Time.timeScale = botSpeed;
-            nextAction = Time.fixedTimeAsDouble + QaPlayerController.StepDurationSeconds;
+            clock = default;
         }
         started = Time.time;
         phase = Phase.Playing;
@@ -285,10 +285,9 @@ public sealed class PcgTourDemo : MonoBehaviour
         if (player.IsDead) { Finish("death"); return; }
         if (player.transform.position.y < -1.5f) { Finish("fell"); return; }
         if (player.Metrics.StepCount >= actionLimit) { Finish("timeout"); return; }
-        if (agent != null && Time.fixedTimeAsDouble + 0.001 >= nextAction)
+        if (agent != null && clock.Tick(Time.fixedDeltaTime, QaPlayerController.StepDurationSeconds))
         {
             agent.Step();
-            nextAction += QaPlayerController.StepDurationSeconds;
         }
     }
 
@@ -445,7 +444,8 @@ public sealed class PcgTourDemo : MonoBehaviour
         object level = LevelBlock(type, p);
         if (level != null)
             foreach (FieldInfo field in level.GetType().GetFields(BindingFlags.Public | BindingFlags.Instance))
-                fields.Add((field.Name, field.GetValue(level)));
+                if (field.FieldType != typeof(GameObject))
+                    fields.Add((field.Name.StartsWith("LavaSplash") ? field.Name + " (off)" : field.Name, field.GetValue(level)));
         else
             foreach (FieldInfo field in p.GetType().GetFields(BindingFlags.Public | BindingFlags.Instance))
             {
@@ -485,7 +485,8 @@ public sealed class PcgTourDemo : MonoBehaviour
     {
         [DungeonType.Cathedral] = new[] { "grid width", "grid height", "room size", "exit keys", "enemy count", "arena rooms", "arena enemies" },
         [DungeonType.Caves] = new[] { "lava flood", "chamber radius", "path width", "bridges", "enemy count", "swarm count",
-            "swarm size", "imp weight", "brute weight", "caster weight", "enemy windup", "loot chests", "splash chance", "splash damage" },
+            "swarm size", "imp weight", "brute weight", "caster weight", "enemy windup", "loot chests", "splash chance (off)", "splash damage (off)",
+            "guard count", "guard health", "guard radius", "guard arc", "wardens" },
         [DungeonType.Catacombs] = new[] { "grid width", "grid height", "max room size", "exit keys", "enemy count", "arena rooms", "arena enemies" },
         [DungeonType.Hell] = new[] { "rooms to clear", "waves per room", "monsters per wave", "imp weight", "brute weight",
             "caster weight", "boss rooms", "enemy windup", "enemy health", "cover crates", "room size" },

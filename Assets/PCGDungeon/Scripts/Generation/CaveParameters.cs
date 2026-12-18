@@ -49,6 +49,15 @@ public class CaveParameters
     [Tooltip("Damage a splash deals if the player is still on its tile when it lands.")]
     [Range(0.5f, 3f)] public float LavaSplashDamage = 1f;
 
+    [Header("Entrance guards")]
+    public GameObject GuardPrefab;
+    public GameObject WardenPrefab;
+    [Range(0, 2)] public int Wardens;
+    [Range(0, 5)] public int GuardCount;
+    [Range(1, 6)] public int GuardHealth = 3;
+    [Range(3f, 6f)] public float GuardRadius = 5f;
+    [Range(60f, 300f)] public float GuardArc = 180f;
+
     public bool Flooded => LavaFlood > 0f;
     public bool UsesMonsterMix => ImpWeight + BruteWeight + CasterWeight > 0f;
 
