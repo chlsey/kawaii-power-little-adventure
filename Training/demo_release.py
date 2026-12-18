@@ -43,22 +43,27 @@ def audit(directory, results, final_tour):
         "baseline": {mode: {k: summary(v, True) for k, v in models.items()} for mode, models in baseline.items()},
         "calibration": {}, "validation": {}, "released": {},
     }
+    counts = report["validation_counts"] = {"new_rounds": 0, "scored_rounds": 0}
     qualified = {k: {} for k in demo.LEVELS}
     for cycle in (1, 2, 3):
         grid, out = directory / f"grid{cycle}", directory / f"cycle{cycle}"
         if not (out / "selected.json").exists():
             continue
-        counts = {k: len(v) * 36 for k, v in read(grid / "settings.json").items()}
+        for path in out.rglob("w*.jsonl"):
+            with path.open() as rows:
+                counts["new_rounds"] += sum(1 for _ in rows)
+        trials_per_level = {k: len(v) * 36 for k, v in read(grid / "settings.json").items()}
         if cycle == 3 and (directory / "hell-extra/episodes.jsonl").is_file():
             with (directory / "hell-extra/episodes.jsonl").open() as records:
-                counts["Hell"] = counts.get("Hell", 0) + sum(1 for _ in records)
-        report["calibration"][cycle] = counts
+                trials_per_level["Hell"] = trials_per_level.get("Hell", 0) + sum(1 for _ in records)
+        report["calibration"][cycle] = trials_per_level
         validation = report["validation"][cycle] = {}
         for name in demo.LEVELS:
             folder = out / name
             if not folder.exists():
                 continue
             scores = checked_scores(folder)
+            counts["scored_rounds"] += sum(s["levels"] for s in scores)
             update = select(scores)
             if update != read(out / "selected.json").get(name):
                 raise ValueError(f"Invalid selection for {name} in cycle {cycle}")

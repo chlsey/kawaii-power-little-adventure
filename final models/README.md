@@ -1,6 +1,6 @@
 # Final models
 
-**QA cleared 399/400 levels. Hell and Caves met all 13 difficulty goals.** Catacombs and Cathedral still need held-out PCG tests.
+**Dec17FinalDemo** uses four PCG models and one frozen QA agent. The [scene guide](../Assets/Scenes/Dec17FinalDemo.README.md) covers play and evaluation.
 
 ## 1. Training goals and success criteria
 
@@ -9,8 +9,7 @@
 | Full-game QA | Clear ≥95 of 100 unseen seeds **per level**. Collect every key, solve every puzzle, clear every arena and use the exit within 7,200 actions. Failed generation counts as a miss. |
 | Room count and layout | Generate a valid level matching every requested dimension exactly. |
 | Caves preferences | Clear the cave and match the requested lava coverage, bridge requirement and kills. Compare fit with authored defaults on the same seeds. |
-| Catacombs and Cathedral | Keep exits reachable while adjusting combat pressure to recent play. Track clears, deaths, damage and time to exit by profile. |
-| Hell and Caves history | Generate a level that QA exits within 3,400 steps while taking damage inside the profile's target range. Meet every threshold in section 3. |
+| All four demo levels | Generate a level that QA exits within 3,400 steps while taking damage inside the profile's target range. Meet every threshold in section 3. |
 
 - **Caves fit** weights lava tiles 35%, bridge agreement 15% and kills 50%. Lava and kill credit fall linearly to zero at errors of 48 tiles and 8 kills.
 - **Shared profiles** combine reaction delays of 0, 0.3, 0.6 and 1 second with movement speeds of 100%, 75% and 50%. Only the simulator and scorer see the profile.
@@ -39,13 +38,38 @@ Player inputs → PCG settings → Unity level → QA playthrough → Score → 
 
 - **QA stays frozen.** [cathedral_waypoint_mean.onnx](cathedral_waypoint_mean.onnx) maps 134 observations to two movement outputs. The game handles route planning, combat, puzzles and interactions. The room and layout tests score Unity's output directly.
 - **PPO** updates the generator policy from sampled settings and rewards. The original Caves model uses explicit preferences. The other gameplay policies summarize the last four rounds.
-- **Final Hell** uses a contextual bandit. It learns from 4,080 recorded QA trials, estimates the player profile and chooses the highest-scoring of five settings. A clear earns 1 plus pressure. Only on-target clears earn 2 extra points and up to 0.5 for 60 kills.
-- **Final Caves** uses the same bandit reward. It learned two guard formations from 288 QA trials. Updates 5, 10 and 15 each hit 92/96 targets on seeds 886000–886007. Update 5 won the tie.
-- **Final Hell validation** runs deterministic predictions every five updates on eight unseen seeds per profile. Updates 5, 10 and 15 scored 90, 91 and 91 of 96 on target. Update 10 went to the final test.
+- **Original Hell** uses a contextual bandit. It learns from 4,080 recorded QA trials, estimates the player profile and chooses the highest-scoring of five settings. A clear earns 1 plus pressure. Only on-target clears earn 2 extra points and up to 0.5 for 60 kills.
+- **Archived Caves guards** uses the same bandit reward. It learned two guard formations from 288 QA trials. Updates 5, 10 and 15 each hit 92/96 targets on seeds 886000–886007. Update 5 won the tie.
+- **Original Hell validation** runs deterministic predictions every five updates on eight unseen seeds per profile. Updates 5, 10 and 15 scored 90, 91 and 91 of 96 on target. Update 10 went to the final test.
 
 ## 3. Final results
 
-### Held-out tests
+### Dec17FinalDemo at 10 Hz
+
+**The demo keeps its four original models.** Hell cycles 2 and 3 passed all 13 tour checks. Cycle 2 came closest to release. It had 51 too-easy standalone rounds, three above the limit. The other levels missed the validation goals.
+
+Each test runs all 12 profiles. Standalone uses five 8-round sessions per level. Tour uses eight 20-round sessions with one history across levels. The recheck uses 160 fresh seeds. Layouts count distinct floor maps in that recheck.
+
+| Active model | Standalone targets | Tour targets | Recheck targets | Recheck exits | Layouts |
+|---|---:|---:|---:|---:|---:|
+| Cathedral | 161/480 (33.5%) | 152/480 (31.7%) | 139/480 (29.0%) | 462/480 | 362 |
+| Caves | 77/480 (16.0%) | 78/480 (16.2%) | 83/480 (17.3%) | 438/480 | 323 |
+| Catacombs | 61/480 (12.7%) | 58/480 (12.1%) | 58/480 (12.1%) | 445/480 | 452 |
+| Hell | 349/480 (72.7%) | 289/480 (60.2%) | 305/480 (63.5%) | 480/480 | 19 |
+
+| Hell candidate | Standalone targets | Checks | Tour targets | Checks |
+|---|---:|---:|---:|---:|
+| [Cycle 1](trial_demo_hell_c1_u15.onnx) | 409/480 (85.2%) | 12/13 | 318/480 (66.2%) | 7/13 |
+| [Cycle 2](trial_demo_hell_c2_u5.onnx) | 411/480 (85.6%) | 12/13 | 443/480 (92.3%) | 13/13 |
+| [Cycle 3](trial_demo_hell_c3_u10.onnx) | 399/480 (83.1%) | 11/13 | 437/480 (91.0%) | 13/13 |
+
+A candidate needs all next goals at updates 5, 10 and 15, then all final goals in both modes. Unity and ONNX Runtime must agree. The first Hell candidate had one disagreement on a tied score. Cycle 3 missed the intermediate and minimum profile targets in standalone play.
+
+[Training log](../Training/changelog/pcg.md#demo-integration--2026-12-17) and [per-profile results](../Training/changelog/demo-benchmark.json).
+
+### Earlier held-out tests
+
+These runs predate the 10 Hz clock fix. Caves guards used a separate nine-output generator with no scattered enemies. The flooded tour uses a different mapping.
 
 | Test | Result |
 |---|---|
@@ -56,7 +80,7 @@ Player inputs → PCG settings → Unity level → QA playthrough → Score → 
 | Caves preferences, update 8 | 36/36 clears for both policies on seeds 971000–971035. Fit rose from 59.1% to 81.8%. All nine preference pairs matched the bridge requirement. |
 | Hell, update 10 | 435/480 on target on the original seeds vs 199/480 for preliminary PPO. On fresh seeds, 440/480 on target and 480/480 cleared. |
 
-### Shared difficulty goals
+### Shared difficulty goals and earlier benchmarks
 
 Each benchmark runs 12 profiles × 5 new sessions × 8 rounds. Hell used seeds 892000–892039 and 894000–894039. The [Caves diagnostic](../Training/changelog/caves-history-diagnostic.json) used 896000–896039 after all three validation checkpoints missed the next goals. The [Caves guards benchmark](../Training/changelog/caves-guards-benchmark.json) used 895000–895039.
 
@@ -95,13 +119,13 @@ Each benchmark runs 12 profiles × 5 new sessions × 8 rounds. Hell used seeds 8
 
 ## 4. PCG inputs and generation parameters
 
-All exports take float32 `obs` and return float32 `actions`. Shapes below include the batch dimension. Indices start at 0. Unity supplies the seed separately. **Bold** marks the selected gameplay models. Files prefixed `trial_` are comparison checkpoints.
+All exports take float32 `obs` and return float32 `actions`. Shapes below include the batch dimension. Indices start at 0. Unity supplies the seed separately. **Bold** marks the active tour models. Files prefixed `trial_` are comparison checkpoints.
 
 | ONNX | Input shape and source | Output shape and controls | Role or result |
 |---|---|---|---|
 | [pcg_room_count.onnx](pcg_room_count.onnx) | [1, 1] target | [1, 1] layout 0 | Count only |
 | [pcg_layout.onnx](pcg_layout.onnx) | [1, 3] targets | [1, 3] layout 0–2 | Count and size |
-| **[pcg_caves_guards.onnx](pcg_caves_guards.onnx)** | [1, 20] history | [1, 9] Caves 0–8 | Bandit update 5, 13/13 goals. |
+| [pcg_caves_guards.onnx](pcg_caves_guards.onnx) | [1, 20] history | [1, 9] Caves 0–8 | Bandit update 5, 13/13 goals. |
 | [trial_caves_history.onnx](trial_caves_history.onnx) | [1, 20] history | [1, 4] Caves 0–3 | Bandit update 5, below target. |
 | [pcg_caves.onnx](pcg_caves.onnx) | [1, 2] preferences | [1, 3] Caves 0–2 | Update 8 |
 | [trial_caves_215938.onnx](trial_caves_215938.onnx) | [1, 2] preferences | [1, 3] Caves 0–2 | Update 14, 36/36 clears, 80.0% fit. Missed the high/high bridge. |
@@ -118,6 +142,12 @@ All exports take float32 `obs` and return float32 `actions`. Shapes below includ
 | [trial_hell_bandit1_u15.onnx](trial_hell_bandit1_u15.onnx) | [1, 20] history | [1, 11] Hell 0–10 | 16 settings, 83/96 validation |
 | [trial_hell_bandit2_u05.onnx](trial_hell_bandit2_u05.onnx) | [1, 20] history | [1, 11] Hell 0–10 | 5 settings, 90/96 validation |
 | **[pcg_hell_bandit.onnx](pcg_hell_bandit.onnx)** | [1, 20] history | [1, 11] Hell 0–10 | 5 settings, update 10, 91/96 validation |
+| [trial_demo_cathedral_c1_u15.onnx](trial_demo_cathedral_c1_u15.onnx) | [1, 20] history | [1, 7] dungeon 0 to 6 | Cycle 1, update 15. 32/96 validation targets. |
+| [trial_demo_caves_c3_u10.onnx](trial_demo_caves_c3_u10.onnx) | [1, 20] history | [1, 19] flooded Caves 0 to 18 | Cycle 3, update 10. 45/96 validation targets. |
+| [trial_demo_catacombs_c2_u5.onnx](trial_demo_catacombs_c2_u5.onnx) | [1, 20] history | [1, 7] dungeon 0 to 6 | Cycle 2, update 5. 25/96 validation targets. |
+| [trial_demo_hell_c1_u15.onnx](trial_demo_hell_c1_u15.onnx) | [1, 20] history | [1, 11] Hell 0 to 10 | Cycle 1, update 15. 85/96 validation targets. |
+| [trial_demo_hell_c2_u5.onnx](trial_demo_hell_c2_u5.onnx) | [1, 20] history | [1, 11] Hell 0 to 10 | Cycle 2, update 5. 80/96 validation targets. |
+| [trial_demo_hell_c3_u10.onnx](trial_demo_hell_c3_u10.onnx) | [1, 20] history | [1, 11] Hell 0 to 10 | Cycle 3, update 10. 86/96 validation targets. |
 | [trial_hell_bandit2_u15.onnx](trial_hell_bandit2_u15.onnx) | [1, 20] history | [1, 11] Hell 0–10 | 5 settings, 91/96 validation |
 
 ### Inputs in tensor order
@@ -151,6 +181,14 @@ Each row uses its own action `a` clipped to [−1, 1]. `B` is the authored value
 | Caves | 1 | Bridge requirement, width | Require above 0.35, disable below −0.35, otherwise keep B. Require at least one river with a bridge. Width B − round(2a), 1–3. |
 | Caves | 2 | Enemy count scale | B × (1 + a + max(a, 0)), 0–3. Only the preference models also set windup to B × (1 − 0.35a), 0.25–2. |
 | Caves history | 3 | Windup scale | B × max(0.25, 1 + a), clamped to 0.25–2. |
+| Flooded Caves | 0 | Lava share | B + 0.35a, 0.2 to 1 |
+| Flooded Caves | 1, 2, 3 | Chamber radius, path width, bridges | B + 1.5a, B + a, B + 2a. Ranges 2 to 5, 1 to 3, 0 to 6. |
+| Flooded Caves | 4 | Enemy count scale | B times 2^a, 0 to 3 |
+| Flooded Caves | 5, 6 | Swarm count, size | B + 2a, B + 2.5a. Ranges 0 to 6 and 2 to 8. |
+| Flooded Caves | 7, 8, 9 | Imp, Brute, Caster weights | B times (1 + a), 0 to 2 |
+| Flooded Caves | 10, 11 | Windup, loot | B times (1 + 0.4a), 0.5 to 2. B + 3a, 0 to 8 chests. |
+| Flooded Caves | 12, 13 | Splash chance, damage | Inactive in the demo |
+| Flooded Caves | 14 to 18 | Optional entrance | Same five controls as archived Caves guards 4 to 8 below |
 | Caves guards | 4 | Entrance guards | round(5a), 0–5. Positive counts open a seven-tile radius around spawn. |
 | Caves guards | 5 | Guard health | round(3 + 3a), 1–6 HP. Wardens get four times this amount. |
 | Caves guards | 6 | Distance from spawn | 5 + 2a, 3–6 tiles. |
@@ -172,10 +210,10 @@ Each row uses its own action `a` clipped to [−1, 1]. `B` is the authored value
 | Hell | 10 | Minimum and maximum room size | B × (1 + 0.2a) for both, minimum 6 tiles |
 
 - **Dungeon setup** uses two lever rooms, champion arenas and equal monster weights for Phase 2 and Band. Cathedral also gates the exit with keys. The original Catacombs model needs the older five-output runner.
-- **Flooded Caves profile** outputs, in order: lava flood, chamber radius, path width, bridges, enemy count, swarm count, swarm size, Imp, Brute and Caster weights, enemy windup, loot crates, lava splash chance, lava splash damage. `CavesPolicyMapping` on `final-demo` decodes them around the authored `CavesSettings.asset`. The [model README](https://github.com/chlsey/kawaii-power-little-adventure/blob/final-demo/Assets/DemoModels/PCGCavesProfile/README.md) gives the ranges and results.
+- **Flooded Caves** keeps the first 14 controls in place. Older models leave the five entrance controls off. The separate nine-output guards model cannot run in this slot.
 - **Hell PPO** varies all 11 controls independently. Each bandit selects one complete row from its embedded table.
 
-### Final Hell settings
+### Original Hell settings
 
 The [five action vectors](../Training/hell-bandit-actions.json) below follow the output order above. Values are normalized before Unity decodes them.
 

@@ -1,0 +1,4316 @@
+{
+  "goals": {
+    "next": {
+      "target_difficulty_rate": 0.6,
+      "clear_rate": 0.97,
+      "min_profile_clear_rate": 0.95,
+      "pressure_mean": 0.75,
+      "max_too_easy_rate": 0.2,
+      "max_too_hard_rate": 0.2,
+      "generation_rate": 1.0,
+      "max_timeout_rate": 0.01,
+      "min_profile_target_rate": 0.4,
+      "target_by_reaction": {
+        "0.0": 0.65,
+        "0.3": 0.65,
+        "0.6": 0.6,
+        "1.0": 0.5
+      }
+    },
+    "final": {
+      "target_difficulty_rate": 0.8,
+      "clear_rate": 0.98,
+      "min_profile_clear_rate": 0.95,
+      "pressure_mean": 0.85,
+      "max_too_easy_rate": 0.1,
+      "max_too_hard_rate": 0.1,
+      "generation_rate": 1.0,
+      "max_timeout_rate": 0.01,
+      "min_profile_target_rate": 0.7,
+      "target_by_reaction": {
+        "0.0": 0.8,
+        "0.3": 0.8,
+        "0.6": 0.8,
+        "1.0": 0.8
+      }
+    }
+  },
+  "qa_sha256": "af667067255fd9b923dd840ba1ccd2c94b530f0fd01da0da466722e65669a7d2",
+  "baseline": {
+    "standalone": {
+      "Cathedral": {
+        "levels": 480,
+        "target_difficulty": 161,
+        "clears": 468,
+        "deaths": 9,
+        "pressure_mean": 0.5643805828387759,
+        "too_easy": 164,
+        "too_hard": 112,
+        "late_clears": 31,
+        "generation_failed": 0,
+        "timeouts": 3,
+        "min_profile_clear_rate": 0.925,
+        "min_profile_target_rate": 0.0,
+        "layouts": 405,
+        "settings": 367,
+        "opening_levels": 60,
+        "opening_targets": 8,
+        "steps": 877209,
+        "sha256": "24af60f10a68bab294f3eeb389305c0b71e0648f7f7e9d015234e270000d1dfd",
+        "reaction_targets": {
+          "0.0": 9,
+          "0.3": 53,
+          "0.6": 74,
+          "1.0": 25
+        },
+        "next_misses": [
+          "target_difficulty_rate",
+          "min_profile_clear_rate",
+          "pressure_mean",
+          "max_too_easy_rate",
+          "max_too_hard_rate",
+          "min_profile_target_rate",
+          "reaction_0s",
+          "reaction_0.3s",
+          "reaction_1s"
+        ],
+        "final_misses": [
+          "target_difficulty_rate",
+          "clear_rate",
+          "min_profile_clear_rate",
+          "pressure_mean",
+          "max_too_easy_rate",
+          "max_too_hard_rate",
+          "min_profile_target_rate",
+          "reaction_0s",
+          "reaction_0.3s",
+          "reaction_0.6s",
+          "reaction_1s"
+        ],
+        "profiles": {
+          "r0-s1": {
+            "targets": 5,
+            "clears": 40
+          },
+          "r0-s0.75": {
+            "targets": 0,
+            "clears": 40
+          },
+          "r0-s0.5": {
+            "targets": 4,
+            "clears": 38
+          },
+          "r0.3-s1": {
+            "targets": 20,
+            "clears": 40
+          },
+          "r0.3-s0.75": {
+            "targets": 19,
+            "clears": 40
+          },
+          "r0.3-s0.5": {
+            "targets": 14,
+            "clears": 40
+          },
+          "r0.6-s1": {
+            "targets": 25,
+            "clears": 40
+          },
+          "r0.6-s0.75": {
+            "targets": 28,
+            "clears": 38
+          },
+          "r0.6-s0.5": {
+            "targets": 21,
+            "clears": 39
+          },
+          "r1-s1": {
+            "targets": 10,
+            "clears": 37
+          },
+          "r1-s0.75": {
+            "targets": 10,
+            "clears": 38
+          },
+          "r1-s0.5": {
+            "targets": 5,
+            "clears": 38
+          }
+        }
+      },
+      "Caves": {
+        "levels": 480,
+        "target_difficulty": 77,
+        "clears": 432,
+        "deaths": 29,
+        "pressure_mean": 0.3911108290777713,
+        "too_easy": 182,
+        "too_hard": 77,
+        "late_clears": 96,
+        "generation_failed": 0,
+        "timeouts": 19,
+        "min_profile_clear_rate": 0.725,
+        "min_profile_target_rate": 0.025,
+        "layouts": 231,
+        "settings": 404,
+        "opening_levels": 60,
+        "opening_targets": 5,
+        "steps": 1139339,
+        "sha256": "b5abbf70dd594e004d1f98d57413238e4f128b57971695847a963a61dfd82193",
+        "reaction_targets": {
+          "0.0": 9,
+          "0.3": 11,
+          "0.6": 31,
+          "1.0": 26
+        },
+        "next_misses": [
+          "target_difficulty_rate",
+          "clear_rate",
+          "min_profile_clear_rate",
+          "pressure_mean",
+          "max_too_easy_rate",
+          "max_timeout_rate",
+          "min_profile_target_rate",
+          "reaction_0s",
+          "reaction_0.3s",
+          "reaction_0.6s",
+          "reaction_1s"
+        ],
+        "final_misses": [
+          "target_difficulty_rate",
+          "clear_rate",
+          "min_profile_clear_rate",
+          "pressure_mean",
+          "max_too_easy_rate",
+          "max_too_hard_rate",
+          "max_timeout_rate",
+          "min_profile_target_rate",
+          "reaction_0s",
+          "reaction_0.3s",
+          "reaction_0.6s",
+          "reaction_1s"
+        ],
+        "profiles": {
+          "r0-s1": {
+            "targets": 1,
+            "clears": 40
+          },
+          "r0-s0.75": {
+            "targets": 2,
+            "clears": 40
+          },
+          "r0-s0.5": {
+            "targets": 6,
+            "clears": 37
+          },
+          "r0.3-s1": {
+            "targets": 5,
+            "clears": 40
+          },
+          "r0.3-s0.75": {
+            "targets": 2,
+            "clears": 40
+          },
+          "r0.3-s0.5": {
+            "targets": 4,
+            "clears": 37
+          },
+          "r0.6-s1": {
+            "targets": 18,
+            "clears": 40
+          },
+          "r0.6-s0.75": {
+            "targets": 8,
+            "clears": 36
+          },
+          "r0.6-s0.5": {
+            "targets": 5,
+            "clears": 33
+          },
+          "r1-s1": {
+            "targets": 13,
+            "clears": 29
+          },
+          "r1-s0.75": {
+            "targets": 10,
+            "clears": 31
+          },
+          "r1-s0.5": {
+            "targets": 3,
+            "clears": 29
+          }
+        }
+      },
+      "Catacombs": {
+        "levels": 480,
+        "target_difficulty": 61,
+        "clears": 446,
+        "deaths": 3,
+        "pressure_mean": 0.454475776913607,
+        "too_easy": 107,
+        "too_hard": 69,
+        "late_clears": 209,
+        "generation_failed": 1,
+        "timeouts": 30,
+        "min_profile_clear_rate": 0.775,
+        "min_profile_target_rate": 0.0,
+        "layouts": 402,
+        "settings": 334,
+        "opening_levels": 60,
+        "opening_targets": 7,
+        "steps": 1697904,
+        "sha256": "4564341e449e61bf91bfbf7305fb28440f89efd2f7221b6e75cc7962aa75c83e",
+        "reaction_targets": {
+          "0.0": 1,
+          "0.3": 11,
+          "0.6": 31,
+          "1.0": 18
+        },
+        "next_misses": [
+          "target_difficulty_rate",
+          "clear_rate",
+          "min_profile_clear_rate",
+          "pressure_mean",
+          "max_too_easy_rate",
+          "generation_rate",
+          "max_timeout_rate",
+          "min_profile_target_rate",
+          "reaction_0s",
+          "reaction_0.3s",
+          "reaction_0.6s",
+          "reaction_1s"
+        ],
+        "final_misses": [
+          "target_difficulty_rate",
+          "clear_rate",
+          "min_profile_clear_rate",
+          "pressure_mean",
+          "max_too_easy_rate",
+          "max_too_hard_rate",
+          "generation_rate",
+          "max_timeout_rate",
+          "min_profile_target_rate",
+          "reaction_0s",
+          "reaction_0.3s",
+          "reaction_0.6s",
+          "reaction_1s"
+        ],
+        "profiles": {
+          "r0-s1": {
+            "targets": 0,
+            "clears": 39
+          },
+          "r0-s0.75": {
+            "targets": 0,
+            "clears": 39
+          },
+          "r0-s0.5": {
+            "targets": 1,
+            "clears": 31
+          },
+          "r0.3-s1": {
+            "targets": 6,
+            "clears": 38
+          },
+          "r0.3-s0.75": {
+            "targets": 2,
+            "clears": 40
+          },
+          "r0.3-s0.5": {
+            "targets": 3,
+            "clears": 36
+          },
+          "r0.6-s1": {
+            "targets": 9,
+            "clears": 38
+          },
+          "r0.6-s0.75": {
+            "targets": 17,
+            "clears": 38
+          },
+          "r0.6-s0.5": {
+            "targets": 5,
+            "clears": 34
+          },
+          "r1-s1": {
+            "targets": 15,
+            "clears": 38
+          },
+          "r1-s0.75": {
+            "targets": 1,
+            "clears": 39
+          },
+          "r1-s0.5": {
+            "targets": 2,
+            "clears": 36
+          }
+        }
+      },
+      "Hell": {
+        "levels": 480,
+        "target_difficulty": 349,
+        "clears": 480,
+        "deaths": 0,
+        "pressure_mean": 0.8473376787633292,
+        "too_easy": 46,
+        "too_hard": 85,
+        "late_clears": 0,
+        "generation_failed": 0,
+        "timeouts": 0,
+        "min_profile_clear_rate": 1.0,
+        "min_profile_target_rate": 0.0,
+        "layouts": 19,
+        "settings": 4,
+        "opening_levels": 60,
+        "opening_targets": 28,
+        "steps": 69048,
+        "sha256": "2364647677267b5f43450a5e4fadfdb75b06c2b025040200cd5586a31c4e030c",
+        "reaction_targets": {
+          "0.0": 102,
+          "0.3": 104,
+          "0.6": 105,
+          "1.0": 38
+        },
+        "next_misses": [
+          "min_profile_target_rate",
+          "reaction_1s"
+        ],
+        "final_misses": [
+          "target_difficulty_rate",
+          "pressure_mean",
+          "max_too_hard_rate",
+          "min_profile_target_rate",
+          "reaction_1s"
+        ],
+        "profiles": {
+          "r0-s1": {
+            "targets": 33,
+            "clears": 40
+          },
+          "r0-s0.75": {
+            "targets": 31,
+            "clears": 40
+          },
+          "r0-s0.5": {
+            "targets": 38,
+            "clears": 40
+          },
+          "r0.3-s1": {
+            "targets": 32,
+            "clears": 40
+          },
+          "r0.3-s0.75": {
+            "targets": 32,
+            "clears": 40
+          },
+          "r0.3-s0.5": {
+            "targets": 40,
+            "clears": 40
+          },
+          "r0.6-s1": {
+            "targets": 33,
+            "clears": 40
+          },
+          "r0.6-s0.75": {
+            "targets": 32,
+            "clears": 40
+          },
+          "r0.6-s0.5": {
+            "targets": 40,
+            "clears": 40
+          },
+          "r1-s1": {
+            "targets": 38,
+            "clears": 40
+          },
+          "r1-s0.75": {
+            "targets": 0,
+            "clears": 40
+          },
+          "r1-s0.5": {
+            "targets": 0,
+            "clears": 40
+          }
+        }
+      }
+    },
+    "tour": {
+      "Cathedral": {
+        "levels": 480,
+        "target_difficulty": 152,
+        "clears": 465,
+        "deaths": 11,
+        "pressure_mean": 0.5487717295699891,
+        "too_easy": 166,
+        "too_hard": 124,
+        "late_clears": 23,
+        "generation_failed": 0,
+        "timeouts": 4,
+        "min_profile_clear_rate": 0.9,
+        "min_profile_target_rate": 0.075,
+        "layouts": 360,
+        "settings": 339,
+        "opening_levels": 96,
+        "opening_targets": 21,
+        "steps": 868316,
+        "sha256": "24af60f10a68bab294f3eeb389305c0b71e0648f7f7e9d015234e270000d1dfd",
+        "reaction_targets": {
+          "0.0": 13,
+          "0.3": 44,
+          "0.6": 71,
+          "1.0": 24
+        },
+        "next_misses": [
+          "target_difficulty_rate",
+          "clear_rate",
+          "min_profile_clear_rate",
+          "pressure_mean",
+          "max_too_easy_rate",
+          "max_too_hard_rate",
+          "min_profile_target_rate",
+          "reaction_0s",
+          "reaction_0.3s",
+          "reaction_0.6s",
+          "reaction_1s"
+        ],
+        "final_misses": [
+          "target_difficulty_rate",
+          "clear_rate",
+          "min_profile_clear_rate",
+          "pressure_mean",
+          "max_too_easy_rate",
+          "max_too_hard_rate",
+          "min_profile_target_rate",
+          "reaction_0s",
+          "reaction_0.3s",
+          "reaction_0.6s",
+          "reaction_1s"
+        ],
+        "profiles": {
+          "r0-s1": {
+            "targets": 5,
+            "clears": 40
+          },
+          "r0-s0.75": {
+            "targets": 3,
+            "clears": 40
+          },
+          "r0-s0.5": {
+            "targets": 5,
+            "clears": 39
+          },
+          "r0.3-s1": {
+            "targets": 18,
+            "clears": 40
+          },
+          "r0.3-s0.75": {
+            "targets": 11,
+            "clears": 40
+          },
+          "r0.3-s0.5": {
+            "targets": 15,
+            "clears": 36
+          },
+          "r0.6-s1": {
+            "targets": 27,
+            "clears": 40
+          },
+          "r0.6-s0.75": {
+            "targets": 25,
+            "clears": 40
+          },
+          "r0.6-s0.5": {
+            "targets": 19,
+            "clears": 40
+          },
+          "r1-s1": {
+            "targets": 11,
+            "clears": 38
+          },
+          "r1-s0.75": {
+            "targets": 10,
+            "clears": 36
+          },
+          "r1-s0.5": {
+            "targets": 3,
+            "clears": 36
+          }
+        }
+      },
+      "Caves": {
+        "levels": 480,
+        "target_difficulty": 78,
+        "clears": 445,
+        "deaths": 23,
+        "pressure_mean": 0.41364560632850006,
+        "too_easy": 174,
+        "too_hard": 92,
+        "late_clears": 101,
+        "generation_failed": 0,
+        "timeouts": 12,
+        "min_profile_clear_rate": 0.8,
+        "min_profile_target_rate": 0.025,
+        "layouts": 304,
+        "settings": 470,
+        "opening_levels": 96,
+        "opening_targets": 13,
+        "steps": 1062595,
+        "sha256": "b5abbf70dd594e004d1f98d57413238e4f128b57971695847a963a61dfd82193",
+        "reaction_targets": {
+          "0.0": 10,
+          "0.3": 21,
+          "0.6": 28,
+          "1.0": 19
+        },
+        "next_misses": [
+          "target_difficulty_rate",
+          "clear_rate",
+          "min_profile_clear_rate",
+          "pressure_mean",
+          "max_too_easy_rate",
+          "max_timeout_rate",
+          "min_profile_target_rate",
+          "reaction_0s",
+          "reaction_0.3s",
+          "reaction_0.6s",
+          "reaction_1s"
+        ],
+        "final_misses": [
+          "target_difficulty_rate",
+          "clear_rate",
+          "min_profile_clear_rate",
+          "pressure_mean",
+          "max_too_easy_rate",
+          "max_too_hard_rate",
+          "max_timeout_rate",
+          "min_profile_target_rate",
+          "reaction_0s",
+          "reaction_0.3s",
+          "reaction_0.6s",
+          "reaction_1s"
+        ],
+        "profiles": {
+          "r0-s1": {
+            "targets": 1,
+            "clears": 39
+          },
+          "r0-s0.75": {
+            "targets": 3,
+            "clears": 37
+          },
+          "r0-s0.5": {
+            "targets": 6,
+            "clears": 39
+          },
+          "r0.3-s1": {
+            "targets": 8,
+            "clears": 40
+          },
+          "r0.3-s0.75": {
+            "targets": 10,
+            "clears": 39
+          },
+          "r0.3-s0.5": {
+            "targets": 3,
+            "clears": 38
+          },
+          "r0.6-s1": {
+            "targets": 13,
+            "clears": 40
+          },
+          "r0.6-s0.75": {
+            "targets": 8,
+            "clears": 38
+          },
+          "r0.6-s0.5": {
+            "targets": 7,
+            "clears": 37
+          },
+          "r1-s1": {
+            "targets": 11,
+            "clears": 34
+          },
+          "r1-s0.75": {
+            "targets": 7,
+            "clears": 32
+          },
+          "r1-s0.5": {
+            "targets": 1,
+            "clears": 32
+          }
+        }
+      },
+      "Catacombs": {
+        "levels": 480,
+        "target_difficulty": 58,
+        "clears": 439,
+        "deaths": 2,
+        "pressure_mean": 0.42037653172970024,
+        "too_easy": 91,
+        "too_hard": 55,
+        "late_clears": 235,
+        "generation_failed": 0,
+        "timeouts": 39,
+        "min_profile_clear_rate": 0.725,
+        "min_profile_target_rate": 0.0,
+        "layouts": 445,
+        "settings": 347,
+        "opening_levels": 96,
+        "opening_targets": 6,
+        "steps": 1858447,
+        "sha256": "4564341e449e61bf91bfbf7305fb28440f89efd2f7221b6e75cc7962aa75c83e",
+        "reaction_targets": {
+          "0.0": 0,
+          "0.3": 6,
+          "0.6": 31,
+          "1.0": 21
+        },
+        "next_misses": [
+          "target_difficulty_rate",
+          "clear_rate",
+          "min_profile_clear_rate",
+          "pressure_mean",
+          "max_timeout_rate",
+          "min_profile_target_rate",
+          "reaction_0s",
+          "reaction_0.3s",
+          "reaction_0.6s",
+          "reaction_1s"
+        ],
+        "final_misses": [
+          "target_difficulty_rate",
+          "clear_rate",
+          "min_profile_clear_rate",
+          "pressure_mean",
+          "max_too_easy_rate",
+          "max_too_hard_rate",
+          "max_timeout_rate",
+          "min_profile_target_rate",
+          "reaction_0s",
+          "reaction_0.3s",
+          "reaction_0.6s",
+          "reaction_1s"
+        ],
+        "profiles": {
+          "r0-s1": {
+            "targets": 0,
+            "clears": 38
+          },
+          "r0-s0.75": {
+            "targets": 0,
+            "clears": 39
+          },
+          "r0-s0.5": {
+            "targets": 0,
+            "clears": 34
+          },
+          "r0.3-s1": {
+            "targets": 3,
+            "clears": 36
+          },
+          "r0.3-s0.75": {
+            "targets": 2,
+            "clears": 35
+          },
+          "r0.3-s0.5": {
+            "targets": 1,
+            "clears": 29
+          },
+          "r0.6-s1": {
+            "targets": 9,
+            "clears": 39
+          },
+          "r0.6-s0.75": {
+            "targets": 11,
+            "clears": 39
+          },
+          "r0.6-s0.5": {
+            "targets": 11,
+            "clears": 34
+          },
+          "r1-s1": {
+            "targets": 11,
+            "clears": 39
+          },
+          "r1-s0.75": {
+            "targets": 5,
+            "clears": 39
+          },
+          "r1-s0.5": {
+            "targets": 5,
+            "clears": 38
+          }
+        }
+      },
+      "Hell": {
+        "levels": 480,
+        "target_difficulty": 289,
+        "clears": 480,
+        "deaths": 0,
+        "pressure_mean": 0.7502762923701589,
+        "too_easy": 76,
+        "too_hard": 115,
+        "late_clears": 0,
+        "generation_failed": 0,
+        "timeouts": 0,
+        "min_profile_clear_rate": 1.0,
+        "min_profile_target_rate": 0.0,
+        "layouts": 19,
+        "settings": 5,
+        "opening_levels": 96,
+        "opening_targets": 59,
+        "steps": 79906,
+        "sha256": "2364647677267b5f43450a5e4fadfdb75b06c2b025040200cd5586a31c4e030c",
+        "reaction_targets": {
+          "0.0": 85,
+          "0.3": 87,
+          "0.6": 98,
+          "1.0": 19
+        },
+        "next_misses": [
+          "max_too_hard_rate",
+          "min_profile_target_rate",
+          "reaction_1s"
+        ],
+        "final_misses": [
+          "target_difficulty_rate",
+          "pressure_mean",
+          "max_too_easy_rate",
+          "max_too_hard_rate",
+          "min_profile_target_rate",
+          "reaction_0s",
+          "reaction_0.3s",
+          "reaction_1s"
+        ],
+        "profiles": {
+          "r0-s1": {
+            "targets": 32,
+            "clears": 40
+          },
+          "r0-s0.75": {
+            "targets": 13,
+            "clears": 40
+          },
+          "r0-s0.5": {
+            "targets": 40,
+            "clears": 40
+          },
+          "r0.3-s1": {
+            "targets": 30,
+            "clears": 40
+          },
+          "r0.3-s0.75": {
+            "targets": 17,
+            "clears": 40
+          },
+          "r0.3-s0.5": {
+            "targets": 40,
+            "clears": 40
+          },
+          "r0.6-s1": {
+            "targets": 31,
+            "clears": 40
+          },
+          "r0.6-s0.75": {
+            "targets": 28,
+            "clears": 40
+          },
+          "r0.6-s0.5": {
+            "targets": 39,
+            "clears": 40
+          },
+          "r1-s1": {
+            "targets": 18,
+            "clears": 40
+          },
+          "r1-s0.75": {
+            "targets": 0,
+            "clears": 40
+          },
+          "r1-s0.5": {
+            "targets": 1,
+            "clears": 40
+          }
+        }
+      }
+    }
+  },
+  "calibration": {
+    "1": {
+      "Cathedral": 216,
+      "Catacombs": 216,
+      "Caves": 252,
+      "Hell": 396
+    },
+    "2": {
+      "Cathedral": 108,
+      "Catacombs": 108,
+      "Caves": 108,
+      "Hell": 288
+    },
+    "3": {
+      "Cathedral": 108,
+      "Catacombs": 108,
+      "Caves": 144,
+      "Hell": 1548
+    }
+  },
+  "validation": {
+    "1": {
+      "Cathedral": {
+        "5": {
+          "levels": 96,
+          "target_difficulty": 22,
+          "clears": 95,
+          "deaths": 0,
+          "pressure_mean": 0.4885042766733549,
+          "too_easy": 51,
+          "too_hard": 15,
+          "late_clears": 7,
+          "generation_failed": 0,
+          "timeouts": 1,
+          "min_profile_clear_rate": 0.875,
+          "min_profile_target_rate": 0.0,
+          "steps": 164011,
+          "first_seed": 610100,
+          "sha256": "f082de65d5bb08c4709d57cdc713b2f902838b0d38c58169d0891f63256c3100",
+          "reaction_targets": {
+            "0.0": 1,
+            "0.3": 6,
+            "0.6": 8,
+            "1.0": 7
+          },
+          "next_misses": [
+            "target_difficulty_rate",
+            "min_profile_clear_rate",
+            "pressure_mean",
+            "max_too_easy_rate",
+            "max_timeout_rate",
+            "min_profile_target_rate",
+            "reaction_0s",
+            "reaction_0.3s",
+            "reaction_0.6s",
+            "reaction_1s"
+          ],
+          "final_misses": [
+            "target_difficulty_rate",
+            "min_profile_clear_rate",
+            "pressure_mean",
+            "max_too_easy_rate",
+            "max_too_hard_rate",
+            "max_timeout_rate",
+            "min_profile_target_rate",
+            "reaction_0s",
+            "reaction_0.3s",
+            "reaction_0.6s",
+            "reaction_1s"
+          ]
+        },
+        "10": {
+          "levels": 96,
+          "target_difficulty": 27,
+          "clears": 95,
+          "deaths": 0,
+          "pressure_mean": 0.54288661777209,
+          "too_easy": 47,
+          "too_hard": 12,
+          "late_clears": 9,
+          "generation_failed": 0,
+          "timeouts": 1,
+          "min_profile_clear_rate": 0.875,
+          "min_profile_target_rate": 0.0,
+          "steps": 178980,
+          "first_seed": 610100,
+          "sha256": "3335559ad842075187975041e98cbc4880b287bfa4ed5a4aca41c5a0b1cfa9c9",
+          "reaction_targets": {
+            "0.0": 2,
+            "0.3": 5,
+            "0.6": 13,
+            "1.0": 7
+          },
+          "next_misses": [
+            "target_difficulty_rate",
+            "min_profile_clear_rate",
+            "pressure_mean",
+            "max_too_easy_rate",
+            "max_timeout_rate",
+            "min_profile_target_rate",
+            "reaction_0s",
+            "reaction_0.3s",
+            "reaction_0.6s",
+            "reaction_1s"
+          ],
+          "final_misses": [
+            "target_difficulty_rate",
+            "min_profile_clear_rate",
+            "pressure_mean",
+            "max_too_easy_rate",
+            "max_too_hard_rate",
+            "max_timeout_rate",
+            "min_profile_target_rate",
+            "reaction_0s",
+            "reaction_0.3s",
+            "reaction_0.6s",
+            "reaction_1s"
+          ]
+        },
+        "15": {
+          "levels": 96,
+          "target_difficulty": 32,
+          "clears": 94,
+          "deaths": 0,
+          "pressure_mean": 0.5783550160276171,
+          "too_easy": 44,
+          "too_hard": 11,
+          "late_clears": 7,
+          "generation_failed": 0,
+          "timeouts": 2,
+          "min_profile_clear_rate": 0.875,
+          "min_profile_target_rate": 0.0,
+          "steps": 179900,
+          "first_seed": 610100,
+          "sha256": "42469c46f169c9e3f23530812e21bab8022b1010636a89c58d83bd5824e06146",
+          "reaction_targets": {
+            "0.0": 4,
+            "0.3": 6,
+            "0.6": 15,
+            "1.0": 7
+          },
+          "next_misses": [
+            "target_difficulty_rate",
+            "min_profile_clear_rate",
+            "pressure_mean",
+            "max_too_easy_rate",
+            "max_timeout_rate",
+            "min_profile_target_rate",
+            "reaction_0s",
+            "reaction_0.3s",
+            "reaction_1s"
+          ],
+          "final_misses": [
+            "target_difficulty_rate",
+            "clear_rate",
+            "min_profile_clear_rate",
+            "pressure_mean",
+            "max_too_easy_rate",
+            "max_too_hard_rate",
+            "max_timeout_rate",
+            "min_profile_target_rate",
+            "reaction_0s",
+            "reaction_0.3s",
+            "reaction_0.6s",
+            "reaction_1s"
+          ]
+        }
+      },
+      "Caves": {
+        "5": {
+          "levels": 96,
+          "target_difficulty": 33,
+          "clears": 88,
+          "deaths": 1,
+          "pressure_mean": 0.6459263443922633,
+          "too_easy": 10,
+          "too_hard": 13,
+          "late_clears": 32,
+          "generation_failed": 0,
+          "timeouts": 7,
+          "min_profile_clear_rate": 0.75,
+          "min_profile_target_rate": 0.125,
+          "steps": 302197,
+          "first_seed": 610110,
+          "sha256": "8bbcfb7e63135660426b00b5110405cf1120440b06d3f38f83255131d63a8458",
+          "reaction_targets": {
+            "0.0": 11,
+            "0.3": 9,
+            "0.6": 9,
+            "1.0": 4
+          },
+          "next_misses": [
+            "target_difficulty_rate",
+            "clear_rate",
+            "min_profile_clear_rate",
+            "pressure_mean",
+            "max_timeout_rate",
+            "min_profile_target_rate",
+            "reaction_0s",
+            "reaction_0.3s",
+            "reaction_0.6s",
+            "reaction_1s"
+          ],
+          "final_misses": [
+            "target_difficulty_rate",
+            "clear_rate",
+            "min_profile_clear_rate",
+            "pressure_mean",
+            "max_too_easy_rate",
+            "max_too_hard_rate",
+            "max_timeout_rate",
+            "min_profile_target_rate",
+            "reaction_0s",
+            "reaction_0.3s",
+            "reaction_0.6s",
+            "reaction_1s"
+          ]
+        },
+        "10": {
+          "levels": 96,
+          "target_difficulty": 31,
+          "clears": 87,
+          "deaths": 1,
+          "pressure_mean": 0.6471206798416559,
+          "too_easy": 11,
+          "too_hard": 16,
+          "late_clears": 29,
+          "generation_failed": 0,
+          "timeouts": 8,
+          "min_profile_clear_rate": 0.75,
+          "min_profile_target_rate": 0.125,
+          "steps": 294088,
+          "first_seed": 610110,
+          "sha256": "4afad554f3b40dbbf49185c22861c54715ac4650317d560ad7c6852e1f56e6f7",
+          "reaction_targets": {
+            "0.0": 11,
+            "0.3": 9,
+            "0.6": 7,
+            "1.0": 4
+          },
+          "next_misses": [
+            "target_difficulty_rate",
+            "clear_rate",
+            "min_profile_clear_rate",
+            "pressure_mean",
+            "max_timeout_rate",
+            "min_profile_target_rate",
+            "reaction_0s",
+            "reaction_0.3s",
+            "reaction_0.6s",
+            "reaction_1s"
+          ],
+          "final_misses": [
+            "target_difficulty_rate",
+            "clear_rate",
+            "min_profile_clear_rate",
+            "pressure_mean",
+            "max_too_easy_rate",
+            "max_too_hard_rate",
+            "max_timeout_rate",
+            "min_profile_target_rate",
+            "reaction_0s",
+            "reaction_0.3s",
+            "reaction_0.6s",
+            "reaction_1s"
+          ]
+        },
+        "15": {
+          "levels": 96,
+          "target_difficulty": 32,
+          "clears": 88,
+          "deaths": 1,
+          "pressure_mean": 0.6176788398498964,
+          "too_easy": 12,
+          "too_hard": 14,
+          "late_clears": 30,
+          "generation_failed": 0,
+          "timeouts": 7,
+          "min_profile_clear_rate": 0.75,
+          "min_profile_target_rate": 0.125,
+          "steps": 285334,
+          "first_seed": 610110,
+          "sha256": "1ac9781237fc00001268c00ad627b6787fd3820fa7fef98fadb7b1d79c5f3e14",
+          "reaction_targets": {
+            "0.0": 12,
+            "0.3": 8,
+            "0.6": 8,
+            "1.0": 4
+          },
+          "next_misses": [
+            "target_difficulty_rate",
+            "clear_rate",
+            "min_profile_clear_rate",
+            "pressure_mean",
+            "max_timeout_rate",
+            "min_profile_target_rate",
+            "reaction_0s",
+            "reaction_0.3s",
+            "reaction_0.6s",
+            "reaction_1s"
+          ],
+          "final_misses": [
+            "target_difficulty_rate",
+            "clear_rate",
+            "min_profile_clear_rate",
+            "pressure_mean",
+            "max_too_easy_rate",
+            "max_too_hard_rate",
+            "max_timeout_rate",
+            "min_profile_target_rate",
+            "reaction_0s",
+            "reaction_0.3s",
+            "reaction_0.6s",
+            "reaction_1s"
+          ]
+        }
+      },
+      "Catacombs": {
+        "5": {
+          "levels": 96,
+          "target_difficulty": 21,
+          "clears": 93,
+          "deaths": 0,
+          "pressure_mean": 0.4859029220516393,
+          "too_easy": 31,
+          "too_hard": 6,
+          "late_clears": 35,
+          "generation_failed": 0,
+          "timeouts": 3,
+          "min_profile_clear_rate": 0.875,
+          "min_profile_target_rate": 0.0,
+          "steps": 286505,
+          "first_seed": 610120,
+          "sha256": "e7efe392280457f5f0253fb45b351c55ca0fe2296be0c3378ae6adce4042b24a",
+          "reaction_targets": {
+            "0.0": 0,
+            "0.3": 0,
+            "0.6": 12,
+            "1.0": 9
+          },
+          "next_misses": [
+            "target_difficulty_rate",
+            "clear_rate",
+            "min_profile_clear_rate",
+            "pressure_mean",
+            "max_too_easy_rate",
+            "max_timeout_rate",
+            "min_profile_target_rate",
+            "reaction_0s",
+            "reaction_0.3s",
+            "reaction_0.6s",
+            "reaction_1s"
+          ],
+          "final_misses": [
+            "target_difficulty_rate",
+            "clear_rate",
+            "min_profile_clear_rate",
+            "pressure_mean",
+            "max_too_easy_rate",
+            "max_timeout_rate",
+            "min_profile_target_rate",
+            "reaction_0s",
+            "reaction_0.3s",
+            "reaction_0.6s",
+            "reaction_1s"
+          ]
+        },
+        "10": {
+          "levels": 96,
+          "target_difficulty": 23,
+          "clears": 93,
+          "deaths": 0,
+          "pressure_mean": 0.4866368621105268,
+          "too_easy": 28,
+          "too_hard": 5,
+          "late_clears": 37,
+          "generation_failed": 0,
+          "timeouts": 3,
+          "min_profile_clear_rate": 0.875,
+          "min_profile_target_rate": 0.0,
+          "steps": 304668,
+          "first_seed": 610120,
+          "sha256": "73da3562b9b4bc9f5fa46f0b1f10358979cb942d757b94e6fa9c6a183be77582",
+          "reaction_targets": {
+            "0.0": 0,
+            "0.3": 0,
+            "0.6": 13,
+            "1.0": 10
+          },
+          "next_misses": [
+            "target_difficulty_rate",
+            "clear_rate",
+            "min_profile_clear_rate",
+            "pressure_mean",
+            "max_too_easy_rate",
+            "max_timeout_rate",
+            "min_profile_target_rate",
+            "reaction_0s",
+            "reaction_0.3s",
+            "reaction_0.6s",
+            "reaction_1s"
+          ],
+          "final_misses": [
+            "target_difficulty_rate",
+            "clear_rate",
+            "min_profile_clear_rate",
+            "pressure_mean",
+            "max_too_easy_rate",
+            "max_timeout_rate",
+            "min_profile_target_rate",
+            "reaction_0s",
+            "reaction_0.3s",
+            "reaction_0.6s",
+            "reaction_1s"
+          ]
+        },
+        "15": {
+          "levels": 96,
+          "target_difficulty": 21,
+          "clears": 93,
+          "deaths": 0,
+          "pressure_mean": 0.4804194669343433,
+          "too_easy": 29,
+          "too_hard": 5,
+          "late_clears": 38,
+          "generation_failed": 0,
+          "timeouts": 3,
+          "min_profile_clear_rate": 0.875,
+          "min_profile_target_rate": 0.0,
+          "steps": 304764,
+          "first_seed": 610120,
+          "sha256": "6ff6c4d63d7c842fc4f4b808e205c5ea81f7ea60e540fa14efe79f8bb1dd0f93",
+          "reaction_targets": {
+            "0.0": 0,
+            "0.3": 0,
+            "0.6": 11,
+            "1.0": 10
+          },
+          "next_misses": [
+            "target_difficulty_rate",
+            "clear_rate",
+            "min_profile_clear_rate",
+            "pressure_mean",
+            "max_too_easy_rate",
+            "max_timeout_rate",
+            "min_profile_target_rate",
+            "reaction_0s",
+            "reaction_0.3s",
+            "reaction_0.6s",
+            "reaction_1s"
+          ],
+          "final_misses": [
+            "target_difficulty_rate",
+            "clear_rate",
+            "min_profile_clear_rate",
+            "pressure_mean",
+            "max_too_easy_rate",
+            "max_timeout_rate",
+            "min_profile_target_rate",
+            "reaction_0s",
+            "reaction_0.3s",
+            "reaction_0.6s",
+            "reaction_1s"
+          ]
+        }
+      },
+      "Hell": {
+        "5": {
+          "levels": 96,
+          "target_difficulty": 82,
+          "clears": 96,
+          "deaths": 0,
+          "pressure_mean": 0.9064524782997903,
+          "too_easy": 4,
+          "too_hard": 10,
+          "late_clears": 0,
+          "generation_failed": 0,
+          "timeouts": 0,
+          "min_profile_clear_rate": 1.0,
+          "min_profile_target_rate": 0.625,
+          "steps": 16894,
+          "first_seed": 610130,
+          "sha256": "92fae9fe27354b05502e90b72aababbca08b650b1912d06dad563a9f965a07c7",
+          "reaction_targets": {
+            "0.0": 22,
+            "0.3": 22,
+            "0.6": 20,
+            "1.0": 18
+          },
+          "next_misses": [],
+          "final_misses": [
+            "max_too_hard_rate",
+            "min_profile_target_rate",
+            "reaction_1s"
+          ]
+        },
+        "10": {
+          "levels": 96,
+          "target_difficulty": 84,
+          "clears": 96,
+          "deaths": 0,
+          "pressure_mean": 0.9271660786905059,
+          "too_easy": 3,
+          "too_hard": 9,
+          "late_clears": 0,
+          "generation_failed": 0,
+          "timeouts": 0,
+          "min_profile_clear_rate": 1.0,
+          "min_profile_target_rate": 0.75,
+          "steps": 18810,
+          "first_seed": 610130,
+          "sha256": "242f2bc754c939c6bd927d2ffdd0ea520d453981d3858e18c2f93e13962a0a42",
+          "reaction_targets": {
+            "0.0": 23,
+            "0.3": 22,
+            "0.6": 20,
+            "1.0": 19
+          },
+          "next_misses": [],
+          "final_misses": [
+            "reaction_1s"
+          ]
+        },
+        "15": {
+          "levels": 96,
+          "target_difficulty": 85,
+          "clears": 96,
+          "deaths": 0,
+          "pressure_mean": 0.9335967758110293,
+          "too_easy": 2,
+          "too_hard": 9,
+          "late_clears": 0,
+          "generation_failed": 0,
+          "timeouts": 0,
+          "min_profile_clear_rate": 1.0,
+          "min_profile_target_rate": 0.75,
+          "steps": 20449,
+          "first_seed": 610130,
+          "sha256": "eae8d444086fee6bd54fa8b4a60539139f209021deac9cdc68a66955a4ce02e1",
+          "reaction_targets": {
+            "0.0": 23,
+            "0.3": 23,
+            "0.6": 20,
+            "1.0": 19
+          },
+          "next_misses": [],
+          "final_misses": [
+            "reaction_1s"
+          ]
+        }
+      }
+    },
+    "2": {
+      "Cathedral": {
+        "5": {
+          "levels": 96,
+          "target_difficulty": 25,
+          "clears": 93,
+          "deaths": 1,
+          "pressure_mean": 0.4784168726876532,
+          "too_easy": 57,
+          "too_hard": 7,
+          "late_clears": 4,
+          "generation_failed": 0,
+          "timeouts": 2,
+          "min_profile_clear_rate": 0.875,
+          "min_profile_target_rate": 0.0,
+          "steps": 170923,
+          "first_seed": 610200,
+          "sha256": "4583c79e65f771db0ef7dd953293fd0bcde62d42f367c24f4d5c77e2be53bb30",
+          "reaction_targets": {
+            "0.0": 1,
+            "0.3": 5,
+            "0.6": 7,
+            "1.0": 12
+          },
+          "next_misses": [
+            "target_difficulty_rate",
+            "clear_rate",
+            "min_profile_clear_rate",
+            "pressure_mean",
+            "max_too_easy_rate",
+            "max_timeout_rate",
+            "min_profile_target_rate",
+            "reaction_0s",
+            "reaction_0.3s",
+            "reaction_0.6s"
+          ],
+          "final_misses": [
+            "target_difficulty_rate",
+            "clear_rate",
+            "min_profile_clear_rate",
+            "pressure_mean",
+            "max_too_easy_rate",
+            "max_timeout_rate",
+            "min_profile_target_rate",
+            "reaction_0s",
+            "reaction_0.3s",
+            "reaction_0.6s",
+            "reaction_1s"
+          ]
+        },
+        "10": {
+          "levels": 96,
+          "target_difficulty": 22,
+          "clears": 92,
+          "deaths": 2,
+          "pressure_mean": 0.4818375105759971,
+          "too_easy": 54,
+          "too_hard": 6,
+          "late_clears": 10,
+          "generation_failed": 0,
+          "timeouts": 2,
+          "min_profile_clear_rate": 0.875,
+          "min_profile_target_rate": 0.0,
+          "steps": 193974,
+          "first_seed": 610200,
+          "sha256": "19241738ff1ba29466ee9b08b10190f14537f76172a27c175e3ed33d1ddd11d9",
+          "reaction_targets": {
+            "0.0": 1,
+            "0.3": 3,
+            "0.6": 6,
+            "1.0": 12
+          },
+          "next_misses": [
+            "target_difficulty_rate",
+            "clear_rate",
+            "min_profile_clear_rate",
+            "pressure_mean",
+            "max_too_easy_rate",
+            "max_timeout_rate",
+            "min_profile_target_rate",
+            "reaction_0s",
+            "reaction_0.3s",
+            "reaction_0.6s"
+          ],
+          "final_misses": [
+            "target_difficulty_rate",
+            "clear_rate",
+            "min_profile_clear_rate",
+            "pressure_mean",
+            "max_too_easy_rate",
+            "max_timeout_rate",
+            "min_profile_target_rate",
+            "reaction_0s",
+            "reaction_0.3s",
+            "reaction_0.6s",
+            "reaction_1s"
+          ]
+        },
+        "15": {
+          "levels": 96,
+          "target_difficulty": 22,
+          "clears": 94,
+          "deaths": 0,
+          "pressure_mean": 0.5120325420462987,
+          "too_easy": 52,
+          "too_hard": 10,
+          "late_clears": 10,
+          "generation_failed": 0,
+          "timeouts": 2,
+          "min_profile_clear_rate": 0.875,
+          "min_profile_target_rate": 0.0,
+          "steps": 195304,
+          "first_seed": 610200,
+          "sha256": "00c13c4b2f07b1272cb6d3cdf9666622d77c177c09c720df7bb2f205953ffda8",
+          "reaction_targets": {
+            "0.0": 2,
+            "0.3": 3,
+            "0.6": 5,
+            "1.0": 12
+          },
+          "next_misses": [
+            "target_difficulty_rate",
+            "min_profile_clear_rate",
+            "pressure_mean",
+            "max_too_easy_rate",
+            "max_timeout_rate",
+            "min_profile_target_rate",
+            "reaction_0s",
+            "reaction_0.3s",
+            "reaction_0.6s"
+          ],
+          "final_misses": [
+            "target_difficulty_rate",
+            "clear_rate",
+            "min_profile_clear_rate",
+            "pressure_mean",
+            "max_too_easy_rate",
+            "max_too_hard_rate",
+            "max_timeout_rate",
+            "min_profile_target_rate",
+            "reaction_0s",
+            "reaction_0.3s",
+            "reaction_0.6s",
+            "reaction_1s"
+          ]
+        }
+      },
+      "Caves": {
+        "5": {
+          "levels": 96,
+          "target_difficulty": 34,
+          "clears": 86,
+          "deaths": 2,
+          "pressure_mean": 0.646955643737932,
+          "too_easy": 8,
+          "too_hard": 17,
+          "late_clears": 27,
+          "generation_failed": 0,
+          "timeouts": 8,
+          "min_profile_clear_rate": 0.75,
+          "min_profile_target_rate": 0.0,
+          "steps": 284156,
+          "first_seed": 610210,
+          "sha256": "eea9f1512c6cc38476403e16014c4010af88ef6ae8ca44a0ed85890abaccf099",
+          "reaction_targets": {
+            "0.0": 13,
+            "0.3": 11,
+            "0.6": 9,
+            "1.0": 1
+          },
+          "next_misses": [
+            "target_difficulty_rate",
+            "clear_rate",
+            "min_profile_clear_rate",
+            "pressure_mean",
+            "max_timeout_rate",
+            "min_profile_target_rate",
+            "reaction_0s",
+            "reaction_0.3s",
+            "reaction_0.6s",
+            "reaction_1s"
+          ],
+          "final_misses": [
+            "target_difficulty_rate",
+            "clear_rate",
+            "min_profile_clear_rate",
+            "pressure_mean",
+            "max_too_hard_rate",
+            "max_timeout_rate",
+            "min_profile_target_rate",
+            "reaction_0s",
+            "reaction_0.3s",
+            "reaction_0.6s",
+            "reaction_1s"
+          ]
+        },
+        "10": {
+          "levels": 96,
+          "target_difficulty": 36,
+          "clears": 88,
+          "deaths": 0,
+          "pressure_mean": 0.6432823148881684,
+          "too_easy": 7,
+          "too_hard": 17,
+          "late_clears": 28,
+          "generation_failed": 0,
+          "timeouts": 8,
+          "min_profile_clear_rate": 0.75,
+          "min_profile_target_rate": 0.0,
+          "steps": 280291,
+          "first_seed": 610210,
+          "sha256": "e8e3d0b96aff25e098e3314ff89bc568aa4b63bacaea4e20861bc9038e95c858",
+          "reaction_targets": {
+            "0.0": 11,
+            "0.3": 12,
+            "0.6": 10,
+            "1.0": 3
+          },
+          "next_misses": [
+            "target_difficulty_rate",
+            "clear_rate",
+            "min_profile_clear_rate",
+            "pressure_mean",
+            "max_timeout_rate",
+            "min_profile_target_rate",
+            "reaction_0s",
+            "reaction_0.3s",
+            "reaction_0.6s",
+            "reaction_1s"
+          ],
+          "final_misses": [
+            "target_difficulty_rate",
+            "clear_rate",
+            "min_profile_clear_rate",
+            "pressure_mean",
+            "max_too_hard_rate",
+            "max_timeout_rate",
+            "min_profile_target_rate",
+            "reaction_0s",
+            "reaction_0.3s",
+            "reaction_0.6s",
+            "reaction_1s"
+          ]
+        },
+        "15": {
+          "levels": 96,
+          "target_difficulty": 33,
+          "clears": 87,
+          "deaths": 2,
+          "pressure_mean": 0.6255168908455256,
+          "too_easy": 7,
+          "too_hard": 19,
+          "late_clears": 28,
+          "generation_failed": 0,
+          "timeouts": 7,
+          "min_profile_clear_rate": 0.75,
+          "min_profile_target_rate": 0.0,
+          "steps": 278980,
+          "first_seed": 610210,
+          "sha256": "fccfeb8f925133b39e0c27da120067b34208fb0f98913099573c30a18fccb968",
+          "reaction_targets": {
+            "0.0": 13,
+            "0.3": 12,
+            "0.6": 7,
+            "1.0": 1
+          },
+          "next_misses": [
+            "target_difficulty_rate",
+            "clear_rate",
+            "min_profile_clear_rate",
+            "pressure_mean",
+            "max_timeout_rate",
+            "min_profile_target_rate",
+            "reaction_0s",
+            "reaction_0.3s",
+            "reaction_0.6s",
+            "reaction_1s"
+          ],
+          "final_misses": [
+            "target_difficulty_rate",
+            "clear_rate",
+            "min_profile_clear_rate",
+            "pressure_mean",
+            "max_too_hard_rate",
+            "max_timeout_rate",
+            "min_profile_target_rate",
+            "reaction_0s",
+            "reaction_0.3s",
+            "reaction_0.6s",
+            "reaction_1s"
+          ]
+        }
+      },
+      "Catacombs": {
+        "5": {
+          "levels": 96,
+          "target_difficulty": 25,
+          "clears": 95,
+          "deaths": 0,
+          "pressure_mean": 0.5059868846434992,
+          "too_easy": 46,
+          "too_hard": 6,
+          "late_clears": 18,
+          "generation_failed": 1,
+          "timeouts": 0,
+          "min_profile_clear_rate": 0.875,
+          "min_profile_target_rate": 0.0,
+          "steps": 190715,
+          "first_seed": 610220,
+          "sha256": "6af3ac74841f5aa525e4034309c8ec82a079f245e81911dc8cfb4139c6201ad5",
+          "reaction_targets": {
+            "0.0": 2,
+            "0.3": 4,
+            "0.6": 9,
+            "1.0": 10
+          },
+          "next_misses": [
+            "target_difficulty_rate",
+            "min_profile_clear_rate",
+            "pressure_mean",
+            "max_too_easy_rate",
+            "generation_rate",
+            "min_profile_target_rate",
+            "reaction_0s",
+            "reaction_0.3s",
+            "reaction_0.6s",
+            "reaction_1s"
+          ],
+          "final_misses": [
+            "target_difficulty_rate",
+            "min_profile_clear_rate",
+            "pressure_mean",
+            "max_too_easy_rate",
+            "generation_rate",
+            "min_profile_target_rate",
+            "reaction_0s",
+            "reaction_0.3s",
+            "reaction_0.6s",
+            "reaction_1s"
+          ]
+        },
+        "10": {
+          "levels": 96,
+          "target_difficulty": 23,
+          "clears": 95,
+          "deaths": 0,
+          "pressure_mean": 0.5101696822390299,
+          "too_easy": 46,
+          "too_hard": 7,
+          "late_clears": 19,
+          "generation_failed": 1,
+          "timeouts": 0,
+          "min_profile_clear_rate": 0.875,
+          "min_profile_target_rate": 0.0,
+          "steps": 195563,
+          "first_seed": 610220,
+          "sha256": "e000acf042f7a0070d6f27a40b1dd1bfe8e59af0e1a228e1bd693433b01ac28f",
+          "reaction_targets": {
+            "0.0": 2,
+            "0.3": 3,
+            "0.6": 8,
+            "1.0": 10
+          },
+          "next_misses": [
+            "target_difficulty_rate",
+            "min_profile_clear_rate",
+            "pressure_mean",
+            "max_too_easy_rate",
+            "generation_rate",
+            "min_profile_target_rate",
+            "reaction_0s",
+            "reaction_0.3s",
+            "reaction_0.6s",
+            "reaction_1s"
+          ],
+          "final_misses": [
+            "target_difficulty_rate",
+            "min_profile_clear_rate",
+            "pressure_mean",
+            "max_too_easy_rate",
+            "generation_rate",
+            "min_profile_target_rate",
+            "reaction_0s",
+            "reaction_0.3s",
+            "reaction_0.6s",
+            "reaction_1s"
+          ]
+        },
+        "15": {
+          "levels": 96,
+          "target_difficulty": 24,
+          "clears": 95,
+          "deaths": 0,
+          "pressure_mean": 0.5050742875742104,
+          "too_easy": 45,
+          "too_hard": 6,
+          "late_clears": 20,
+          "generation_failed": 1,
+          "timeouts": 0,
+          "min_profile_clear_rate": 0.875,
+          "min_profile_target_rate": 0.0,
+          "steps": 197151,
+          "first_seed": 610220,
+          "sha256": "528fa3c1a5220f0c99fc1defab34fc60a68a59796cdaee378b63c78e4668275e",
+          "reaction_targets": {
+            "0.0": 2,
+            "0.3": 3,
+            "0.6": 9,
+            "1.0": 10
+          },
+          "next_misses": [
+            "target_difficulty_rate",
+            "min_profile_clear_rate",
+            "pressure_mean",
+            "max_too_easy_rate",
+            "generation_rate",
+            "min_profile_target_rate",
+            "reaction_0s",
+            "reaction_0.3s",
+            "reaction_0.6s",
+            "reaction_1s"
+          ],
+          "final_misses": [
+            "target_difficulty_rate",
+            "min_profile_clear_rate",
+            "pressure_mean",
+            "max_too_easy_rate",
+            "generation_rate",
+            "min_profile_target_rate",
+            "reaction_0s",
+            "reaction_0.3s",
+            "reaction_0.6s",
+            "reaction_1s"
+          ]
+        }
+      },
+      "Hell": {
+        "5": {
+          "levels": 96,
+          "target_difficulty": 80,
+          "clears": 96,
+          "deaths": 0,
+          "pressure_mean": 0.8840167542370528,
+          "too_easy": 12,
+          "too_hard": 4,
+          "late_clears": 0,
+          "generation_failed": 0,
+          "timeouts": 0,
+          "min_profile_clear_rate": 1.0,
+          "min_profile_target_rate": 0.5,
+          "steps": 18156,
+          "first_seed": 610230,
+          "sha256": "14dea2bf29ad45f2cfefbbf4f56c6652324bf5928d8da6708dcff01b439f116b",
+          "reaction_targets": {
+            "0.0": 21,
+            "0.3": 19,
+            "0.6": 16,
+            "1.0": 24
+          },
+          "next_misses": [],
+          "final_misses": [
+            "max_too_easy_rate",
+            "min_profile_target_rate",
+            "reaction_0.3s",
+            "reaction_0.6s"
+          ]
+        },
+        "10": {
+          "levels": 96,
+          "target_difficulty": 80,
+          "clears": 96,
+          "deaths": 0,
+          "pressure_mean": 0.8840167542370528,
+          "too_easy": 12,
+          "too_hard": 4,
+          "late_clears": 0,
+          "generation_failed": 0,
+          "timeouts": 0,
+          "min_profile_clear_rate": 1.0,
+          "min_profile_target_rate": 0.5,
+          "steps": 18456,
+          "first_seed": 610230,
+          "sha256": "205b3298cb83fb2b46529042bcc54b75f5cb5a1486db10c9daf5712bfccb7404",
+          "reaction_targets": {
+            "0.0": 21,
+            "0.3": 19,
+            "0.6": 16,
+            "1.0": 24
+          },
+          "next_misses": [],
+          "final_misses": [
+            "max_too_easy_rate",
+            "min_profile_target_rate",
+            "reaction_0.3s",
+            "reaction_0.6s"
+          ]
+        },
+        "15": {
+          "levels": 96,
+          "target_difficulty": 80,
+          "clears": 96,
+          "deaths": 0,
+          "pressure_mean": 0.8840167542370528,
+          "too_easy": 12,
+          "too_hard": 4,
+          "late_clears": 0,
+          "generation_failed": 0,
+          "timeouts": 0,
+          "min_profile_clear_rate": 1.0,
+          "min_profile_target_rate": 0.5,
+          "steps": 18326,
+          "first_seed": 610230,
+          "sha256": "3c8ed6895adb2b2a59160adbdabf4d136f027e76fb369ef9ebfbfea886a24465",
+          "reaction_targets": {
+            "0.0": 21,
+            "0.3": 19,
+            "0.6": 16,
+            "1.0": 24
+          },
+          "next_misses": [],
+          "final_misses": [
+            "max_too_easy_rate",
+            "min_profile_target_rate",
+            "reaction_0.3s",
+            "reaction_0.6s"
+          ]
+        }
+      }
+    },
+    "3": {
+      "Cathedral": {
+        "5": {
+          "levels": 96,
+          "target_difficulty": 22,
+          "clears": 96,
+          "deaths": 0,
+          "pressure_mean": 0.5783470392037182,
+          "too_easy": 45,
+          "too_hard": 23,
+          "late_clears": 6,
+          "generation_failed": 0,
+          "timeouts": 0,
+          "min_profile_clear_rate": 1.0,
+          "min_profile_target_rate": 0.0,
+          "steps": 156591,
+          "first_seed": 610300,
+          "sha256": "7809901be4a07220da08a7f2bbad60d65365c526fac4bd863ad649d3bc0d2b04",
+          "reaction_targets": {
+            "0.0": 1,
+            "0.3": 6,
+            "0.6": 10,
+            "1.0": 5
+          },
+          "next_misses": [
+            "target_difficulty_rate",
+            "pressure_mean",
+            "max_too_easy_rate",
+            "max_too_hard_rate",
+            "min_profile_target_rate",
+            "reaction_0s",
+            "reaction_0.3s",
+            "reaction_0.6s",
+            "reaction_1s"
+          ],
+          "final_misses": [
+            "target_difficulty_rate",
+            "pressure_mean",
+            "max_too_easy_rate",
+            "max_too_hard_rate",
+            "min_profile_target_rate",
+            "reaction_0s",
+            "reaction_0.3s",
+            "reaction_0.6s",
+            "reaction_1s"
+          ]
+        },
+        "10": {
+          "levels": 96,
+          "target_difficulty": 22,
+          "clears": 92,
+          "deaths": 1,
+          "pressure_mean": 0.5333807160803462,
+          "too_easy": 41,
+          "too_hard": 20,
+          "late_clears": 9,
+          "generation_failed": 0,
+          "timeouts": 3,
+          "min_profile_clear_rate": 0.875,
+          "min_profile_target_rate": 0.0,
+          "steps": 183617,
+          "first_seed": 610300,
+          "sha256": "662b3a8244e47a3972baa7941457738c4a1d0dc0242497b327c28ba4d211d2c7",
+          "reaction_targets": {
+            "0.0": 1,
+            "0.3": 6,
+            "0.6": 8,
+            "1.0": 7
+          },
+          "next_misses": [
+            "target_difficulty_rate",
+            "clear_rate",
+            "min_profile_clear_rate",
+            "pressure_mean",
+            "max_too_easy_rate",
+            "max_too_hard_rate",
+            "max_timeout_rate",
+            "min_profile_target_rate",
+            "reaction_0s",
+            "reaction_0.3s",
+            "reaction_0.6s",
+            "reaction_1s"
+          ],
+          "final_misses": [
+            "target_difficulty_rate",
+            "clear_rate",
+            "min_profile_clear_rate",
+            "pressure_mean",
+            "max_too_easy_rate",
+            "max_too_hard_rate",
+            "max_timeout_rate",
+            "min_profile_target_rate",
+            "reaction_0s",
+            "reaction_0.3s",
+            "reaction_0.6s",
+            "reaction_1s"
+          ]
+        },
+        "15": {
+          "levels": 96,
+          "target_difficulty": 24,
+          "clears": 91,
+          "deaths": 1,
+          "pressure_mean": 0.5902396129037698,
+          "too_easy": 43,
+          "too_hard": 17,
+          "late_clears": 7,
+          "generation_failed": 0,
+          "timeouts": 4,
+          "min_profile_clear_rate": 0.875,
+          "min_profile_target_rate": 0.0,
+          "steps": 187873,
+          "first_seed": 610300,
+          "sha256": "61e142d91377c4a15737f19bd26f131c188011457a0c18be234a46acdcdf919f",
+          "reaction_targets": {
+            "0.0": 1,
+            "0.3": 3,
+            "0.6": 13,
+            "1.0": 7
+          },
+          "next_misses": [
+            "target_difficulty_rate",
+            "clear_rate",
+            "min_profile_clear_rate",
+            "pressure_mean",
+            "max_too_easy_rate",
+            "max_timeout_rate",
+            "min_profile_target_rate",
+            "reaction_0s",
+            "reaction_0.3s",
+            "reaction_0.6s",
+            "reaction_1s"
+          ],
+          "final_misses": [
+            "target_difficulty_rate",
+            "clear_rate",
+            "min_profile_clear_rate",
+            "pressure_mean",
+            "max_too_easy_rate",
+            "max_too_hard_rate",
+            "max_timeout_rate",
+            "min_profile_target_rate",
+            "reaction_0s",
+            "reaction_0.3s",
+            "reaction_0.6s",
+            "reaction_1s"
+          ]
+        }
+      },
+      "Caves": {
+        "5": {
+          "levels": 96,
+          "target_difficulty": 43,
+          "clears": 90,
+          "deaths": 1,
+          "pressure_mean": 0.718289784139507,
+          "too_easy": 9,
+          "too_hard": 14,
+          "late_clears": 24,
+          "generation_failed": 0,
+          "timeouts": 5,
+          "min_profile_clear_rate": 0.75,
+          "min_profile_target_rate": 0.125,
+          "steps": 260002,
+          "first_seed": 610310,
+          "sha256": "5194901713d9e3bc94155aaed637c7f7b32902b2be6344c0ae8ee747e764bae2",
+          "reaction_targets": {
+            "0.0": 16,
+            "0.3": 11,
+            "0.6": 13,
+            "1.0": 3
+          },
+          "next_misses": [
+            "target_difficulty_rate",
+            "clear_rate",
+            "min_profile_clear_rate",
+            "pressure_mean",
+            "max_timeout_rate",
+            "min_profile_target_rate",
+            "reaction_0.3s",
+            "reaction_0.6s",
+            "reaction_1s"
+          ],
+          "final_misses": [
+            "target_difficulty_rate",
+            "clear_rate",
+            "min_profile_clear_rate",
+            "pressure_mean",
+            "max_too_hard_rate",
+            "max_timeout_rate",
+            "min_profile_target_rate",
+            "reaction_0s",
+            "reaction_0.3s",
+            "reaction_0.6s",
+            "reaction_1s"
+          ]
+        },
+        "10": {
+          "levels": 96,
+          "target_difficulty": 45,
+          "clears": 89,
+          "deaths": 3,
+          "pressure_mean": 0.7099714973250881,
+          "too_easy": 5,
+          "too_hard": 13,
+          "late_clears": 26,
+          "generation_failed": 0,
+          "timeouts": 4,
+          "min_profile_clear_rate": 0.75,
+          "min_profile_target_rate": 0.0,
+          "steps": 259333,
+          "first_seed": 610310,
+          "sha256": "39ce2191bd7af8ab03397fd7474dfaea0453bf642dbab7b71f275b9e073b252e",
+          "reaction_targets": {
+            "0.0": 15,
+            "0.3": 15,
+            "0.6": 13,
+            "1.0": 2
+          },
+          "next_misses": [
+            "target_difficulty_rate",
+            "clear_rate",
+            "min_profile_clear_rate",
+            "pressure_mean",
+            "max_timeout_rate",
+            "min_profile_target_rate",
+            "reaction_0s",
+            "reaction_0.3s",
+            "reaction_0.6s",
+            "reaction_1s"
+          ],
+          "final_misses": [
+            "target_difficulty_rate",
+            "clear_rate",
+            "min_profile_clear_rate",
+            "pressure_mean",
+            "max_too_hard_rate",
+            "max_timeout_rate",
+            "min_profile_target_rate",
+            "reaction_0s",
+            "reaction_0.3s",
+            "reaction_0.6s",
+            "reaction_1s"
+          ]
+        },
+        "15": {
+          "levels": 96,
+          "target_difficulty": 40,
+          "clears": 92,
+          "deaths": 0,
+          "pressure_mean": 0.756713571332755,
+          "too_easy": 8,
+          "too_hard": 12,
+          "late_clears": 32,
+          "generation_failed": 0,
+          "timeouts": 4,
+          "min_profile_clear_rate": 0.875,
+          "min_profile_target_rate": 0.0,
+          "steps": 282734,
+          "first_seed": 610310,
+          "sha256": "a3cc558d40a47f351f12ceb6bfa03719b283d12b59b328ef5db3b0668c9fee1d",
+          "reaction_targets": {
+            "0.0": 15,
+            "0.3": 10,
+            "0.6": 12,
+            "1.0": 3
+          },
+          "next_misses": [
+            "target_difficulty_rate",
+            "clear_rate",
+            "min_profile_clear_rate",
+            "max_timeout_rate",
+            "min_profile_target_rate",
+            "reaction_0s",
+            "reaction_0.3s",
+            "reaction_0.6s",
+            "reaction_1s"
+          ],
+          "final_misses": [
+            "target_difficulty_rate",
+            "clear_rate",
+            "min_profile_clear_rate",
+            "pressure_mean",
+            "max_too_hard_rate",
+            "max_timeout_rate",
+            "min_profile_target_rate",
+            "reaction_0s",
+            "reaction_0.3s",
+            "reaction_0.6s",
+            "reaction_1s"
+          ]
+        }
+      },
+      "Catacombs": {
+        "5": {
+          "levels": 96,
+          "target_difficulty": 18,
+          "clears": 96,
+          "deaths": 0,
+          "pressure_mean": 0.37193043963533806,
+          "too_easy": 60,
+          "too_hard": 7,
+          "late_clears": 11,
+          "generation_failed": 0,
+          "timeouts": 0,
+          "min_profile_clear_rate": 1.0,
+          "min_profile_target_rate": 0.0,
+          "steps": 156985,
+          "first_seed": 610320,
+          "sha256": "0fcdce17f51ea2b9943116d6903213a86c51f512bca29be604cb8f722a97a7b5",
+          "reaction_targets": {
+            "0.0": 0,
+            "0.3": 1,
+            "0.6": 9,
+            "1.0": 8
+          },
+          "next_misses": [
+            "target_difficulty_rate",
+            "pressure_mean",
+            "max_too_easy_rate",
+            "min_profile_target_rate",
+            "reaction_0s",
+            "reaction_0.3s",
+            "reaction_0.6s",
+            "reaction_1s"
+          ],
+          "final_misses": [
+            "target_difficulty_rate",
+            "pressure_mean",
+            "max_too_easy_rate",
+            "min_profile_target_rate",
+            "reaction_0s",
+            "reaction_0.3s",
+            "reaction_0.6s",
+            "reaction_1s"
+          ]
+        },
+        "10": {
+          "levels": 96,
+          "target_difficulty": 18,
+          "clears": 96,
+          "deaths": 0,
+          "pressure_mean": 0.34624792159687373,
+          "too_easy": 59,
+          "too_hard": 11,
+          "late_clears": 8,
+          "generation_failed": 0,
+          "timeouts": 0,
+          "min_profile_clear_rate": 1.0,
+          "min_profile_target_rate": 0.0,
+          "steps": 149026,
+          "first_seed": 610320,
+          "sha256": "5c9d5ee970fbd16ef6e5c6ffcfd1013a8347faf35a178d4732bbdb802113f4d3",
+          "reaction_targets": {
+            "0.0": 0,
+            "0.3": 1,
+            "0.6": 9,
+            "1.0": 8
+          },
+          "next_misses": [
+            "target_difficulty_rate",
+            "pressure_mean",
+            "max_too_easy_rate",
+            "min_profile_target_rate",
+            "reaction_0s",
+            "reaction_0.3s",
+            "reaction_0.6s",
+            "reaction_1s"
+          ],
+          "final_misses": [
+            "target_difficulty_rate",
+            "pressure_mean",
+            "max_too_easy_rate",
+            "max_too_hard_rate",
+            "min_profile_target_rate",
+            "reaction_0s",
+            "reaction_0.3s",
+            "reaction_0.6s",
+            "reaction_1s"
+          ]
+        },
+        "15": {
+          "levels": 96,
+          "target_difficulty": 19,
+          "clears": 96,
+          "deaths": 0,
+          "pressure_mean": 0.3475777078244211,
+          "too_easy": 57,
+          "too_hard": 10,
+          "late_clears": 10,
+          "generation_failed": 0,
+          "timeouts": 0,
+          "min_profile_clear_rate": 1.0,
+          "min_profile_target_rate": 0.0,
+          "steps": 157758,
+          "first_seed": 610320,
+          "sha256": "3170b16f4fb9cd5fb0a843252f62a0ea887312b5b5218611bc7812f834046a98",
+          "reaction_targets": {
+            "0.0": 0,
+            "0.3": 1,
+            "0.6": 10,
+            "1.0": 8
+          },
+          "next_misses": [
+            "target_difficulty_rate",
+            "pressure_mean",
+            "max_too_easy_rate",
+            "min_profile_target_rate",
+            "reaction_0s",
+            "reaction_0.3s",
+            "reaction_0.6s",
+            "reaction_1s"
+          ],
+          "final_misses": [
+            "target_difficulty_rate",
+            "pressure_mean",
+            "max_too_easy_rate",
+            "max_too_hard_rate",
+            "min_profile_target_rate",
+            "reaction_0s",
+            "reaction_0.3s",
+            "reaction_0.6s",
+            "reaction_1s"
+          ]
+        }
+      },
+      "Hell": {
+        "5": {
+          "levels": 96,
+          "target_difficulty": 86,
+          "clears": 96,
+          "deaths": 0,
+          "pressure_mean": 0.9409519321033636,
+          "too_easy": 3,
+          "too_hard": 7,
+          "late_clears": 0,
+          "generation_failed": 0,
+          "timeouts": 0,
+          "min_profile_clear_rate": 1.0,
+          "min_profile_target_rate": 0.625,
+          "steps": 16772,
+          "first_seed": 610330,
+          "sha256": "2c466cb4f5624bab55639cce794589765a9257915e7de70cff17dadd94dc9353",
+          "reaction_targets": {
+            "0.0": 23,
+            "0.3": 21,
+            "0.6": 20,
+            "1.0": 22
+          },
+          "next_misses": [],
+          "final_misses": [
+            "min_profile_target_rate"
+          ]
+        },
+        "10": {
+          "levels": 96,
+          "target_difficulty": 86,
+          "clears": 96,
+          "deaths": 0,
+          "pressure_mean": 0.944911139381284,
+          "too_easy": 3,
+          "too_hard": 7,
+          "late_clears": 0,
+          "generation_failed": 0,
+          "timeouts": 0,
+          "min_profile_clear_rate": 1.0,
+          "min_profile_target_rate": 0.625,
+          "steps": 18204,
+          "first_seed": 610330,
+          "sha256": "6e56bd86156f30ebff7a82fba0a7f04d5a0ac447c3ad61980bf9fd80f0c1bfa4",
+          "reaction_targets": {
+            "0.0": 23,
+            "0.3": 22,
+            "0.6": 19,
+            "1.0": 22
+          },
+          "next_misses": [],
+          "final_misses": [
+            "min_profile_target_rate",
+            "reaction_0.6s"
+          ]
+        },
+        "15": {
+          "levels": 96,
+          "target_difficulty": 86,
+          "clears": 96,
+          "deaths": 0,
+          "pressure_mean": 0.9353625286925413,
+          "too_easy": 4,
+          "too_hard": 6,
+          "late_clears": 0,
+          "generation_failed": 0,
+          "timeouts": 0,
+          "min_profile_clear_rate": 1.0,
+          "min_profile_target_rate": 0.625,
+          "steps": 17562,
+          "first_seed": 610330,
+          "sha256": "8d6af9f52aef7bd0d470c149bca00f0d627080d15c99a9a99cca0533baea225a",
+          "reaction_targets": {
+            "0.0": 23,
+            "0.3": 22,
+            "0.6": 19,
+            "1.0": 22
+          },
+          "next_misses": [],
+          "final_misses": [
+            "min_profile_target_rate",
+            "reaction_0.6s"
+          ]
+        }
+      }
+    }
+  },
+  "released": {
+    "Cathedral": "retained",
+    "Caves": "retained",
+    "Catacombs": "retained",
+    "Hell": "retained"
+  },
+  "validation_counts": {
+    "new_rounds": 2336,
+    "scored_rounds": 3456
+  },
+  "release_tests": [
+    {
+      "standalone": {
+        "Hell": {
+          "levels": 480,
+          "target_difficulty": 409,
+          "clears": 479,
+          "deaths": 1,
+          "pressure_mean": 0.9014408026870163,
+          "too_easy": 28,
+          "too_hard": 42,
+          "late_clears": 0,
+          "generation_failed": 0,
+          "timeouts": 0,
+          "min_profile_clear_rate": 0.975,
+          "min_profile_target_rate": 0.725,
+          "layouts": 21,
+          "settings": 7,
+          "onnx_mismatches": [],
+          "opening_levels": 60,
+          "opening_targets": 32,
+          "steps": 92269,
+          "sha256": "eae8d444086fee6bd54fa8b4a60539139f209021deac9cdc68a66955a4ce02e1",
+          "reaction_targets": {
+            "0.0": 112,
+            "0.3": 104,
+            "0.6": 98,
+            "1.0": 95
+          },
+          "next_misses": [],
+          "final_misses": [
+            "reaction_1s"
+          ],
+          "profiles": {
+            "r0-s1": {
+              "targets": 35,
+              "clears": 40
+            },
+            "r0-s0.75": {
+              "targets": 37,
+              "clears": 40
+            },
+            "r0-s0.5": {
+              "targets": 40,
+              "clears": 40
+            },
+            "r0.3-s1": {
+              "targets": 33,
+              "clears": 40
+            },
+            "r0.3-s0.75": {
+              "targets": 34,
+              "clears": 40
+            },
+            "r0.3-s0.5": {
+              "targets": 37,
+              "clears": 40
+            },
+            "r0.6-s1": {
+              "targets": 33,
+              "clears": 40
+            },
+            "r0.6-s0.75": {
+              "targets": 30,
+              "clears": 40
+            },
+            "r0.6-s0.5": {
+              "targets": 35,
+              "clears": 40
+            },
+            "r1-s1": {
+              "targets": 29,
+              "clears": 40
+            },
+            "r1-s0.75": {
+              "targets": 33,
+              "clears": 40
+            },
+            "r1-s0.5": {
+              "targets": 33,
+              "clears": 39
+            }
+          }
+        }
+      },
+      "tour": {
+        "Cathedral": {
+          "levels": 480,
+          "target_difficulty": 143,
+          "clears": 467,
+          "deaths": 11,
+          "pressure_mean": 0.5316129219607458,
+          "too_easy": 175,
+          "too_hard": 118,
+          "late_clears": 31,
+          "generation_failed": 0,
+          "timeouts": 2,
+          "min_profile_clear_rate": 0.9,
+          "min_profile_target_rate": 0.025,
+          "layouts": 353,
+          "settings": 335,
+          "onnx_mismatches": [],
+          "opening_levels": 96,
+          "opening_targets": 18,
+          "steps": 853044,
+          "sha256": "24af60f10a68bab294f3eeb389305c0b71e0648f7f7e9d015234e270000d1dfd",
+          "reaction_targets": {
+            "0.0": 9,
+            "0.3": 38,
+            "0.6": 68,
+            "1.0": 28
+          },
+          "next_misses": [
+            "target_difficulty_rate",
+            "min_profile_clear_rate",
+            "pressure_mean",
+            "max_too_easy_rate",
+            "max_too_hard_rate",
+            "min_profile_target_rate",
+            "reaction_0s",
+            "reaction_0.3s",
+            "reaction_0.6s",
+            "reaction_1s"
+          ],
+          "final_misses": [
+            "target_difficulty_rate",
+            "clear_rate",
+            "min_profile_clear_rate",
+            "pressure_mean",
+            "max_too_easy_rate",
+            "max_too_hard_rate",
+            "min_profile_target_rate",
+            "reaction_0s",
+            "reaction_0.3s",
+            "reaction_0.6s",
+            "reaction_1s"
+          ],
+          "profiles": {
+            "r0-s1": {
+              "targets": 1,
+              "clears": 40
+            },
+            "r0-s0.75": {
+              "targets": 2,
+              "clears": 40
+            },
+            "r0-s0.5": {
+              "targets": 6,
+              "clears": 38
+            },
+            "r0.3-s1": {
+              "targets": 16,
+              "clears": 40
+            },
+            "r0.3-s0.75": {
+              "targets": 11,
+              "clears": 40
+            },
+            "r0.3-s0.5": {
+              "targets": 11,
+              "clears": 40
+            },
+            "r0.6-s1": {
+              "targets": 27,
+              "clears": 40
+            },
+            "r0.6-s0.75": {
+              "targets": 25,
+              "clears": 40
+            },
+            "r0.6-s0.5": {
+              "targets": 16,
+              "clears": 40
+            },
+            "r1-s1": {
+              "targets": 11,
+              "clears": 36
+            },
+            "r1-s0.75": {
+              "targets": 13,
+              "clears": 36
+            },
+            "r1-s0.5": {
+              "targets": 4,
+              "clears": 37
+            }
+          }
+        },
+        "Caves": {
+          "levels": 480,
+          "target_difficulty": 77,
+          "clears": 445,
+          "deaths": 25,
+          "pressure_mean": 0.42502145585061574,
+          "too_easy": 177,
+          "too_hard": 73,
+          "late_clears": 118,
+          "generation_failed": 0,
+          "timeouts": 10,
+          "min_profile_clear_rate": 0.775,
+          "min_profile_target_rate": 0.0,
+          "layouts": 311,
+          "settings": 469,
+          "onnx_mismatches": [],
+          "opening_levels": 96,
+          "opening_targets": 18,
+          "steps": 1134998,
+          "sha256": "b5abbf70dd594e004d1f98d57413238e4f128b57971695847a963a61dfd82193",
+          "reaction_targets": {
+            "0.0": 8,
+            "0.3": 18,
+            "0.6": 39,
+            "1.0": 12
+          },
+          "next_misses": [
+            "target_difficulty_rate",
+            "clear_rate",
+            "min_profile_clear_rate",
+            "pressure_mean",
+            "max_too_easy_rate",
+            "max_timeout_rate",
+            "min_profile_target_rate",
+            "reaction_0s",
+            "reaction_0.3s",
+            "reaction_0.6s",
+            "reaction_1s"
+          ],
+          "final_misses": [
+            "target_difficulty_rate",
+            "clear_rate",
+            "min_profile_clear_rate",
+            "pressure_mean",
+            "max_too_easy_rate",
+            "max_too_hard_rate",
+            "max_timeout_rate",
+            "min_profile_target_rate",
+            "reaction_0s",
+            "reaction_0.3s",
+            "reaction_0.6s",
+            "reaction_1s"
+          ],
+          "profiles": {
+            "r0-s1": {
+              "targets": 0,
+              "clears": 40
+            },
+            "r0-s0.75": {
+              "targets": 4,
+              "clears": 38
+            },
+            "r0-s0.5": {
+              "targets": 4,
+              "clears": 39
+            },
+            "r0.3-s1": {
+              "targets": 7,
+              "clears": 40
+            },
+            "r0.3-s0.75": {
+              "targets": 5,
+              "clears": 39
+            },
+            "r0.3-s0.5": {
+              "targets": 6,
+              "clears": 40
+            },
+            "r0.6-s1": {
+              "targets": 16,
+              "clears": 37
+            },
+            "r0.6-s0.75": {
+              "targets": 12,
+              "clears": 38
+            },
+            "r0.6-s0.5": {
+              "targets": 11,
+              "clears": 35
+            },
+            "r1-s1": {
+              "targets": 5,
+              "clears": 36
+            },
+            "r1-s0.75": {
+              "targets": 4,
+              "clears": 32
+            },
+            "r1-s0.5": {
+              "targets": 3,
+              "clears": 31
+            }
+          }
+        },
+        "Catacombs": {
+          "levels": 480,
+          "target_difficulty": 65,
+          "clears": 447,
+          "deaths": 5,
+          "pressure_mean": 0.4908147286287507,
+          "too_easy": 74,
+          "too_hard": 52,
+          "late_clears": 256,
+          "generation_failed": 1,
+          "timeouts": 27,
+          "min_profile_clear_rate": 0.775,
+          "min_profile_target_rate": 0.0,
+          "layouts": 447,
+          "settings": 358,
+          "onnx_mismatches": [],
+          "opening_levels": 96,
+          "opening_targets": 13,
+          "steps": 1872905,
+          "sha256": "4564341e449e61bf91bfbf7305fb28440f89efd2f7221b6e75cc7962aa75c83e",
+          "reaction_targets": {
+            "0.0": 1,
+            "0.3": 9,
+            "0.6": 38,
+            "1.0": 17
+          },
+          "next_misses": [
+            "target_difficulty_rate",
+            "clear_rate",
+            "min_profile_clear_rate",
+            "pressure_mean",
+            "generation_rate",
+            "max_timeout_rate",
+            "min_profile_target_rate",
+            "reaction_0s",
+            "reaction_0.3s",
+            "reaction_0.6s",
+            "reaction_1s"
+          ],
+          "final_misses": [
+            "target_difficulty_rate",
+            "clear_rate",
+            "min_profile_clear_rate",
+            "pressure_mean",
+            "max_too_easy_rate",
+            "max_too_hard_rate",
+            "generation_rate",
+            "max_timeout_rate",
+            "min_profile_target_rate",
+            "reaction_0s",
+            "reaction_0.3s",
+            "reaction_0.6s",
+            "reaction_1s"
+          ],
+          "profiles": {
+            "r0-s1": {
+              "targets": 0,
+              "clears": 38
+            },
+            "r0-s0.75": {
+              "targets": 0,
+              "clears": 37
+            },
+            "r0-s0.5": {
+              "targets": 1,
+              "clears": 35
+            },
+            "r0.3-s1": {
+              "targets": 5,
+              "clears": 40
+            },
+            "r0.3-s0.75": {
+              "targets": 2,
+              "clears": 38
+            },
+            "r0.3-s0.5": {
+              "targets": 2,
+              "clears": 31
+            },
+            "r0.6-s1": {
+              "targets": 16,
+              "clears": 38
+            },
+            "r0.6-s0.75": {
+              "targets": 14,
+              "clears": 39
+            },
+            "r0.6-s0.5": {
+              "targets": 8,
+              "clears": 38
+            },
+            "r1-s1": {
+              "targets": 9,
+              "clears": 38
+            },
+            "r1-s0.75": {
+              "targets": 5,
+              "clears": 39
+            },
+            "r1-s0.5": {
+              "targets": 3,
+              "clears": 36
+            }
+          }
+        },
+        "Hell": {
+          "levels": 480,
+          "target_difficulty": 318,
+          "clears": 476,
+          "deaths": 4,
+          "pressure_mean": 0.816161110568962,
+          "too_easy": 17,
+          "too_hard": 139,
+          "late_clears": 2,
+          "generation_failed": 0,
+          "timeouts": 0,
+          "min_profile_clear_rate": 0.95,
+          "min_profile_target_rate": 0.25,
+          "layouts": 17,
+          "settings": 8,
+          "onnx_mismatches": [
+            {
+              "seed": 621219,
+              "session": 150,
+              "actual": [
+                -0.9200000166893005,
+                0.0,
+                -0.44999998807907104,
+                -1.0,
+                -1.0,
+                1.0,
+                0.0,
+                0.8999999761581421,
+                -0.949999988079071,
+                -0.5,
+                -0.6499999761581421
+              ],
+              "expected": [
+                -0.9200000166893005,
+                0.0,
+                -0.44999998807907104,
+                -1.0,
+                1.0,
+                -1.0,
+                0.0,
+                1.0,
+                -0.8500000238418579,
+                -0.5,
+                -0.6499999761581421
+              ]
+            }
+          ],
+          "opening_levels": 96,
+          "opening_targets": 55,
+          "steps": 175160,
+          "sha256": "eae8d444086fee6bd54fa8b4a60539139f209021deac9cdc68a66955a4ce02e1",
+          "reaction_targets": {
+            "0.0": 112,
+            "0.3": 104,
+            "0.6": 58,
+            "1.0": 44
+          },
+          "next_misses": [
+            "max_too_hard_rate",
+            "min_profile_target_rate",
+            "reaction_0.6s",
+            "reaction_1s"
+          ],
+          "final_misses": [
+            "target_difficulty_rate",
+            "pressure_mean",
+            "max_too_hard_rate",
+            "min_profile_target_rate",
+            "reaction_0.6s",
+            "reaction_1s"
+          ],
+          "profiles": {
+            "r0-s1": {
+              "targets": 34,
+              "clears": 40
+            },
+            "r0-s0.75": {
+              "targets": 40,
+              "clears": 40
+            },
+            "r0-s0.5": {
+              "targets": 38,
+              "clears": 40
+            },
+            "r0.3-s1": {
+              "targets": 36,
+              "clears": 40
+            },
+            "r0.3-s0.75": {
+              "targets": 30,
+              "clears": 40
+            },
+            "r0.3-s0.5": {
+              "targets": 38,
+              "clears": 40
+            },
+            "r0.6-s1": {
+              "targets": 26,
+              "clears": 40
+            },
+            "r0.6-s0.75": {
+              "targets": 18,
+              "clears": 40
+            },
+            "r0.6-s0.5": {
+              "targets": 14,
+              "clears": 40
+            },
+            "r1-s1": {
+              "targets": 19,
+              "clears": 40
+            },
+            "r1-s0.75": {
+              "targets": 10,
+              "clears": 38
+            },
+            "r1-s0.5": {
+              "targets": 15,
+              "clears": 38
+            }
+          }
+        }
+      }
+    },
+    {
+      "standalone": {
+        "Hell": {
+          "levels": 480,
+          "target_difficulty": 411,
+          "clears": 480,
+          "deaths": 0,
+          "pressure_mean": 0.8979635877377168,
+          "too_easy": 51,
+          "too_hard": 18,
+          "late_clears": 0,
+          "generation_failed": 0,
+          "timeouts": 0,
+          "min_profile_clear_rate": 1.0,
+          "min_profile_target_rate": 0.725,
+          "layouts": 19,
+          "settings": 6,
+          "opening_levels": 60,
+          "opening_targets": 36,
+          "steps": 78800,
+          "sha256": "14dea2bf29ad45f2cfefbbf4f56c6652324bf5928d8da6708dcff01b439f116b",
+          "reaction_targets": {
+            "0.0": 101,
+            "0.3": 102,
+            "0.6": 99,
+            "1.0": 109
+          },
+          "next_misses": [],
+          "final_misses": [
+            "max_too_easy_rate"
+          ],
+          "profiles": {
+            "r0-s1": {
+              "targets": 29,
+              "clears": 40
+            },
+            "r0-s0.75": {
+              "targets": 33,
+              "clears": 40
+            },
+            "r0-s0.5": {
+              "targets": 39,
+              "clears": 40
+            },
+            "r0.3-s1": {
+              "targets": 32,
+              "clears": 40
+            },
+            "r0.3-s0.75": {
+              "targets": 31,
+              "clears": 40
+            },
+            "r0.3-s0.5": {
+              "targets": 39,
+              "clears": 40
+            },
+            "r0.6-s1": {
+              "targets": 30,
+              "clears": 40
+            },
+            "r0.6-s0.75": {
+              "targets": 29,
+              "clears": 40
+            },
+            "r0.6-s0.5": {
+              "targets": 40,
+              "clears": 40
+            },
+            "r1-s1": {
+              "targets": 35,
+              "clears": 40
+            },
+            "r1-s0.75": {
+              "targets": 35,
+              "clears": 40
+            },
+            "r1-s0.5": {
+              "targets": 39,
+              "clears": 40
+            }
+          }
+        }
+      },
+      "tour": {
+        "Cathedral": {
+          "levels": 480,
+          "target_difficulty": 131,
+          "clears": 471,
+          "deaths": 4,
+          "pressure_mean": 0.49884051462849854,
+          "too_easy": 168,
+          "too_hard": 139,
+          "late_clears": 33,
+          "generation_failed": 0,
+          "timeouts": 5,
+          "min_profile_clear_rate": 0.9,
+          "min_profile_target_rate": 0.025,
+          "layouts": 354,
+          "settings": 347,
+          "opening_levels": 96,
+          "opening_targets": 23,
+          "steps": 903124,
+          "sha256": "24af60f10a68bab294f3eeb389305c0b71e0648f7f7e9d015234e270000d1dfd",
+          "reaction_targets": {
+            "0.0": 6,
+            "0.3": 47,
+            "0.6": 58,
+            "1.0": 20
+          },
+          "next_misses": [
+            "target_difficulty_rate",
+            "min_profile_clear_rate",
+            "pressure_mean",
+            "max_too_easy_rate",
+            "max_too_hard_rate",
+            "max_timeout_rate",
+            "min_profile_target_rate",
+            "reaction_0s",
+            "reaction_0.3s",
+            "reaction_0.6s",
+            "reaction_1s"
+          ],
+          "final_misses": [
+            "target_difficulty_rate",
+            "min_profile_clear_rate",
+            "pressure_mean",
+            "max_too_easy_rate",
+            "max_too_hard_rate",
+            "max_timeout_rate",
+            "min_profile_target_rate",
+            "reaction_0s",
+            "reaction_0.3s",
+            "reaction_0.6s",
+            "reaction_1s"
+          ],
+          "profiles": {
+            "r0-s1": {
+              "targets": 1,
+              "clears": 40
+            },
+            "r0-s0.75": {
+              "targets": 1,
+              "clears": 40
+            },
+            "r0-s0.5": {
+              "targets": 4,
+              "clears": 36
+            },
+            "r0.3-s1": {
+              "targets": 14,
+              "clears": 40
+            },
+            "r0.3-s0.75": {
+              "targets": 17,
+              "clears": 40
+            },
+            "r0.3-s0.5": {
+              "targets": 16,
+              "clears": 40
+            },
+            "r0.6-s1": {
+              "targets": 22,
+              "clears": 37
+            },
+            "r0.6-s0.75": {
+              "targets": 21,
+              "clears": 40
+            },
+            "r0.6-s0.5": {
+              "targets": 15,
+              "clears": 39
+            },
+            "r1-s1": {
+              "targets": 11,
+              "clears": 40
+            },
+            "r1-s0.75": {
+              "targets": 5,
+              "clears": 40
+            },
+            "r1-s0.5": {
+              "targets": 4,
+              "clears": 39
+            }
+          }
+        },
+        "Caves": {
+          "levels": 480,
+          "target_difficulty": 105,
+          "clears": 448,
+          "deaths": 16,
+          "pressure_mean": 0.4598235524410155,
+          "too_easy": 163,
+          "too_hard": 85,
+          "late_clears": 95,
+          "generation_failed": 0,
+          "timeouts": 16,
+          "min_profile_clear_rate": 0.825,
+          "min_profile_target_rate": 0.025,
+          "layouts": 330,
+          "settings": 464,
+          "opening_levels": 96,
+          "opening_targets": 21,
+          "steps": 1076832,
+          "sha256": "b5abbf70dd594e004d1f98d57413238e4f128b57971695847a963a61dfd82193",
+          "reaction_targets": {
+            "0.0": 15,
+            "0.3": 28,
+            "0.6": 42,
+            "1.0": 20
+          },
+          "next_misses": [
+            "target_difficulty_rate",
+            "clear_rate",
+            "min_profile_clear_rate",
+            "pressure_mean",
+            "max_too_easy_rate",
+            "max_timeout_rate",
+            "min_profile_target_rate",
+            "reaction_0s",
+            "reaction_0.3s",
+            "reaction_0.6s",
+            "reaction_1s"
+          ],
+          "final_misses": [
+            "target_difficulty_rate",
+            "clear_rate",
+            "min_profile_clear_rate",
+            "pressure_mean",
+            "max_too_easy_rate",
+            "max_too_hard_rate",
+            "max_timeout_rate",
+            "min_profile_target_rate",
+            "reaction_0s",
+            "reaction_0.3s",
+            "reaction_0.6s",
+            "reaction_1s"
+          ],
+          "profiles": {
+            "r0-s1": {
+              "targets": 1,
+              "clears": 40
+            },
+            "r0-s0.75": {
+              "targets": 6,
+              "clears": 40
+            },
+            "r0-s0.5": {
+              "targets": 8,
+              "clears": 37
+            },
+            "r0.3-s1": {
+              "targets": 10,
+              "clears": 40
+            },
+            "r0.3-s0.75": {
+              "targets": 13,
+              "clears": 38
+            },
+            "r0.3-s0.5": {
+              "targets": 5,
+              "clears": 34
+            },
+            "r0.6-s1": {
+              "targets": 19,
+              "clears": 39
+            },
+            "r0.6-s0.75": {
+              "targets": 13,
+              "clears": 38
+            },
+            "r0.6-s0.5": {
+              "targets": 10,
+              "clears": 36
+            },
+            "r1-s1": {
+              "targets": 10,
+              "clears": 36
+            },
+            "r1-s0.75": {
+              "targets": 7,
+              "clears": 37
+            },
+            "r1-s0.5": {
+              "targets": 3,
+              "clears": 33
+            }
+          }
+        },
+        "Catacombs": {
+          "levels": 480,
+          "target_difficulty": 49,
+          "clears": 455,
+          "deaths": 2,
+          "pressure_mean": 0.4735181179251297,
+          "too_easy": 83,
+          "too_hard": 51,
+          "late_clears": 272,
+          "generation_failed": 0,
+          "timeouts": 23,
+          "min_profile_clear_rate": 0.8,
+          "min_profile_target_rate": 0.0,
+          "layouts": 454,
+          "settings": 370,
+          "opening_levels": 96,
+          "opening_targets": 7,
+          "steps": 1883556,
+          "sha256": "4564341e449e61bf91bfbf7305fb28440f89efd2f7221b6e75cc7962aa75c83e",
+          "reaction_targets": {
+            "0.0": 0,
+            "0.3": 5,
+            "0.6": 27,
+            "1.0": 17
+          },
+          "next_misses": [
+            "target_difficulty_rate",
+            "clear_rate",
+            "min_profile_clear_rate",
+            "pressure_mean",
+            "max_timeout_rate",
+            "min_profile_target_rate",
+            "reaction_0s",
+            "reaction_0.3s",
+            "reaction_0.6s",
+            "reaction_1s"
+          ],
+          "final_misses": [
+            "target_difficulty_rate",
+            "clear_rate",
+            "min_profile_clear_rate",
+            "pressure_mean",
+            "max_too_easy_rate",
+            "max_too_hard_rate",
+            "max_timeout_rate",
+            "min_profile_target_rate",
+            "reaction_0s",
+            "reaction_0.3s",
+            "reaction_0.6s",
+            "reaction_1s"
+          ],
+          "profiles": {
+            "r0-s1": {
+              "targets": 0,
+              "clears": 39
+            },
+            "r0-s0.75": {
+              "targets": 0,
+              "clears": 38
+            },
+            "r0-s0.5": {
+              "targets": 0,
+              "clears": 37
+            },
+            "r0.3-s1": {
+              "targets": 3,
+              "clears": 40
+            },
+            "r0.3-s0.75": {
+              "targets": 1,
+              "clears": 38
+            },
+            "r0.3-s0.5": {
+              "targets": 1,
+              "clears": 32
+            },
+            "r0.6-s1": {
+              "targets": 9,
+              "clears": 38
+            },
+            "r0.6-s0.75": {
+              "targets": 11,
+              "clears": 40
+            },
+            "r0.6-s0.5": {
+              "targets": 7,
+              "clears": 35
+            },
+            "r1-s1": {
+              "targets": 8,
+              "clears": 40
+            },
+            "r1-s0.75": {
+              "targets": 7,
+              "clears": 40
+            },
+            "r1-s0.5": {
+              "targets": 2,
+              "clears": 38
+            }
+          }
+        },
+        "Hell": {
+          "levels": 480,
+          "target_difficulty": 443,
+          "clears": 480,
+          "deaths": 0,
+          "pressure_mean": 0.957880378472934,
+          "too_easy": 15,
+          "too_hard": 22,
+          "late_clears": 0,
+          "generation_failed": 0,
+          "timeouts": 0,
+          "min_profile_clear_rate": 1.0,
+          "min_profile_target_rate": 0.825,
+          "layouts": 18,
+          "settings": 7,
+          "opening_levels": 96,
+          "opening_targets": 86,
+          "steps": 81991,
+          "sha256": "14dea2bf29ad45f2cfefbbf4f56c6652324bf5928d8da6708dcff01b439f116b",
+          "reaction_targets": {
+            "0.0": 116,
+            "0.3": 111,
+            "0.6": 108,
+            "1.0": 108
+          },
+          "next_misses": [],
+          "final_misses": [],
+          "profiles": {
+            "r0-s1": {
+              "targets": 38,
+              "clears": 40
+            },
+            "r0-s0.75": {
+              "targets": 38,
+              "clears": 40
+            },
+            "r0-s0.5": {
+              "targets": 40,
+              "clears": 40
+            },
+            "r0.3-s1": {
+              "targets": 35,
+              "clears": 40
+            },
+            "r0.3-s0.75": {
+              "targets": 36,
+              "clears": 40
+            },
+            "r0.3-s0.5": {
+              "targets": 40,
+              "clears": 40
+            },
+            "r0.6-s1": {
+              "targets": 33,
+              "clears": 40
+            },
+            "r0.6-s0.75": {
+              "targets": 35,
+              "clears": 40
+            },
+            "r0.6-s0.5": {
+              "targets": 40,
+              "clears": 40
+            },
+            "r1-s1": {
+              "targets": 38,
+              "clears": 40
+            },
+            "r1-s0.75": {
+              "targets": 35,
+              "clears": 40
+            },
+            "r1-s0.5": {
+              "targets": 35,
+              "clears": 40
+            }
+          }
+        }
+      }
+    },
+    {
+      "standalone": {
+        "Hell": {
+          "levels": 480,
+          "target_difficulty": 399,
+          "clears": 480,
+          "deaths": 0,
+          "pressure_mean": 0.894573743433407,
+          "too_easy": 36,
+          "too_hard": 45,
+          "late_clears": 0,
+          "generation_failed": 0,
+          "timeouts": 0,
+          "min_profile_clear_rate": 1.0,
+          "min_profile_target_rate": 0.65,
+          "layouts": 30,
+          "settings": 15,
+          "onnx_mismatches": [],
+          "opening_levels": 60,
+          "opening_targets": 35,
+          "steps": 97254,
+          "sha256": "6e56bd86156f30ebff7a82fba0a7f04d5a0ac447c3ad61980bf9fd80f0c1bfa4",
+          "reaction_targets": {
+            "0.0": 107,
+            "0.3": 101,
+            "0.6": 89,
+            "1.0": 102
+          },
+          "next_misses": [],
+          "final_misses": [
+            "min_profile_target_rate",
+            "reaction_0.6s"
+          ],
+          "profiles": {
+            "r0-s1": {
+              "targets": 32,
+              "clears": 40
+            },
+            "r0-s0.75": {
+              "targets": 35,
+              "clears": 40
+            },
+            "r0-s0.5": {
+              "targets": 40,
+              "clears": 40
+            },
+            "r0.3-s1": {
+              "targets": 34,
+              "clears": 40
+            },
+            "r0.3-s0.75": {
+              "targets": 30,
+              "clears": 40
+            },
+            "r0.3-s0.5": {
+              "targets": 37,
+              "clears": 40
+            },
+            "r0.6-s1": {
+              "targets": 27,
+              "clears": 40
+            },
+            "r0.6-s0.75": {
+              "targets": 26,
+              "clears": 40
+            },
+            "r0.6-s0.5": {
+              "targets": 36,
+              "clears": 40
+            },
+            "r1-s1": {
+              "targets": 32,
+              "clears": 40
+            },
+            "r1-s0.75": {
+              "targets": 36,
+              "clears": 40
+            },
+            "r1-s0.5": {
+              "targets": 34,
+              "clears": 40
+            }
+          }
+        }
+      },
+      "tour": {
+        "Cathedral": {
+          "levels": 480,
+          "target_difficulty": 160,
+          "clears": 472,
+          "deaths": 2,
+          "pressure_mean": 0.5431142580651966,
+          "too_easy": 156,
+          "too_hard": 123,
+          "late_clears": 33,
+          "generation_failed": 0,
+          "timeouts": 6,
+          "min_profile_clear_rate": 0.9,
+          "min_profile_target_rate": 0.025,
+          "layouts": 345,
+          "settings": 331,
+          "onnx_mismatches": [],
+          "opening_levels": 96,
+          "opening_targets": 18,
+          "steps": 903614,
+          "sha256": "24af60f10a68bab294f3eeb389305c0b71e0648f7f7e9d015234e270000d1dfd",
+          "reaction_targets": {
+            "0.0": 10,
+            "0.3": 45,
+            "0.6": 70,
+            "1.0": 35
+          },
+          "next_misses": [
+            "target_difficulty_rate",
+            "min_profile_clear_rate",
+            "pressure_mean",
+            "max_too_easy_rate",
+            "max_too_hard_rate",
+            "max_timeout_rate",
+            "min_profile_target_rate",
+            "reaction_0s",
+            "reaction_0.3s",
+            "reaction_0.6s",
+            "reaction_1s"
+          ],
+          "final_misses": [
+            "target_difficulty_rate",
+            "min_profile_clear_rate",
+            "pressure_mean",
+            "max_too_easy_rate",
+            "max_too_hard_rate",
+            "max_timeout_rate",
+            "min_profile_target_rate",
+            "reaction_0s",
+            "reaction_0.3s",
+            "reaction_0.6s",
+            "reaction_1s"
+          ],
+          "profiles": {
+            "r0-s1": {
+              "targets": 1,
+              "clears": 40
+            },
+            "r0-s0.75": {
+              "targets": 3,
+              "clears": 39
+            },
+            "r0-s0.5": {
+              "targets": 6,
+              "clears": 36
+            },
+            "r0.3-s1": {
+              "targets": 12,
+              "clears": 40
+            },
+            "r0.3-s0.75": {
+              "targets": 14,
+              "clears": 40
+            },
+            "r0.3-s0.5": {
+              "targets": 19,
+              "clears": 38
+            },
+            "r0.6-s1": {
+              "targets": 27,
+              "clears": 40
+            },
+            "r0.6-s0.75": {
+              "targets": 24,
+              "clears": 40
+            },
+            "r0.6-s0.5": {
+              "targets": 19,
+              "clears": 40
+            },
+            "r1-s1": {
+              "targets": 15,
+              "clears": 40
+            },
+            "r1-s0.75": {
+              "targets": 11,
+              "clears": 39
+            },
+            "r1-s0.5": {
+              "targets": 9,
+              "clears": 40
+            }
+          }
+        },
+        "Caves": {
+          "levels": 480,
+          "target_difficulty": 76,
+          "clears": 443,
+          "deaths": 24,
+          "pressure_mean": 0.42640762911880153,
+          "too_easy": 164,
+          "too_hard": 91,
+          "late_clears": 112,
+          "generation_failed": 0,
+          "timeouts": 13,
+          "min_profile_clear_rate": 0.775,
+          "min_profile_target_rate": 0.05,
+          "layouts": 340,
+          "settings": 463,
+          "onnx_mismatches": [],
+          "opening_levels": 96,
+          "opening_targets": 20,
+          "steps": 1186096,
+          "sha256": "b5abbf70dd594e004d1f98d57413238e4f128b57971695847a963a61dfd82193",
+          "reaction_targets": {
+            "0.0": 11,
+            "0.3": 29,
+            "0.6": 25,
+            "1.0": 11
+          },
+          "next_misses": [
+            "target_difficulty_rate",
+            "clear_rate",
+            "min_profile_clear_rate",
+            "pressure_mean",
+            "max_too_easy_rate",
+            "max_timeout_rate",
+            "min_profile_target_rate",
+            "reaction_0s",
+            "reaction_0.3s",
+            "reaction_0.6s",
+            "reaction_1s"
+          ],
+          "final_misses": [
+            "target_difficulty_rate",
+            "clear_rate",
+            "min_profile_clear_rate",
+            "pressure_mean",
+            "max_too_easy_rate",
+            "max_too_hard_rate",
+            "max_timeout_rate",
+            "min_profile_target_rate",
+            "reaction_0s",
+            "reaction_0.3s",
+            "reaction_0.6s",
+            "reaction_1s"
+          ],
+          "profiles": {
+            "r0-s1": {
+              "targets": 2,
+              "clears": 39
+            },
+            "r0-s0.75": {
+              "targets": 3,
+              "clears": 39
+            },
+            "r0-s0.5": {
+              "targets": 6,
+              "clears": 38
+            },
+            "r0.3-s1": {
+              "targets": 9,
+              "clears": 38
+            },
+            "r0.3-s0.75": {
+              "targets": 9,
+              "clears": 38
+            },
+            "r0.3-s0.5": {
+              "targets": 11,
+              "clears": 39
+            },
+            "r0.6-s1": {
+              "targets": 12,
+              "clears": 39
+            },
+            "r0.6-s0.75": {
+              "targets": 9,
+              "clears": 39
+            },
+            "r0.6-s0.5": {
+              "targets": 4,
+              "clears": 37
+            },
+            "r1-s1": {
+              "targets": 6,
+              "clears": 33
+            },
+            "r1-s0.75": {
+              "targets": 3,
+              "clears": 31
+            },
+            "r1-s0.5": {
+              "targets": 2,
+              "clears": 33
+            }
+          }
+        },
+        "Catacombs": {
+          "levels": 480,
+          "target_difficulty": 55,
+          "clears": 449,
+          "deaths": 2,
+          "pressure_mean": 0.4708929791845274,
+          "too_easy": 78,
+          "too_hard": 57,
+          "late_clears": 259,
+          "generation_failed": 0,
+          "timeouts": 29,
+          "min_profile_clear_rate": 0.825,
+          "min_profile_target_rate": 0.0,
+          "layouts": 453,
+          "settings": 368,
+          "onnx_mismatches": [],
+          "opening_levels": 96,
+          "opening_targets": 17,
+          "steps": 1873405,
+          "sha256": "4564341e449e61bf91bfbf7305fb28440f89efd2f7221b6e75cc7962aa75c83e",
+          "reaction_targets": {
+            "0.0": 1,
+            "0.3": 8,
+            "0.6": 26,
+            "1.0": 20
+          },
+          "next_misses": [
+            "target_difficulty_rate",
+            "clear_rate",
+            "min_profile_clear_rate",
+            "pressure_mean",
+            "max_timeout_rate",
+            "min_profile_target_rate",
+            "reaction_0s",
+            "reaction_0.3s",
+            "reaction_0.6s",
+            "reaction_1s"
+          ],
+          "final_misses": [
+            "target_difficulty_rate",
+            "clear_rate",
+            "min_profile_clear_rate",
+            "pressure_mean",
+            "max_too_easy_rate",
+            "max_too_hard_rate",
+            "max_timeout_rate",
+            "min_profile_target_rate",
+            "reaction_0s",
+            "reaction_0.3s",
+            "reaction_0.6s",
+            "reaction_1s"
+          ],
+          "profiles": {
+            "r0-s1": {
+              "targets": 0,
+              "clears": 39
+            },
+            "r0-s0.75": {
+              "targets": 0,
+              "clears": 36
+            },
+            "r0-s0.5": {
+              "targets": 1,
+              "clears": 33
+            },
+            "r0.3-s1": {
+              "targets": 3,
+              "clears": 38
+            },
+            "r0.3-s0.75": {
+              "targets": 4,
+              "clears": 37
+            },
+            "r0.3-s0.5": {
+              "targets": 1,
+              "clears": 35
+            },
+            "r0.6-s1": {
+              "targets": 12,
+              "clears": 36
+            },
+            "r0.6-s0.75": {
+              "targets": 9,
+              "clears": 40
+            },
+            "r0.6-s0.5": {
+              "targets": 5,
+              "clears": 38
+            },
+            "r1-s1": {
+              "targets": 9,
+              "clears": 37
+            },
+            "r1-s0.75": {
+              "targets": 9,
+              "clears": 40
+            },
+            "r1-s0.5": {
+              "targets": 2,
+              "clears": 40
+            }
+          }
+        },
+        "Hell": {
+          "levels": 480,
+          "target_difficulty": 437,
+          "clears": 480,
+          "deaths": 0,
+          "pressure_mean": 0.9598748836848635,
+          "too_easy": 23,
+          "too_hard": 20,
+          "late_clears": 0,
+          "generation_failed": 0,
+          "timeouts": 0,
+          "min_profile_clear_rate": 1.0,
+          "min_profile_target_rate": 0.75,
+          "layouts": 20,
+          "settings": 16,
+          "onnx_mismatches": [],
+          "opening_levels": 96,
+          "opening_targets": 89,
+          "steps": 86710,
+          "sha256": "6e56bd86156f30ebff7a82fba0a7f04d5a0ac447c3ad61980bf9fd80f0c1bfa4",
+          "reaction_targets": {
+            "0.0": 113,
+            "0.3": 113,
+            "0.6": 101,
+            "1.0": 110
+          },
+          "next_misses": [],
+          "final_misses": [],
+          "profiles": {
+            "r0-s1": {
+              "targets": 38,
+              "clears": 40
+            },
+            "r0-s0.75": {
+              "targets": 36,
+              "clears": 40
+            },
+            "r0-s0.5": {
+              "targets": 39,
+              "clears": 40
+            },
+            "r0.3-s1": {
+              "targets": 37,
+              "clears": 40
+            },
+            "r0.3-s0.75": {
+              "targets": 37,
+              "clears": 40
+            },
+            "r0.3-s0.5": {
+              "targets": 39,
+              "clears": 40
+            },
+            "r0.6-s1": {
+              "targets": 30,
+              "clears": 40
+            },
+            "r0.6-s0.75": {
+              "targets": 33,
+              "clears": 40
+            },
+            "r0.6-s0.5": {
+              "targets": 38,
+              "clears": 40
+            },
+            "r1-s1": {
+              "targets": 38,
+              "clears": 40
+            },
+            "r1-s0.75": {
+              "targets": 36,
+              "clears": 40
+            },
+            "r1-s0.5": {
+              "targets": 36,
+              "clears": 40
+            }
+          }
+        }
+      }
+    }
+  ],
+  "final_tour": {
+    "Cathedral": {
+      "levels": 480,
+      "target_difficulty": 139,
+      "clears": 462,
+      "deaths": 12,
+      "pressure_mean": 0.5153685203563804,
+      "too_easy": 167,
+      "too_hard": 135,
+      "late_clears": 21,
+      "generation_failed": 0,
+      "timeouts": 6,
+      "min_profile_clear_rate": 0.9,
+      "min_profile_target_rate": 0.05,
+      "layouts": 362,
+      "settings": 343,
+      "opening_levels": 96,
+      "opening_targets": 16,
+      "steps": 843443,
+      "sha256": "24af60f10a68bab294f3eeb389305c0b71e0648f7f7e9d015234e270000d1dfd",
+      "reaction_targets": {
+        "0.0": 12,
+        "0.3": 36,
+        "0.6": 63,
+        "1.0": 28
+      },
+      "next_misses": [
+        "target_difficulty_rate",
+        "clear_rate",
+        "min_profile_clear_rate",
+        "pressure_mean",
+        "max_too_easy_rate",
+        "max_too_hard_rate",
+        "max_timeout_rate",
+        "min_profile_target_rate",
+        "reaction_0s",
+        "reaction_0.3s",
+        "reaction_0.6s",
+        "reaction_1s"
+      ],
+      "final_misses": [
+        "target_difficulty_rate",
+        "clear_rate",
+        "min_profile_clear_rate",
+        "pressure_mean",
+        "max_too_easy_rate",
+        "max_too_hard_rate",
+        "max_timeout_rate",
+        "min_profile_target_rate",
+        "reaction_0s",
+        "reaction_0.3s",
+        "reaction_0.6s",
+        "reaction_1s"
+      ],
+      "profiles": {
+        "r0-s1": {
+          "targets": 2,
+          "clears": 40
+        },
+        "r0-s0.75": {
+          "targets": 3,
+          "clears": 40
+        },
+        "r0-s0.5": {
+          "targets": 7,
+          "clears": 39
+        },
+        "r0.3-s1": {
+          "targets": 12,
+          "clears": 38
+        },
+        "r0.3-s0.75": {
+          "targets": 13,
+          "clears": 39
+        },
+        "r0.3-s0.5": {
+          "targets": 11,
+          "clears": 37
+        },
+        "r0.6-s1": {
+          "targets": 19,
+          "clears": 38
+        },
+        "r0.6-s0.75": {
+          "targets": 27,
+          "clears": 40
+        },
+        "r0.6-s0.5": {
+          "targets": 17,
+          "clears": 40
+        },
+        "r1-s1": {
+          "targets": 17,
+          "clears": 37
+        },
+        "r1-s0.75": {
+          "targets": 7,
+          "clears": 38
+        },
+        "r1-s0.5": {
+          "targets": 4,
+          "clears": 36
+        }
+      }
+    },
+    "Caves": {
+      "levels": 480,
+      "target_difficulty": 83,
+      "clears": 438,
+      "deaths": 27,
+      "pressure_mean": 0.4227252251990794,
+      "too_easy": 166,
+      "too_hard": 85,
+      "late_clears": 104,
+      "generation_failed": 0,
+      "timeouts": 15,
+      "min_profile_clear_rate": 0.775,
+      "min_profile_target_rate": 0.025,
+      "layouts": 323,
+      "settings": 469,
+      "opening_levels": 96,
+      "opening_targets": 14,
+      "steps": 1110977,
+      "sha256": "b5abbf70dd594e004d1f98d57413238e4f128b57971695847a963a61dfd82193",
+      "reaction_targets": {
+        "0.0": 11,
+        "0.3": 25,
+        "0.6": 33,
+        "1.0": 14
+      },
+      "next_misses": [
+        "target_difficulty_rate",
+        "clear_rate",
+        "min_profile_clear_rate",
+        "pressure_mean",
+        "max_too_easy_rate",
+        "max_timeout_rate",
+        "min_profile_target_rate",
+        "reaction_0s",
+        "reaction_0.3s",
+        "reaction_0.6s",
+        "reaction_1s"
+      ],
+      "final_misses": [
+        "target_difficulty_rate",
+        "clear_rate",
+        "min_profile_clear_rate",
+        "pressure_mean",
+        "max_too_easy_rate",
+        "max_too_hard_rate",
+        "max_timeout_rate",
+        "min_profile_target_rate",
+        "reaction_0s",
+        "reaction_0.3s",
+        "reaction_0.6s",
+        "reaction_1s"
+      ],
+      "profiles": {
+        "r0-s1": {
+          "targets": 2,
+          "clears": 39
+        },
+        "r0-s0.75": {
+          "targets": 2,
+          "clears": 38
+        },
+        "r0-s0.5": {
+          "targets": 7,
+          "clears": 39
+        },
+        "r0.3-s1": {
+          "targets": 8,
+          "clears": 39
+        },
+        "r0.3-s0.75": {
+          "targets": 8,
+          "clears": 38
+        },
+        "r0.3-s0.5": {
+          "targets": 9,
+          "clears": 37
+        },
+        "r0.6-s1": {
+          "targets": 14,
+          "clears": 39
+        },
+        "r0.6-s0.75": {
+          "targets": 12,
+          "clears": 39
+        },
+        "r0.6-s0.5": {
+          "targets": 7,
+          "clears": 36
+        },
+        "r1-s1": {
+          "targets": 8,
+          "clears": 31
+        },
+        "r1-s0.75": {
+          "targets": 5,
+          "clears": 32
+        },
+        "r1-s0.5": {
+          "targets": 1,
+          "clears": 31
+        }
+      }
+    },
+    "Catacombs": {
+      "levels": 480,
+      "target_difficulty": 58,
+      "clears": 445,
+      "deaths": 2,
+      "pressure_mean": 0.46850336093712847,
+      "too_easy": 84,
+      "too_hard": 62,
+      "late_clears": 241,
+      "generation_failed": 2,
+      "timeouts": 31,
+      "min_profile_clear_rate": 0.725,
+      "min_profile_target_rate": 0.0,
+      "layouts": 452,
+      "settings": 356,
+      "opening_levels": 96,
+      "opening_targets": 17,
+      "steps": 1839501,
+      "sha256": "4564341e449e61bf91bfbf7305fb28440f89efd2f7221b6e75cc7962aa75c83e",
+      "reaction_targets": {
+        "0.0": 2,
+        "0.3": 11,
+        "0.6": 32,
+        "1.0": 13
+      },
+      "next_misses": [
+        "target_difficulty_rate",
+        "clear_rate",
+        "min_profile_clear_rate",
+        "pressure_mean",
+        "generation_rate",
+        "max_timeout_rate",
+        "min_profile_target_rate",
+        "reaction_0s",
+        "reaction_0.3s",
+        "reaction_0.6s",
+        "reaction_1s"
+      ],
+      "final_misses": [
+        "target_difficulty_rate",
+        "clear_rate",
+        "min_profile_clear_rate",
+        "pressure_mean",
+        "max_too_easy_rate",
+        "max_too_hard_rate",
+        "generation_rate",
+        "max_timeout_rate",
+        "min_profile_target_rate",
+        "reaction_0s",
+        "reaction_0.3s",
+        "reaction_0.6s",
+        "reaction_1s"
+      ],
+      "profiles": {
+        "r0-s1": {
+          "targets": 0,
+          "clears": 38
+        },
+        "r0-s0.75": {
+          "targets": 1,
+          "clears": 37
+        },
+        "r0-s0.5": {
+          "targets": 1,
+          "clears": 29
+        },
+        "r0.3-s1": {
+          "targets": 6,
+          "clears": 38
+        },
+        "r0.3-s0.75": {
+          "targets": 2,
+          "clears": 38
+        },
+        "r0.3-s0.5": {
+          "targets": 3,
+          "clears": 35
+        },
+        "r0.6-s1": {
+          "targets": 12,
+          "clears": 38
+        },
+        "r0.6-s0.75": {
+          "targets": 11,
+          "clears": 36
+        },
+        "r0.6-s0.5": {
+          "targets": 9,
+          "clears": 38
+        },
+        "r1-s1": {
+          "targets": 9,
+          "clears": 39
+        },
+        "r1-s0.75": {
+          "targets": 3,
+          "clears": 40
+        },
+        "r1-s0.5": {
+          "targets": 1,
+          "clears": 39
+        }
+      }
+    },
+    "Hell": {
+      "levels": 480,
+      "target_difficulty": 305,
+      "clears": 480,
+      "deaths": 0,
+      "pressure_mean": 0.7716359353309524,
+      "too_easy": 61,
+      "too_hard": 114,
+      "late_clears": 0,
+      "generation_failed": 0,
+      "timeouts": 0,
+      "min_profile_clear_rate": 1.0,
+      "min_profile_target_rate": 0.0,
+      "layouts": 19,
+      "settings": 4,
+      "opening_levels": 96,
+      "opening_targets": 56,
+      "steps": 78209,
+      "sha256": "2364647677267b5f43450a5e4fadfdb75b06c2b025040200cd5586a31c4e030c",
+      "reaction_targets": {
+        "0.0": 92,
+        "0.3": 89,
+        "0.6": 103,
+        "1.0": 21
+      },
+      "next_misses": [
+        "max_too_hard_rate",
+        "min_profile_target_rate",
+        "reaction_1s"
+      ],
+      "final_misses": [
+        "target_difficulty_rate",
+        "pressure_mean",
+        "max_too_easy_rate",
+        "max_too_hard_rate",
+        "min_profile_target_rate",
+        "reaction_0s",
+        "reaction_0.3s",
+        "reaction_1s"
+      ],
+      "profiles": {
+        "r0-s1": {
+          "targets": 37,
+          "clears": 40
+        },
+        "r0-s0.75": {
+          "targets": 15,
+          "clears": 40
+        },
+        "r0-s0.5": {
+          "targets": 40,
+          "clears": 40
+        },
+        "r0.3-s1": {
+          "targets": 31,
+          "clears": 40
+        },
+        "r0.3-s0.75": {
+          "targets": 18,
+          "clears": 40
+        },
+        "r0.3-s0.5": {
+          "targets": 40,
+          "clears": 40
+        },
+        "r0.6-s1": {
+          "targets": 33,
+          "clears": 40
+        },
+        "r0.6-s0.75": {
+          "targets": 30,
+          "clears": 40
+        },
+        "r0.6-s0.5": {
+          "targets": 40,
+          "clears": 40
+        },
+        "r1-s1": {
+          "targets": 20,
+          "clears": 40
+        },
+        "r1-s0.75": {
+          "targets": 1,
+          "clears": 40
+        },
+        "r1-s0.5": {
+          "targets": 0,
+          "clears": 40
+        }
+      }
+    }
+  }
+}

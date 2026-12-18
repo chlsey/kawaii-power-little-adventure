@@ -2,17 +2,37 @@
 
 This log tracks generation-control and gameplay-reward experiments. Exact target matching and simulated level clears are evaluated separately.
 
-Last reconciled 2026-12-17. Branch `final-demo` publishes the [Cathedral Phase 2](../../Assets/DemoModels/PCGCathedralPhase2/README.md), [Catacombs Phase 2](../../Assets/DemoModels/PCGCatacombsPhase2/README.md) and [Hell preliminary](../../Assets/DemoModels/PCGHellPrelim/README.md) models from 2026-12-16, all played by the full-game QA agent and driven by recent rounds. It also publishes the [player-profile Caves](../../Assets/DemoModels/PCGCavesProfile/README.md) model (2026-12-17), which the tour now uses; Kevin's preference-driven [Caves](../../Assets/DemoModels/PCGCaves/README.md) model is kept but unused there. The last model published to `main` is still the Catacombs Phase 1 retrain at `3cfa058`. [Published model and config](https://github.com/chlsey/kawaii-power-little-adventure/tree/3cfa0587991aa8f24fea6e269d887d027a90cdf6/Assets/DemoModels/PCGCatacombsPhase1)
+Last reconciled 2026-12-17. The [tour](../../Assets/Scenes/Dec17FinalDemo.README.md) retains Cathedral Phase 2, flooded Caves profile, Catacombs Band and Hell Bandit. The [model bundle](../../final%20models/README.md) separates those four exports from the new comparison checkpoints.
 
 ## Demo integration / 2026-12-17
 
-- **Timing check.** Game base `343d127`, training source `0b61eb3`, QA base `cef6a99`. The QA adapter could act on consecutive physics ticks at a rounding boundary. Use one decision every five 0.02 s ticks in both runtimes. Frozen movement model, 7,200 actions, no weight updates. All eight slow Hell fixtures matched actions, steps, damage and exits. The separate QA player and interactive scene still diverged in four longer trials (including a guards timeout). Two fixed single-worker scene replays agreed on 15/15 outcomes and damage, 13/15 step counts. Use the same demo executable for new trials, record seeds and order. Local evidence in `release17/{parity,locked,second}.jsonl` and `*-paired.json`.
-- **Baseline running.** Frozen demo exports from `343d127` in Windows player `20b8659`, QA clock at 10 Hz. Standalone seeds 600000-600159, tour 600160-600319, 12 profiles, 480 trials per level per mode. Local evidence under framework `examples/dungeon-navigation/runs/pcg/release17/base/`. No optimizer updates.
-- **Calibration complete.** 1,080 levels, 1,752,322 decisions. Each setting uses all 12 profiles on three training seeds per level (21000000 + 100 times the level index through that seed + 2). The frozen demo from `20b8659` plays authored, production and new controls. Local evidence in `release17/grid1`. No optimizer updates.
-- **Follow-up calibration running.** The first 764 trials included 0 damage for fast players and over 10 for some slow players. Try smaller layouts in both dungeons, less background combat around the Caves guards and finer Hell Warden and champion settings. Use the same three training seeds per profile for 17 new rows in [the second table](../demo-settings-2.json), 612 more trials. No gradients from evaluation seeds.
-- **Third calibration queued.** The two-room Hell encounters often give fast players no damage, and the slower Caves bots still take extra hits away from the guards. The [third table](../demo-settings-3.json) adds 22 settings (792 trials), including extra Warden and champion combinations, simpler enemy mixes on flooded maps and more combinations of arena density and grid size. All three tables use training seeds only.
-- **Training queued after the baseline.** Four fresh contextual bandits, 15 updates apiece, 24 simulated histories per profile, 8 rounds, Adam at 0.003, seed 42. Evaluate at 5, 10 and 15 on 8 unseen seeds per profile (610100 + 10 times the level index). Use a maximum of three cycles with fresh initialization and validation blocks. Check the three next milestones before releasing a checkpoint to either 480-round test. Local artifacts in `release17/cycle1`.
-- **Caves.** Append guard count, health, distance, arc and Wardens to the 14 flooded controls. The existing profile model has guards off. Keep swarms, bridges, loot and the disabled lava splash setting.
+**No replacements passed both tests.** Hell cycles 2 and 3 passed all 13 tour checks. Cycle 2 scored 443/480 targets and 480 exits on tour. Its standalone test missed just one threshold, with 51 too-easy rounds against a maximum of 48. [Scores, profile counts and SHA-256 hashes](demo-benchmark.json).
+
+- **Timing check.** Game base `343d127`, training source `0b61eb3`, QA base `cef6a99`. The QA adapter could act on consecutive physics ticks at a rounding boundary. Use one decision every five 0.02 s ticks in both runtimes. Frozen movement model, 7,200 actions, no weight updates. All eight slow Hell fixtures matched actions, steps, damage and exits. The separate QA player and interactive scene still diverged in four longer trials (including a guards timeout). Two fixed single-worker scene replays agreed on 15/15 outcomes and damage, 13/15 step counts. Run both modes in the demo player and record seeds and order. Local evidence in `release17/{parity,locked,second}.jsonl` and `*-paired.json`.
+
+- **Baseline.** Game `343d127` exports in Windows player `20b8659`. On seeds 600000-600319 the frozen QA agent recorded 3,655 exits, 107 timeouts, 77 deaths and one generation failure (Catacombs 600097). Every state and decision matched Python and ONNX Runtime within 0.00001.
+- **Caves.** Append guard count, health, distance, arc and Wardens to the 14 flooded controls. The active export leaves guards off. Swarms, bridges and loot remain. Splash damage stays disabled.
+- **Calibration.** Run each setting against all 12 profiles on three seeds from 21000000 + 100 times the level index. [Cycle 1](../demo-settings.json) plus deployed opening settings gave 966/1,080 exits. [Cycle 2](../demo-settings-2.json) added compact dungeons, lighter background combat in Caves and more Hell enemy combinations, 597/612 exits. [Cycle 3](../demo-settings-3.json) varied arena density, swarms and champion health, 742/792 exits. Three extra training seeds (21000303-21000305) for each of 31 Hell settings gave 1,111/1,116 exits. Total 3,600 rounds and 3,162,041 decisions.
+- **Training.** Four fresh contextual bandits per cycle, trained on the cumulative tables. Seeds 42, 43 and 44. Adam at 0.003, 15 updates, 24 simulated histories of eight rounds per profile. The model sees only the 20 history features. After cycle 1 missed on beginners, half the Hell histories started with four Catacombs calibration rounds from the same profile. Cycle 3 added the extra seeds and a preference of 0.00001 per row for earlier settings to separate tied scores. Rewards and gates stayed fixed.
+- **Validation.** Score updates 5, 10 and 15 on eight unseen seeds per profile from 610000 + 100 times the cycle + 10 times the level index. Reuse a full session only when all eight actions match exactly. All three updates must pass the 13 next goals. Results below are targets out of 96.
+
+| Cycle | Cathedral | Caves | Catacombs | Hell |
+|---|---:|---:|---:|---:|
+| 1 | 22 / 27 / 32 | 33 / 31 / 32 | 21 / 23 / 21 | 82 / 84 / 85 |
+| 2 | 25 / 22 / 22 | 34 / 36 / 33 | 25 / 23 / 24 | 80 / 80 / 80 |
+| 3 | 22 / 22 / 24 | 43 / 45 / 40 | 18 / 18 / 19 | 86 / 86 / 86 |
+
+**Hell release tests.** Each selected checkpoint replaced only Hell in a test build. Each run used 480 standalone Hell rounds and 96 full tours including another 480 Hell rounds. Require all 13 final goals in both modes. The first candidate also had an inference mismatch at seed 621219. Two action scores tied at float32 precision. Unity chose row 8 and ONNX Runtime row 7. Keep the scene outcome in the results and reject the checkpoint.
+
+| Candidate | Seeds | Standalone targets / exits | Checks | Tour targets / exits | Checks |
+|---|---|---:|---:|---:|---:|
+| [Cycle 1, update 15](../../final%20models/trial_demo_hell_c1_u15.onnx) | 621120-621319 | 409 / 479 | 12/13 | 318 / 476 | 7/13 |
+| [Cycle 2, update 5](../../final%20models/trial_demo_hell_c2_u5.onnx) | 622120-622319 | 411 / 480 | 12/13 | 443 / 480 | 13/13 |
+| [Cycle 3, update 10](../../final%20models/trial_demo_hell_c3_u10.onnx) | 623120-623319 | 399 / 480 | 11/13 | 437 / 480 | 13/13 |
+
+**Deployed combination.** Retested the four original exports on fresh full tours (630160-630319) in Windows player `4577ae1`. In tour order, targets were 139, 83, 58 and 305 out of 480. Exits were 462, 438, 445 and 480. Every level produced distinct layouts. No QA weights changed.
+
+The [runner](../demo_benchmark.py) keeps raw evidence under the QA example's local `runs/pcg/release17` folder. See `base`, `grid1` through `grid3`, `hell-extra`, `cycle1` through `cycle3`, `trial1` through `trial3` and `finalTour`. Replayed interrupted worker batches on identical seeds after Windows file locks and one Unity startup crash. Exclude partial files. The 3,456 validation scores used 2,336 new rounds and 1,120 matching decisions from complete sessions.
 
 ## Final Hell model in the Dec17FinalDemo tour / 2026-12-17
 
