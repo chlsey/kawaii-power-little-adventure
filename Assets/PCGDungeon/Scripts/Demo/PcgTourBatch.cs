@@ -13,6 +13,29 @@ public sealed class PcgTourBatch : MonoBehaviour
         public int[] seeds;
         public float reaction, speed;
         public float[] action;
+        public bool candidate;
+    }
+
+    [Serializable] private sealed class Prediction { public float[] state, outputs; }
+
+    // Checkpoints can be tested before importing them into the demo. Only the 20 floats cross
+    // the inference boundary. Interactive play and release tests always use the scene assets.
+    private float[] Predict()
+    {
+        string request = output + ".request";
+        string response = output + ".response";
+        File.WriteAllText(request + ".tmp", JsonUtility.ToJson(new Prediction { state = tour.BatchObservation() }));
+        File.Move(request + ".tmp", request);
+        var timeout = System.Diagnostics.Stopwatch.StartNew();
+        while (!File.Exists(response))
+        {
+            if (timeout.Elapsed.TotalSeconds > 60) throw new TimeoutException("Candidate inference");
+            System.Threading.Thread.Sleep(2);
+        }
+        var values = JsonUtility.FromJson<Prediction>(File.ReadAllText(response)).outputs;
+        File.Delete(response);
+        if (values == null || values.Length == 0) throw new InvalidDataException("Missing decision");
+        return values;
     }
 
     private Session[] sessions;
@@ -66,6 +89,7 @@ public sealed class PcgTourBatch : MonoBehaviour
             if (tour.CurrentLevel.model == null) throw new InvalidOperationException("Missing tour model");
             var profile = (current.reaction, current.speed);
             float[] action = current.action is { Length: > 0 } ? current.action : null;
+            if (current.candidate) action = Predict();
             if (!tour.StartRound(PcgTourDemo.PlayerMode.FastBot, current.seeds[tour.RoundIndex], profile, action))
                 throw new InvalidOperationException(tour.Message);
         }

@@ -81,6 +81,7 @@ public sealed class PcgTourDemo : MonoBehaviour
     private Vector2 scroll;
     private GUIStyle label, header, small;
 
+    internal float[] BatchObservation() => playerState.Observe();
     public int RoundIndex => roundIndex;
     public int TotalRounds => schedule.Length;
     public bool IsPlaying => phase == Phase.Playing;
