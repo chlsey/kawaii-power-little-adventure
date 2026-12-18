@@ -38,6 +38,7 @@ public sealed class PcgRoundTracker : IDisposable
     public int Arenas => encounters.Length;
     public int ArenasCleared { get { int n = 0; foreach (var e in encounters) if (e != null && e.IsCleared) n++; return n; } }
     public int Puzzles => puzzles.Length;
+    public int EnemyCount => trackedEnemies.Count;
     public int EnemiesSeen => seenEnemies.Count;
 
     public PcgRoundTracker(QaPlayerController player, Generator generator, int roomCount)

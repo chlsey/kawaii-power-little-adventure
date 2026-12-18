@@ -89,6 +89,20 @@ public partial class Generator : MonoBehaviour
     private GameObject boss;
     private GameObject player;
     private GameObject[,] area;
+
+    // Fingerprint the occupied floor cells, independently of the seed and model settings.
+    public int FloorFingerprint()
+    {
+        if (area == null) return 0;
+        unchecked
+        {
+            int hash = 17;
+            for (int x = 0; x < area.GetLength(0); x++)
+                for (int y = 0; y < area.GetLength(1); y++)
+                    if (area[x, y] != null) hash = (hash * 31 + x) * 31 + y;
+            return hash;
+        }
+    }
     private GameObject[] parents;
     private GameObject emptyObject;
     private GameObject emptyParentRoom;

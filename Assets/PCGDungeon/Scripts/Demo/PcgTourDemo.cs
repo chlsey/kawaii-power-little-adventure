@@ -44,6 +44,8 @@ public sealed class PcgTourDemo : MonoBehaviour
     public sealed class RoundRecord
     {
         public int index, seed, steps, kills;
+        public int session, layout, keys, puzzles, arenas, enemies;
+        public float reaction, speed;
         public string level, mode, outcome;
         public float damage, seconds;
         public float[] state, outputs;
@@ -147,7 +149,10 @@ public sealed class PcgTourDemo : MonoBehaviour
     }
 
     // Starts the next round of the tour with the chosen player. False when generation failed.
-    public bool StartRound(PlayerMode chosen)
+    public bool StartRound(PlayerMode chosen) => StartRound(chosen, null, null, null);
+
+    internal bool StartRound(PlayerMode chosen, int? fixedSeed, (float reaction, float speed)? profile,
+        float[] forcedOutputs)
     {
         if (phase != Phase.Choosing) return false;
         try
@@ -159,18 +164,30 @@ public sealed class PcgTourDemo : MonoBehaviour
             generator.SetGenerationSettings(settings);
             lastPlayed.TryGetValue(setup.type, out previousParameters);
             state = playerState.Observe();
-            outputs = setup.model != null ? setup.model.Predict(state) : Array.Empty<float>();
+            outputs = forcedOutputs ?? (setup.model != null ? setup.model.Predict(state) : Array.Empty<float>());
             foreach (float value in outputs)
                 if (!float.IsFinite(value)) throw new InvalidOperationException("The model returned a non-finite action.");
             // The model's decision is kept across retries; only the procedural seed changes.
-            for (int attempt = 0; attempt < 5; attempt++)
+            for (int attempt = 0; attempt < (fixedSeed.HasValue ? 1 : 5); attempt++)
             {
-                int seed = UnityEngine.Random.Range(0, int.MaxValue);
+                int seed = fixedSeed ?? UnityEngine.Random.Range(0, int.MaxValue);
                 parameters = Decide(setup.type, seed, outputs, settings);
                 requiredKeys = RequiredKeys(setup.type, parameters);
                 if (!manager.StartPlayerEpisode(parameters)) continue;
                 if (generator.ExitGate != null && generator.ExitGate.RequiredKeys != requiredKeys) continue;
-                BeginPlay();
+                BeginPlay(profile);
+                return true;
+            }
+            if (fixedSeed.HasValue)
+            {
+                var failed = new RoundRecord
+                {
+                    index = roundIndex + 1, seed = fixedSeed.Value, level = setup.type.ToString(),
+                    state = state, outputs = outputs, outcome = "generation_failed"
+                };
+                roundIndex++;
+                phase = roundIndex >= TotalRounds ? Phase.Done : Phase.Choosing;
+                RoundFinished?.Invoke(failed);
                 return true;
             }
             message = "The level failed to generate with 5 seeds; choose again to retry. No history was added.";
@@ -233,7 +250,7 @@ public sealed class PcgTourDemo : MonoBehaviour
     private static int RequiredKeys(DungeonType type, PcgGenerationParameters p) =>
         type == DungeonType.Cathedral ? p.Cathedral.ExitKeyCount : type == DungeonType.Catacombs ? p.Catacombs.ExitKeyCount : 0;
 
-    private void BeginPlay()
+    private void BeginPlay((float reaction, float speed)? profile)
     {
         player = manager.ActivePlayer;
         tracker?.Dispose();
@@ -248,7 +265,7 @@ public sealed class PcgTourDemo : MonoBehaviour
         else
         {
             manager.ManualControl = false;
-            var (reaction, speed) = mode == PlayerMode.FastBot ? FastBot : SlowBot;
+            var (reaction, speed) = profile ?? (mode == PlayerMode.FastBot ? FastBot : SlowBot);
             int keys = generator.ExitGate != null ? generator.ExitGate.RequiredKeys : 0;
             int levers = generator.GetComponentsInChildren<RoomPuzzle>().Length;
             DungeonType type = generator.GenerationSettings.generation.dungeonType;
@@ -307,6 +324,9 @@ public sealed class PcgTourDemo : MonoBehaviour
             mode = ModeName(mode),
             outcome = outcome,
             seed = parameters.Seed,
+            reaction = agent?.ReactionSeconds ?? 0f, speed = agent?.MoveSpeedScale ?? 1f,
+            keys = requiredKeys, puzzles = tracker.Puzzles, arenas = tracker.Arenas,
+            enemies = tracker.EnemyCount, layout = generator.FloorFingerprint(),
             steps = metrics.StepCount,
             kills = metrics.EnemiesKilled,
             damage = metrics.DamageTaken,
