@@ -32,8 +32,22 @@ public sealed class PcgTourBatch : MonoBehaviour
             if (timeout.Elapsed.TotalSeconds > 60) throw new TimeoutException("Candidate inference");
             System.Threading.Thread.Sleep(2);
         }
-        var values = JsonUtility.FromJson<Prediction>(File.ReadAllText(response)).outputs;
-        File.Delete(response);
+        string text;
+        while (true)
+        {
+            try
+            {
+                text = File.ReadAllText(response);
+                File.Delete(response);
+                break;
+            }
+            catch (IOException) when (timeout.Elapsed.TotalSeconds < 60)
+            {
+                // On Windows a newly renamed file may remain locked by the producer briefly.
+                System.Threading.Thread.Sleep(5);
+            }
+        }
+        var values = JsonUtility.FromJson<Prediction>(text).outputs;
         if (values == null || values.Length == 0) throw new InvalidDataException("Missing decision");
         return values;
     }

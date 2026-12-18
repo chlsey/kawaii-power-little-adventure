@@ -50,6 +50,18 @@ def suites(base, modes=("standalone", "tour")):
     return jobs
 
 
+def exchange(operation):
+    """On Windows a renamed IPC file can remain locked briefly after it becomes visible."""
+    deadline = time.monotonic() + 5
+    while True:
+        try:
+            return operation()
+        except PermissionError:
+            if time.monotonic() >= deadline:
+                raise
+            time.sleep(.01)
+
+
 def play(player, jobs, out, workers=12, policies=None):
     """Persist inputs and exact episode evidence. Only resume jobs with identical requests."""
     out = out.resolve()
@@ -96,12 +108,12 @@ def play(player, jobs, out, workers=12, policies=None):
                         if not request.exists():
                             time.sleep(.01)
                             continue
-                        state = json.loads(request.read_text())["state"]
-                        request.unlink()
+                        state = json.loads(exchange(request.read_text))["state"]
+                        exchange(request.unlink)
                         a = engine[n].predict(np.array([state], dtype=np.float32))[0][0]
                         tmp = response.with_suffix(".tmp")
                         tmp.write_text(json.dumps({"outputs": a.tolist()}))
-                        tmp.replace(response)
+                        exchange(lambda: tmp.replace(response))
                         n += 1
                     if child.returncode or n != len(engine):
                         raise RuntimeError(f"Incomplete prediction stream in {log}")
@@ -115,8 +127,22 @@ def play(player, jobs, out, workers=12, policies=None):
         path.with_suffix(".ok").touch()
         return rows
 
+    def retry_locked_worker(i):
+        for attempt in range(3):
+            try:
+                return run(i)
+            except (PermissionError, RuntimeError) as error:
+                log = out / f"w{i}.log"
+                if attempt == 2 or not (isinstance(error, PermissionError) or
+                                        log.exists() and "Sharing violation" in log.read_text(errors="replace")):
+                    raise
+                print(f"File lock in worker {i}, replaying the same batch", flush=True)
+                if log.exists():
+                    log.rename(log.with_suffix(f".partial-{time.time_ns()}.log"))
+
     with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as pool:
-        return sorted([r for batch in pool.map(run, range(min(workers, len(jobs)))) for r in batch],
+        completed = pool.map(retry_locked_worker, range(min(workers, len(jobs))))
+        return sorted([r for batch in completed for r in batch],
                       key=lambda r: (r["session"], r["index"]))
 
 

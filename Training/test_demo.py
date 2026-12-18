@@ -75,3 +75,30 @@ def test_release_requires_both_modes_and_matching_hashes():
     tour["checks"][3] = True
     alone["layouts"] = 1
     assert not demo.eligible(alone, tour, "abc")
+
+
+def test_prediction_file_retries_a_transient_windows_lock():
+    attempts = []
+
+    def read_once():
+        attempts.append(True)
+        if len(attempts) == 1:
+            raise PermissionError("temporary file lock")
+        return "ready"
+
+    assert demo.exchange(read_once) == "ready"
+    assert len(attempts) == 2
+
+
+def test_scene_and_model_bundle_agree():
+    root = train.ROOT.parent
+    scene = (root / "Assets/Scenes/Dec17FinalDemo.unity").read_text(encoding="utf-8")
+    setup = (root / "Assets/Editor/PcgTourDemoSetup.cs").read_text(encoding="utf-8")
+    for name in [*demo.MODELS.values(), "cathedral_waypoint_mean"]:
+        bundled = root / "final models" / (name + ".onnx")
+        asset, = (root / "Assets/DemoModels").glob("*/" + bundled.name)
+        assert demo.checkpoint(bundled) == demo.checkpoint(asset)
+        guid, = [line.split()[1] for line in asset.with_suffix(".onnx.meta").read_text().splitlines()
+                 if line.startswith("guid:")]
+        assert f"guid: {guid}," in scene
+        assert asset.relative_to(root / "Assets/DemoModels").as_posix() in setup
