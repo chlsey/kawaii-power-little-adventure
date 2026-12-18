@@ -32,6 +32,8 @@ def session(level, profile, seeds, action=None):
 
 
 def suites(base, modes=("standalone", "tour")):
+    if not modes or set(modes) - {"standalone", "tour"}:
+        raise ValueError("Unknown benchmark mode")
     if base < 0 or base + 320 > loop.TRAINING_SEED_MIN:
         raise ValueError("Keep test seeds outside training")
     jobs = []
@@ -52,6 +54,17 @@ def play(player, jobs, out, workers=12, policies=None):
     """Persist inputs and exact episode evidence. Only resume jobs with identical requests."""
     out = out.resolve()
     out.mkdir(parents=True, exist_ok=True)
+    if workers < 1 or not jobs:
+        raise ValueError("Expected jobs and at least one worker")
+    assets = player.with_name(player.stem + "_Data")
+    files = [player, player.with_name("UnityPlayer.dll"), assets / "level0", assets / "sharedassets0.assets",
+             assets / "Managed/Assembly-CSharp.dll", assets / "Managed/Kcccr.QaFramework.Runtime.dll",
+             assets / "Managed/Kcccr.UnityReinforcementLearning.Runtime.dll"]
+    signature = {p.name: checkpoint(p) for p in files}
+    manifest = out / "player.json"
+    if manifest.exists() and json.loads(manifest.read_text()) != signature:
+        raise ValueError(f"Player changed in {out}. Use a fresh run folder.")
+    manifest.write_text(json.dumps(signature, indent=2))
     for i, job in enumerate(jobs):
         job["id"] = i
     order = list(jobs)
@@ -94,12 +107,12 @@ def play(player, jobs, out, workers=12, policies=None):
                         raise RuntimeError(f"Incomplete prediction stream in {log}")
             else:
                 subprocess.run(cmd, check=True, **options)
-            path.with_suffix(".ok").touch()
         rows = [json.loads(line) for line in output.read_text().splitlines()]
         expected = [(j["id"], k + 1, seed, LEVELS[k // 5 if j["level"] < 0 else j["level"]])
                     for j in batch for k, seed in enumerate(j["seeds"])]
         if [(r["session"], r["index"], r["seed"], r["level"]) for r in rows] != expected:
             raise ValueError(f"Missing or misordered episodes in {output}")
+        path.with_suffix(".ok").touch()
         return rows
 
     with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as pool:
@@ -127,6 +140,7 @@ def measured(row):
     values = {re.sub(r"(?<!^)(?=[A-Z])", "_", k).lower(): v for k, v in row["measured"].items()}
     values["death_place"] = ("", "room", "arena", "hallway", "puzzle", "exit")[values["death_place"]]
     return ps.Round(**values, steps=row["steps"])
+
 
 def checkpoint(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
@@ -178,15 +192,23 @@ def report(jobs, rows, models, out):
     return summary
 
 
+def eligible(standalone, tour, sha256):
+    """Only deploy the same selected checkpoint if it passes in both modes."""
+    return all(s["sha256"] == sha256 and s["levels"] == 480 and s["layouts"] > 1 and
+               s["passed"] and len(s["checks"]) == 13 and all(s["checks"].values())
+               for s in (standalone, tour))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("player", type=Path)
     parser.add_argument("out", type=Path)
     parser.add_argument("--base", type=int, required=True)
     parser.add_argument("--workers", type=int, default=12)
+    parser.add_argument("--mode", choices=("standalone", "tour", "both"), default="both")
     parser.add_argument("--models", type=Path, default=HERE.parent / "final models")
     args = parser.parse_args()
-    jobs = suites(args.base)
+    jobs = suites(args.base) if args.mode == "both" else suites(args.base, (args.mode,))
     models = {k: args.models / (v + ".onnx") for k, v in MODELS.items()}
     rows = play(args.player, jobs, args.out, args.workers)
     report(jobs, rows, models, args.out)

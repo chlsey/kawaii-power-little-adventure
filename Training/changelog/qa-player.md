@@ -1,10 +1,10 @@
 # QA player training change log
 
-Updated through 2026-12-16. Dates below follow the UTC run records where available. This history tracks the player-control agent used for gameplay QA. The QA framework receives and evaluates its reports.
+Updated through 2026-12-17. Dates below follow the UTC run records where available. This history tracks the player-control agent used for gameplay QA. The QA framework receives and evaluates its reports.
 
 ## PCG demo timing / 2026-12-17
 
-The frozen movement ONNX stays unchanged. Align QA adapter decisions with the demo at 10 Hz. [Matched replay and PCG results](pcg.md#demo-integration--2026-12-17).
+The frozen movement ONNX stays unchanged. The adapter and demo now take one decision every 5 physics ticks. The clock test counted exactly 7,200 decisions in 36,000 ticks and 200 at a 0.05 s interval over 10 s. No QA training. [Matched replay and PCG results](pcg.md#demo-integration--2026-12-17).
 
 ## Current position
 

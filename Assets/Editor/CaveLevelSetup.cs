@@ -31,6 +31,11 @@ public static class CaveLevelSetup
             }
             Data data = settings.generation;
             data.dungeonType = DungeonType.Caves;
+            const string enemies = "Assets/PCGDungeon/Prefabs/Enemies/Hell/";
+            if (data.caves.GuardPrefab == null)
+                data.caves.GuardPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(enemies + "EmberCaster.prefab");
+            if (data.caves.WardenPrefab == null)
+                data.caves.WardenPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(enemies + "HellWarden.prefab");
             data.areaWidth = data.areaHeight = 64;
             data.puzzleRoomCount = 0;
             data.caveFloorMaterial = Material("CaveEarth", new Color(0.30f, 0.25f, 0.19f));
