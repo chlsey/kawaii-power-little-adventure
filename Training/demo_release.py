@@ -14,7 +14,7 @@ def read(path):
 def summary(score, profiles=False):
     fields = ("levels", "target_difficulty", "clears", "deaths", "pressure_mean", "too_easy", "too_hard",
               "late_clears", "generation_failed", "timeouts", "min_profile_clear_rate", "min_profile_target_rate",
-              "layouts", "settings", "opening_levels", "opening_targets", "steps", "first_seed", "sha256")
+              "layouts", "settings", "onnx_mismatches", "opening_levels", "opening_targets", "steps", "first_seed", "sha256")
     item = {k: score[k] for k in fields if k in score}
     item["reaction_targets"] = {r: v["target_difficulty"] for r, v in score["reaction_groups"].items()}
     for stage, result in score["milestones"].items():
@@ -48,7 +48,11 @@ def audit(directory, results, final_tour):
         grid, out = directory / f"grid{cycle}", directory / f"cycle{cycle}"
         if not (out / "selected.json").exists():
             continue
-        report["calibration"][cycle] = {k: len(v) * 36 for k, v in read(grid / "settings.json").items()}
+        counts = {k: len(v) * 36 for k, v in read(grid / "settings.json").items()}
+        if cycle == 3 and (directory / "hell-extra/episodes.jsonl").is_file():
+            with (directory / "hell-extra/episodes.jsonl").open() as records:
+                counts["Hell"] = counts.get("Hell", 0) + sum(1 for _ in records)
+        report["calibration"][cycle] = counts
         validation = report["validation"][cycle] = {}
         for name in demo.LEVELS:
             folder = out / name
@@ -64,16 +68,23 @@ def audit(directory, results, final_tour):
                 qualified[name][sha] = f"cycle{cycle}/{name}/u{update}.onnx"
 
     trials = [read(path / "results.json") for path in results]
+    for trial in trials:
+        for name, solo in trial["standalone"].items():
+            if solo["sha256"] not in qualified[name] or solo["sha256"] != trial["tour"][name]["sha256"]:
+                raise ValueError(f"{name} release test used an unselected or inconsistent checkpoint")
     tour = read(final_tour / "results.json")["tour"]
     report["release_tests"] = [{mode: {k: summary(v, True) for k, v in models.items()}
                                 for mode, models in trial.items()} for trial in trials]
     report["final_tour"] = {name: summary(tour[name], True) for name in demo.LEVELS}
     for name in demo.LEVELS:
+        if tour[name]["levels"] != 480 or tour[name].get("onnx_mismatches"):
+            raise ValueError(f"Incomplete or inconsistent final tour for {name}")
         active = tour[name]["sha256"]
         source = qualified[name].get(active)
         if active == baseline["tour"][name]["sha256"]:
             source = "retained"
         elif not source or not any(
+                name in trial["standalone"] and
                 demo.eligible(trial["standalone"][name], trial["tour"][name], active)
                 and demo.eligible(trial["standalone"][name], tour[name], active) for trial in trials):
             raise ValueError(f"{name} did not pass both release gates and the final tour")

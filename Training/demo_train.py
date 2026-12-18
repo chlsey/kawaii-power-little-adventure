@@ -26,11 +26,11 @@ def initial():
     return tables
 
 
-def calibration(tables):
+def calibration(tables, offset=0):
     jobs = []
     for name, actions in tables.items():
         i = demo.LEVELS.index(name)
-        first = 21_000_000 + 100 * i
+        first = 21_000_000 + 100 * i + offset
         for action in actions:
             if len(action) != WIDTH[name] or not np.isfinite(action).all() or max(map(abs, action)) > 1:
                 raise ValueError(f"Invalid {name} setting {action}")
@@ -40,18 +40,20 @@ def calibration(tables):
     return jobs
 
 
-def collect(player, out, workers, tables):
-    jobs = calibration(tables)
+def collect(player, out, workers, tables, offset=0):
+    jobs = calibration(tables, offset)
     print("Calibration", len(jobs), flush=True)
     played = demo.play(player, jobs, out, workers)
     (out / "settings.json").write_text(json.dumps(tables, indent=2))
+    (out / "seed-offset.txt").write_text(str(offset))
     (out / "episodes.jsonl").write_text("".join(json.dumps(row) + "\n" for row in played))
     print(out, len(played), "levels", sum(r["steps"] for r in played), "steps", flush=True)
 
 
 def from_grid(folder):
     tables = json.loads((folder / "settings.json").read_text())
-    jobs = calibration(tables)
+    offset = folder / "seed-offset.txt"
+    jobs = calibration(tables, int(offset.read_text()) if offset.exists() else 0)
     rows = [json.loads(line) for line in (folder / "episodes.jsonl").read_text().splitlines()]
     if len(jobs) != len(rows):
         raise ValueError("Incomplete calibration")
@@ -65,19 +67,28 @@ def train(tables, grids, out, cycle):
     torch.set_num_threads(2)
     trained = {}
     samples = {name: [] for name in tables}
+    prefixes = {}
     for grid in grids:
         for name, sample in from_grid(grid):
+            if cycle > 1 and name == "Catacombs" and sample["round"] is not None:
+                if sample["seed"] < loop.TRAINING_SEED_MIN:
+                    raise ValueError("History must come from training seeds")
+                prefixes.setdefault(sample["player"]["id"], []).append(sample["round"])
             if name in tables and sample["action"] in tables[name]:
                 samples[name].append(sample)
     for name, actions in tables.items():
         directory = out / name
         directory.mkdir(parents=True, exist_ok=True)
         config = {**demo.CONFIG, "level": name.lower()}
-        spec = dict(level=name, actions=actions, seed=41 + cycle, updates=15, lr=.003, cycle=cycle,
+        history = prefixes if name == "Hell" else None
+        tie_step = 1e-5 if name == "Hell" and cycle == 3 else 0.
+        spec = dict(prefix_level="Catacombs" if history else None, tie_step=tie_step, level=name,
+                    actions=actions, seed=41 + cycle, updates=15, lr=.003, cycle=cycle,
                     samples=len(samples[name]), sources=[p.name for p in grids],
                     reward=config["reward"], profiles=config["players"])
         (directory / "training.json").write_text(json.dumps(spec, indent=2))
-        for update, policy in bandit.fit(actions, samples[name], config, updates=15, seed=spec["seed"]):
+        for update, policy in bandit.fit(actions, samples[name], config, updates=15, seed=spec["seed"],
+                                        prefixes=history, tie_step=tie_step):
             if update % 5 == 0:
                 file = directory / f"u{update}.onnx"
                 policy.export(file)
@@ -124,6 +135,11 @@ def validate(player, models, out, workers, cycle):
     """Freeze updates 5/10/15 and evaluate every checkpoint, never touching release seeds."""
     results = {}
     previous = {}
+    # A level that misses a release test can continue after its peers have finished this cycle.
+    manifest = out / "selected.json"
+    selected = json.loads(manifest.read_text()) if manifest.exists() else {}
+    labels = {name for name, _ in models}
+    folder = out / "Hell-sessions" if labels == {"Hell"} and cycle > 1 else out
     for update in (5, 10, 15):
         policies = {k: loop.OnnxPolicy(file) for (k, u), file in models.items() if u == update}
         jobs, ids, scheduled = {}, {}, []
@@ -140,7 +156,7 @@ def validate(player, models, out, workers, cycle):
                 ids[name, j] = len(scheduled)
                 scheduled.append(job)
         if scheduled:
-            fresh = demo.play(player, scheduled, out / f"v{update}", workers, policies)
+            fresh = demo.play(player, scheduled, folder / f"v{update}", workers, policies)
             for key, group_id in ids.items():
                 previous[key] = [r for r in fresh if r["session"] == group_id]
         for name, model in policies.items():
@@ -148,8 +164,8 @@ def validate(player, models, out, workers, cycle):
             path = models[name, update]
             score = score_validation(model, jobs[name], played, update, path)
             results.setdefault(name, []).append(score)
-    selected = {}
     for name, scores in results.items():
+        selected.pop(name, None)
         update = select(scores)
         if update is not None:
             selected[name] = update
@@ -183,6 +199,11 @@ def settings(directory, cycle):
 
 def run_cycle(player, directory, workers, cycle, levels):
     tables, grids = settings(directory, cycle)
+    if cycle == 3 and "Hell" in levels:
+        extra = directory / "hell-extra"
+        if not (extra / "episodes.jsonl").exists():
+            collect(player, extra, workers, {"Hell": tables["Hell"]}, offset=3)
+        grids.append(extra)
     out = directory / f"cycle{cycle}"
     models = train({k: tables[k] for k in levels}, grids, out, cycle)
     selected = validate(player, models, out, workers, cycle)

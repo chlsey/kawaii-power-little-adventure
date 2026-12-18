@@ -51,7 +51,7 @@ def utility(record, weights):
     return 1.0 + parts["pressure"] + parts["target_difficulty"] * (2.0 + 0.5 * parts["kills"])
 
 
-def fit(actions, samples, config, updates, seed):
+def fit(actions, samples, config, updates, seed, prefixes=None, tie_step=0.0):
     """Replay independent sessions. Each label teaches the network to interpret history."""
     torch.manual_seed(seed)
     rng = np.random.default_rng(seed)
@@ -78,6 +78,9 @@ def fit(actions, samples, config, updates, seed):
                               for i in range(len(players)) for j in range(len(actions))):
         raise ValueError("Incomplete calibration grid")
     values = np.array([[np.mean(scores[i, j]) for j in range(len(actions))] for i in range(len(players))])
+    # Equal rewards can round in opposite directions in Unity and ONNX Runtime.
+    # A tiny fixed preference for earlier rows is part of the exported lookup table.
+    values -= np.arange(len(actions)) * tie_step
     model = Policy(actions, values)
     optimizer = torch.optim.Adam(model.skills.parameters(), lr=0.003)
     # Mix exploratory and policy-selected histories so the estimator also sees its own decisions.
@@ -86,13 +89,23 @@ def fit(actions, samples, config, updates, seed):
     targets = []
     for update in range(1, updates + 1):
         histories = [[] for _ in labels]
+        if prefixes:
+            # Half the sessions start with four real rounds from the previous level.
+            for j in range(0, len(labels), 2):
+                player = players[labels[j]]
+                rounds = prefixes[player.id]
+                histories[j] = [rounds[k] for k in rng.choice(len(rounds), player.window, replace=False)]
         for step in range(config["evaluation"]["rounds"]):
-            if step:
+            if step or prefixes:
                 states = torch.from_numpy(np.stack([ps.summarize(h, players[0].window) for h in histories]))
-                observations.append(states)
-                targets.append(torch.from_numpy(labels).long())
+                # Empty history carries no skill information.
+                known = states[:, -1] > -1 if prefixes else slice(None)
+                observations.append(states[known])
+                targets.append(torch.from_numpy(labels).long()[known])
                 with torch.no_grad():
                     selected = (model.skills(states).softmax(1) @ model.values).argmax(1).numpy()
+                    if prefixes:
+                        selected[~known.numpy()] = values.mean(axis=0).argmax()
             else:
                 selected = np.full(len(labels), values.mean(axis=0).argmax())
             explore = rng.random(len(labels)) < max(0.12, 0.8 / update)

@@ -48,24 +48,40 @@ round; it is recorded like a failed round if any action was played.
 | Catacombs | `DemoModels/PCGCatacombsBand` (phase 2 + per-player damage band) | `Settings.asset` |
 | Hell | `DemoModels/PCGHellBandit` (final: contextual bandit from `hell-pcg-training`) | `HellGenerationSettings.asset` |
 
-Each model was trained only on rounds from its own level. Carrying the profile from one level to the next is a
-property of the shared player state, but how well each model reads a history built on another level has not been
-tested.
+Each decision uses 20 measurements from the last four rounds. A full tour keeps that history when the
+level changes. Restart clears it. The [benchmark](../../Training/changelog/pcg.md#demo-integration--2026-12-17)
+measures each model both alone and in order. The bots use the frozen [QA movement policy](../DemoModels/QAFullGameplay/cathedral_waypoint_mean.onnx) at 10 decisions per second.
 
-The Caves are flooded: lava fills the cave except chambers around the encounter areas and the winding land paths
-and bridges between them, so the lava walls the player in like dungeon rooms. They also hold swarms of Imp, Brute
-and Caster monsters and loot chests. Lava splashes onto the land are turned off (commented out in
-`Generator.Caves.cs`) because the QA agent was not trained to dodge them; the model still outputs splash chance
-and damage, but they have no effect. All of it is set by `CaveParameters` (`CavesSettings.asset` holds the
-authored values). The player-profile Caves model, which sets all 14 `CavesPolicyMapping` actions from the same
-20-feature profile as the other levels, picks those settings per player; without it the tour uses the authored
-cave.
+Lava surrounds the dry chambers, winding paths and bridges in the flooded Caves. Swarms and loot remain active.
+The 14-output profile model leaves entrance guards off. The 19-output mapping appends guard count, health,
+distance, arc and Warden count. Lava splash chance and damage stay inactive until QA can dodge splashes.
 
 ## Rebuilding and checking
 
-- **Rebuild the scene:** Tools > PCG Tour Demo > Create Scene (or batch `-executeMethod PcgTourDemoSetup.Create`).
-  It copies `InitialGenerationScene` and wires the models; change the model paths in `PcgTourDemoSetup.cs`.
-- **Play the tour with bots and log every round:**
-  `Unity.exe -batchmode -projectPath <project> -executeMethod PcgTourDemoVerification.Run -tourPlayer alternate
-  -tourSpeed 50 -tourOutput Logs/pcg-tour/alternate -logFile <log>` (no `-quit`; it enters Play Mode).
-  `-tourPlayer` is `fast`, `slow` or `alternate`. Rounds go to `rounds.jsonl` in the output folder.
+Keep the game, QA framework and Unity RL package in sibling folders at the [pinned revisions](https://github.com/kcccr123/kevin-ai-repo/tree/pcg-training-loop/source-code).
+Use Unity 6000.3.2f1 with Windows build support. In PowerShell, from the game root, set `$unity` to Unity.exe and choose a fresh output directory.
+
+```powershell
+$env:DEMO_PLAYER = "$PWD/Build/Dec17FinalDemo.exe"
+& $unity -batchmode -nographics -quit -projectPath "$PWD" -buildTarget Win64 -executeMethod BuildDec17Player.Build -logFile "$PWD/Logs/build.log"
+& $env:DEMO_PLAYER
+```
+
+To rebuild the scene itself, use **Tools > PCG Tour Demo > Create Scene**. The paths in `PcgTourDemoSetup.cs` must match the scene.
+Run `PcgTourDemoVerification.Run` with `-batchmode -tourPlayer alternate -tourSpeed 50 -tourOutput Logs/pcg-tour/alternate` and no `-quit` for a keyboard restart check and bot tour.
+
+## Benchmark and training
+
+Use the [training environment](../../Training) with ONNX Runtime and PyTorch. Set `DEMO_PROCESS_LIMIT` to limit concurrent players while keeping worker batches unchanged. Run these commands from the game root with the built player closed.
+
+```powershell
+$run = "$PWD/Logs/demo"
+python Training/demo_benchmark.py $env:DEMO_PLAYER "$run/base" --base 600000
+python Training/demo_train.py $env:DEMO_PLAYER $run --cycle 1
+```
+
+- Each test uses 12 QA profiles. Per profile, play five fresh 8-round sessions per level and eight full tours. Each level gets 480 trials in each mode. A fixed seed has one attempt. Failed generation counts and adds no history.
+- Training fits the PCG policies from balanced calibration runs. It checks deterministic ONNX decisions at updates 5, 10 and 15 against the [shared goals](../../final%20models/README.md). Identical full decision sequences on the same seeds reuse their recorded gameplay. Only the 20 measurements go to the model.
+- Run cycles 2 and 3 in order only for remaining levels, for example `--cycle 2 --levels Caves Hell`. Each adds settings on the same training seeds. Each cycle starts fresh on a new validation block. In cycles 2 and 3 half the Hell sessions start with four Catacombs training rounds. Cycle 3 also adds three training seeds per Hell setting.
+- If all three checkpoints pass the next goals, replace that slot in a test build, keeping the asset name and GUID. Run `demo_benchmark.py` with `--models <matching-folder> --base 621000 --levels Hell` for a Hell-only replacement. The folder needs all four matching exports. List every changed slot after `--levels`. This only restricts standalone trials. Later cycles used `--balance` and bases 622000 and 623000. Keep the previous model wherever either test misses a final goal.
+- Check the resulting build with `--mode tour --base 630000`. Run `python Training/demo_release.py $run --trial <test-folder> --tour <tour-folder> --output "$run/audit.json"` to verify promotion. Repeat `--trial` for additional tests or omit it when no checkpoint qualified.

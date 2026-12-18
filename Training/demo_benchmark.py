@@ -62,7 +62,7 @@ def exchange(operation):
             time.sleep(.01)
 
 
-def play(player, jobs, out, workers=12, policies=None):
+def play(player, jobs, out, workers=12, policies=None, balance=False):
     """Persist inputs and exact episode evidence. Only resume jobs with identical requests."""
     out = out.resolve()
     out.mkdir(parents=True, exist_ok=True)
@@ -81,6 +81,9 @@ def play(player, jobs, out, workers=12, policies=None):
         job["id"] = i
     order = list(jobs)
     random.Random(42).shuffle(order)
+    if balance:
+        # Distribute expensive tours and slow profiles evenly across worker batches.
+        order.sort(key=lambda j: (j["level"] == -1, j["speed"]))
 
     def run(i):
         batch = order[i::workers]
@@ -140,7 +143,9 @@ def play(player, jobs, out, workers=12, policies=None):
                 if log.exists():
                     log.rename(log.with_suffix(f".partial-{time.time_ns()}.log"))
 
-    with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as pool:
+    # A resume keeps exactly the original batches even on a machine with less free memory.
+    limit = min(workers, int(os.environ.get("DEMO_PROCESS_LIMIT", workers)))
+    with concurrent.futures.ThreadPoolExecutor(max_workers=limit) as pool:
         completed = pool.map(retry_locked_worker, range(min(workers, len(jobs))))
         return sorted([r for batch in completed for r in batch],
                       key=lambda r: (r["session"], r["index"]))
@@ -175,7 +180,7 @@ def checkpoint(path):
 def report(jobs, rows, models, out):
     """Audit actual Unity decisions independently of the scene and score both release gates."""
     policies = {k: loop.OnnxPolicy(p) for k, p in models.items()}
-    results, history = {}, {}
+    results, history, disagreements = {}, {}, {}
     weights = loop.RewardWeights(**CONFIG["reward"])
     for row in rows:
         job = jobs[row["session"]]
@@ -186,13 +191,16 @@ def report(jobs, rows, models, out):
             raise ValueError(f"History mismatch at seed {row['seed']}")
         obs = np.array([row["state"]], dtype=np.float32)
         predicted = policies[level].predict(obs)[0][0]
+        mode = "tour" if job["level"] < 0 else "standalone"
         if not np.allclose(row["outputs"], predicted, atol=1e-5, rtol=0):
-            raise ValueError(f"ONNX mismatch at seed {row['seed']}")
+            # Preserve the actual scene result for diagnosis. Block release even on an argmax tie.
+            disagreements.setdefault((mode, level), []).append({
+                "seed": row["seed"], "session": job["id"], "actual": row["outputs"],
+                "expected": predicted.tolist()})
         player, e = evidence(row, job)
         if row["steps"]:
             past.append(measured(row))
         reward, parts = loop.score(e, weights)
-        mode = "tour" if job["level"] < 0 else "standalone"
         group = results.setdefault((mode, level), [])
         group.append((row, player, e, reward, parts))
 
@@ -204,7 +212,8 @@ def report(jobs, rows, models, out):
         loop.assess_goals(result, CONFIG["evaluation"]["goals"])
         segment = 5 if mode == "tour" else 8
         first = [i for i, r in enumerate(played) if (r["index"] - 1) % segment == 0]
-        result.update(opening_levels=len(first), opening_targets=sum(bool(parts[i].get("target_difficulty")) for i in first),
+        result.update(onnx_mismatches=disagreements.get((mode, level), []),
+                      opening_levels=len(first), opening_targets=sum(bool(parts[i].get("target_difficulty")) for i in first),
                       steps=sum(r["steps"] for r in played), layouts=len({r["layout"] for r in played if r["steps"]}),
                       settings=len({r["settings"] for r in played if r["steps"]}),
                       model=models[level].name, sha256=checkpoint(models[level]))
@@ -215,13 +224,15 @@ def report(jobs, rows, models, out):
         summary.setdefault(mode, {})[level] = result
         print(mode, level, result["target_difficulty"], result["clears"], sum(result["checks"].values()))
     (out / "results.json").write_text(json.dumps(summary, indent=2) + "\n")
+    if disagreements:
+        raise ValueError(f"ONNX disagreements in {list(disagreements)}. See {out / 'results.json'}")
     return summary
 
 
 def eligible(standalone, tour, sha256):
     """Only deploy the same selected checkpoint if it passes in both modes."""
     return all(s["sha256"] == sha256 and s["levels"] == 480 and s["layouts"] > 1 and
-               s["passed"] and len(s["checks"]) == 13 and all(s["checks"].values())
+               not s.get("onnx_mismatches") and s["passed"] and len(s["checks"]) == 13 and all(s["checks"].values())
                for s in (standalone, tour))
 
 
@@ -233,10 +244,13 @@ def main():
     parser.add_argument("--workers", type=int, default=12)
     parser.add_argument("--mode", choices=("standalone", "tour", "both"), default="both")
     parser.add_argument("--models", type=Path, default=HERE.parent / "final models")
+    parser.add_argument("--levels", choices=LEVELS, nargs="+", default=LEVELS, help="Restrict standalone trials only")
+    parser.add_argument("--balance", action="store_true", help="Spread full tours across workers")
     args = parser.parse_args()
     jobs = suites(args.base) if args.mode == "both" else suites(args.base, (args.mode,))
     models = {k: args.models / (v + ".onnx") for k, v in MODELS.items()}
-    rows = play(args.player, jobs, args.out, args.workers)
+    jobs = [j for j in jobs if j["level"] < 0 or LEVELS[j["level"]] in args.levels]
+    rows = play(args.player, jobs, args.out, args.workers, balance=args.balance)
     report(jobs, rows, models, args.out)
 
 

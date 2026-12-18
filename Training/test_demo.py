@@ -73,6 +73,9 @@ def test_release_requires_both_modes_and_matching_hashes():
     tour["checks"][3] = False
     assert not demo.eligible(alone, tour, "abc")
     tour["checks"][3] = True
+    tour["onnx_mismatches"] = [{"seed": 621219}]
+    assert not demo.eligible(alone, tour, "abc")
+    tour["onnx_mismatches"] = []
     alone["layouts"] = 1
     assert not demo.eligible(alone, tour, "abc")
 
@@ -102,3 +105,12 @@ def test_scene_and_model_bundle_agree():
                  if line.startswith("guid:")]
         assert f"guid: {guid}," in scene
         assert asset.relative_to(root / "Assets/DemoModels").as_posix() in setup
+
+
+def test_extra_calibration_does_not_repeat_a_seeding_block():
+    table = {"Hell": [[0.] * train.WIDTH["Hell"]]}
+    original = {j["seeds"][0] for j in train.calibration(table)}
+    extra = {j["seeds"][0] for j in train.calibration(table, offset=3)}
+    assert len(original) == len(extra) == 3
+    assert not original & extra
+    assert min(original | extra) >= demo.loop.TRAINING_SEED_MIN
